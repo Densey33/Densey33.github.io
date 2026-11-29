@@ -284,8 +284,10 @@
       background: rgba(236, 236, 236, 0.97);
       box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
       text-align: center;
-      transform: scale(1.15);
-      transform-origin: center;
+      transform: none;
+      width: min(100%, 1000px);
+      max-height: calc(100vh - 32px);
+      overflow: auto;
     }
 
     .skin-card h1 {
