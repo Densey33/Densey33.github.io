@@ -3,7 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Underwater Fishy Game</ti
+  <title>Underwater Fishy Game</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
+      background: linear-gradient(to bottom, #0d3b66, #115c8b, #23a6d5);
+      font-family: Arial, sans-serif;
+    }
+
+    [hidden] { display: none !important; }
+
+    .plants {
+      position: absolute;
+      bottom: 0;
       width: 100%;
       height: 50%;
       background: linear-gradient(to top, #2e8b57, transparent);
