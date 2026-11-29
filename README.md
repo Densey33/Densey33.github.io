@@ -8,9 +8,16 @@
   <style>
     * { box-sizing: border-box; }
 
+    html,
     body {
+      width: 100%;
+      min-height: 100%;
       margin: 0;
+    }
+
+    body {
       height: 100vh;
+      height: 100dvh;
       overflow: hidden;
       background: linear-gradient(to bottom, #0d3b66, #115c8b, #23a6d5);
       font-family: Arial, sans-serif;
@@ -19,8 +26,8 @@
     [hidden] { display: none !important; }
 
     .plants {
-      position: absolute;
-      bottom: 0;
+      position: fixed;
+      inset: auto 0 0;
       width: 100%;
       height: 50%;
       background: linear-gradient(to top, #2e8b57, transparent);
@@ -45,8 +52,8 @@
     }
 
     .rocks {
-      position: absolute;
-      bottom: 0;
+      position: fixed;
+      inset: auto 0 0;
       width: 100%;
       height: 20%;
       z-index: 1;
@@ -68,7 +75,7 @@
     .rock:nth-child(3) { left: 75%; width: 100px; height: 50px; }
 
     #bubbles {
-      position: absolute;
+      position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 2;
@@ -88,17 +95,15 @@
       100% { transform: translateY(-100vh); opacity: 0; }
     }
 
-    /* Kezdőképernyő */
+    /* Kezdőképernyő: a teljes viewport közepére igazítva */
     #start-area {
-      position: absolute;
-      top: 50%;
-      width: 100%;
+      position: fixed;
+      inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 30px;
       padding: 20px;
-      transform: translateY(-50%);
       z-index: 999;
     }
 
@@ -192,7 +197,6 @@
 
     .choice.selected { outline: 2px solid #ffe66d; }
 
-    /* Közös gombstílusok */
     button {
       --green: #1BFD9C;
       font-size: 15px;
@@ -248,7 +252,6 @@
       transform: translateX(15em);
     }
 
-    /* A skin-választóban csak a Tovább kapja ezt a külön stílust */
     .next-button {
       position: fixed;
       right: 28px;
@@ -277,6 +280,7 @@
     .skin-card {
       width: min(100%, 1000px);
       max-height: calc(100vh - 32px);
+      max-height: calc(100dvh - 32px);
       overflow: auto;
       padding: 28px;
       border: 8px solid #000;
@@ -284,8 +288,7 @@
       background: rgba(236, 236, 236, 0.97);
       box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
       text-align: center;
-      transform: scale(1.15);
-      transform-origin: center;
+      /* Nincs scale: nem nagyítja túl és nem tolja el a kártyát. */
     }
 
     .skin-card h1 {
@@ -327,7 +330,6 @@
       gap: 12px;
     }
 
-    /* Mintás, színes karakterháttér: a fehér skin sem olvad bele */
     .character-preview-area {
       width: 184px;
       height: 265px;
@@ -538,15 +540,19 @@
 
     /* Játékmenet */
     #gameCanvas {
-      position: absolute;
+      position: fixed;
       inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
       z-index: 3;
+      pointer-events: none;
     }
 
     #scoreboard,
     #timer,
     #powerupNotice {
-      position: absolute;
+      position: fixed;
       left: 10px;
       color: white;
       text-shadow: 1px 1px 3px #000;
@@ -559,7 +565,7 @@
     #powerupNotice { top: 75px; font-size: 18px; font-weight: bold; }
 
     #message {
-      position: absolute;
+      position: fixed;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
@@ -575,7 +581,7 @@
     }
 
     #extra-icons {
-      position: absolute;
+      position: fixed;
       top: 10px;
       right: 10px;
       display: flex;
@@ -611,7 +617,7 @@
     }
 
     #touchControls {
-      position: absolute;
+      position: fixed;
       bottom: 12px;
       left: 50%;
       transform: translateX(-50%);
@@ -692,8 +698,8 @@
       .skin-card {
         width: 100%;
         max-height: calc(100vh - 20px);
+        max-height: calc(100dvh - 20px);
         padding: 16px 10px;
-        transform: none;
       }
 
       .skin-card h1 { font-size: 22px; }
@@ -991,7 +997,6 @@
       versus: 35
     };
 
-    /* Az eredeti 7 szín mellé újabb színek kerültek. */
     const colorOptions = [
       { name: "Grafit", color: "#666666" },
       { name: "Óceánkék", color: "#168aad" },
@@ -1061,7 +1066,6 @@
 
     const sizeEffectTimeouts = [null, null];
 
-    /* Zeneállapotot külön tárolunk, automatikusan nem kapcsoljuk vissza. */
     const music = document.getElementById("backgroundMusic");
     let musicEnabled = true;
 
@@ -1080,8 +1084,13 @@
     function resizeCanvas() {
       width = window.innerWidth;
       height = window.innerHeight;
-      canvas.width = width;
-      canvas.height = height;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       players[0].x = Math.min(players[0].x || width / 3, width - 25);
       players[0].y = Math.min(players[0].y || height / 2, height - 25);
@@ -1722,8 +1731,6 @@
             now >= shieldUntil[playerIndex]
           ) {
             goldenFish.visible = false;
-
-            /* Aranyhal: 5 helyett 10 pont. */
             addPoint(playerIndex, 10);
             showPowerUpNotice("🌟 Aranyhal! +10 pont");
             break;
@@ -1867,7 +1874,6 @@
       document.getElementById("start-area").style.display = "flex";
       document.getElementById("pauseResume").textContent = "⏸️";
 
-      /* A menübe visszatérés nem kapcsolja vissza a kikapcsolt zenét. */
       if (!musicEnabled) music.pause();
     }
 
@@ -1923,7 +1929,6 @@
 
       document.getElementById("skin-screen").hidden = true;
 
-      /* Csak akkor indul el a zene, ha a felhasználó nem kapcsolta ki. */
       if (musicEnabled) {
         music.play().catch(() => {});
       } else {
