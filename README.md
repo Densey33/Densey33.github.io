@@ -1,4 +1,4 @@
-
+<!DOCTYPE html>
 <html lang="hu">
 <head>
   <meta charset="UTF-8">
@@ -88,7 +88,6 @@
       100% { transform: translateY(-100vh); opacity: 0; }
     }
 
-    /* Kezdőképernyő */
     #start-area {
       position: absolute;
       top: 50%;
@@ -102,10 +101,7 @@
       z-index: 999;
     }
 
-    .loader-wrapper {
-      display: flex;
-      align-items: center;
-    }
+    .loader-wrapper { display: flex; align-items: center; }
 
     #startButton {
       font-size: 2rem;
@@ -186,13 +182,10 @@
     }
 
     .choice.selected,
-    .choice:hover {
-      background-color: #9f3fa8;
-    }
+    .choice:hover { background-color: #9f3fa8; }
 
     .choice.selected { outline: 2px solid #ffe66d; }
 
-    /* Közös gombstílusok */
     button {
       --green: #1BFD9C;
       font-size: 15px;
@@ -244,11 +237,8 @@
       pointer-events: none;
     }
 
-    button:hover::before {
-      transform: translateX(15em);
-    }
+    button:hover::before { transform: translateX(15em); }
 
-    /* A skin-választóban csak a Tovább kapja ezt a külön stílust */
     .next-button {
       position: fixed;
       right: 28px;
@@ -261,7 +251,6 @@
 
     .next-button::before { pointer-events: none; }
 
-    /* Karakterválasztó */
     #skin-screen {
       position: fixed;
       inset: 0;
@@ -270,87 +259,79 @@
       align-items: center;
       justify-content: center;
       padding: 16px;
-      background: transparent;
       overflow: auto;
     }
 
     .skin-card {
-      width: min(100%, 1000px);
+      width: min(100%, 1100px);
       max-height: calc(100vh - 32px);
       overflow: auto;
-      padding: 28px;
+      padding: 24px;
       border: 8px solid #000;
       border-radius: 8px;
       background: rgba(236, 236, 236, 0.97);
       box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
       text-align: center;
-      transform: none;
-      width: min(100%, 1000px);
-      max-height: calc(100vh - 32px);
-      overflow: auto;
+      transform: scale(1.04);
     }
 
     .skin-card h1 {
-      margin: 0 0 9px;
+      margin: 0 0 8px;
       color: #111;
-      font-size: 29px;
+      font-size: 28px;
     }
 
     .skin-instructions {
-      margin: 0 0 22px;
+      margin: 0 0 16px;
       color: #333;
-      font-size: 16px;
+      font-size: 14px;
     }
 
     .character-select-layout {
       display: flex;
       justify-content: center;
       align-items: flex-start;
-      gap: 22px;
+      gap: 16px;
     }
 
     .player-select {
       flex: 1 1 0;
       min-width: 0;
-      padding: 14px;
+      padding: 11px;
       border: 4px solid #111;
       background: #e5e5e5;
     }
 
     .player-select h2 {
-      margin: 0 0 12px;
-      font-size: 21px;
+      margin: 0 0 9px;
+      font-size: 20px;
     }
 
     .preview-and-colors {
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
-    /* Mintás, színes karakterháttér: a fehér skin sem olvad bele */
     .character-preview-area {
-      width: 184px;
-      height: 265px;
-      flex: 0 0 184px;
+      width: 160px;
+      height: 220px;
+      flex: 0 0 160px;
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
       border: 4px solid #000;
-      background-color: #7bdff2;
-      background-image:
+      background:
         radial-gradient(circle at 20% 25%, rgba(255,255,255,.8) 0 5px, transparent 6px),
         radial-gradient(circle at 75% 18%, rgba(255,255,255,.7) 0 8px, transparent 9px),
         radial-gradient(circle at 65% 70%, rgba(0,120,180,.18) 0 12px, transparent 13px),
-        radial-gradient(circle at 25% 80%, rgba(255,255,255,.55) 0 9px, transparent 10px),
         linear-gradient(145deg, #a8e6ff, #72d6d0 55%, #b8f7d4);
-      background-size: 48px 48px, 70px 70px, 85px 85px, 60px 60px, 100% 100%;
     }
 
-    .character {
+    .character-preview {
       position: relative;
       width: 110px;
       height: 190px;
@@ -361,108 +342,410 @@
       filter: drop-shadow(1px 2px 1px rgba(0,0,0,.25));
     }
 
-    .character .head {
+    .character-preview .head {
       position: absolute;
       width: 37px;
       height: 37px;
-      background: var(--head-color);
-      border: 1px solid rgba(0,0,0,.35);
-      border-radius: 50%;
       left: 36px;
       top: 8px;
+      border: 1px solid rgba(0,0,0,.35);
+      border-radius: 50%;
+      background: var(--head-color);
+      z-index: 5;
     }
 
-    .character .body {
+    .character-preview .body {
       position: absolute;
       width: 10px;
       height: 90px;
-      background: var(--body-color);
       left: 49px;
       top: 42px;
       border-radius: 5px;
+      background: var(--body-color);
+      z-index: 3;
     }
 
-    .character .arm-left,
-    .character .arm-right {
+    .character-preview .arm-left,
+    .character-preview .arm-right {
       position: absolute;
       width: 12px;
       height: 70px;
-      background: var(--body-color);
       border-radius: 6px;
+      background: var(--body-color);
+      z-index: 5;
     }
 
-    .character .arm-left {
-      transform: rotate(55deg);
+    .character-preview .arm-left {
       left: 25px;
       top: 38px;
+      transform: rotate(55deg);
     }
 
-    .character .arm-right {
-      transform: rotate(-55deg);
+    .character-preview .arm-right {
       right: 25px;
       top: 38px;
+      transform: rotate(-55deg);
     }
 
-    .character .leg-left,
-    .character .leg-right {
+    .character-preview .leg-left,
+    .character-preview .leg-right {
       position: absolute;
       width: 12px;
       height: 70px;
-      background: var(--legs-color);
       border-radius: 6px;
+      background: var(--legs-color);
+      z-index: 2;
     }
 
-    .character .leg-left {
-      transform: rotate(55deg);
+    .character-preview .leg-left {
       left: 28px;
       top: 106px;
+      transform: rotate(55deg);
     }
 
-    .character .leg-right {
-      transform: rotate(-55deg);
+    .character-preview .leg-right {
       right: 28px;
       top: 106px;
+      transform: rotate(-55deg);
+    }
+
+    .wearable {
+      display: none;
+      position: absolute;
+      pointer-events: none;
+    }
+
+    .wearable.visible { display: block; }
+
+    .hat-crown {
+      left: 35px;
+      top: -3px;
+      width: 39px;
+      height: 19px;
+      border: 2px solid #805300;
+      background: linear-gradient(#ffe77a, #d99b00);
+      clip-path: polygon(0 100%, 8% 20%, 32% 62%, 50% 0, 69% 62%, 92% 20%, 100% 100%);
+      z-index: 8;
+    }
+
+    .hat-crown::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 4px;
+      background: #a56a00;
+    }
+
+    .hat-cap {
+      left: 33px;
+      top: 5px;
+      width: 44px;
+      height: 18px;
+      border-radius: 16px 16px 4px 4px;
+      background: linear-gradient(#ed4545, #a60000);
+      border: 2px solid #5d1111;
+      z-index: 7;
+    }
+
+    .hat-cap::after {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 6px;
+      left: 18px;
+      bottom: -5px;
+      border-radius: 0 8px 8px 0;
+      background: #ba1111;
+      border: 1px solid #5d1111;
+    }
+
+    .hat-cap::before {
+      content: "";
+      position: absolute;
+      width: 12px;
+      height: 7px;
+      left: 12px;
+      top: 4px;
+      border-radius: 50%;
+      border-top: 2px solid rgba(255,255,255,.55);
+    }
+
+    .moustache {
+      left: 44px;
+      top: 27px;
+      width: 22px;
+      height: 8px;
+      z-index: 9;
+    }
+
+    .moustache::before,
+    .moustache::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 12px;
+      height: 8px;
+      background: #342018;
+    }
+
+    .moustache::before {
+      left: 0;
+      transform: rotate(18deg);
+      clip-path: polygon(0 0, 100% 0, 75% 65%, 40% 100%, 10% 70%);
+    }
+
+    .moustache::after {
+      right: 0;
+      transform: rotate(-18deg);
+      clip-path: polygon(0 0, 100% 0, 90% 70%, 60% 100%, 25% 65%);
+    }
+
+    /* A kézben tartott tárgyak közös csoportja. */
+    .hand-prop {
+      position: absolute;
+      display: none;
+      left: 72px;
+      top: 69px;
+      width: 43px;
+      height: 46px;
+      z-index: 7;
+      pointer-events: none;
+    }
+
+    .hand-prop.visible { display: block; }
+
+    .prop-cross {
+      position: absolute;
+      left: 17px;
+      top: 4px;
+      width: 8px;
+      height: 34px;
+      border: 1px solid #704512;
+      border-radius: 2px;
+      background: linear-gradient(90deg, #9b671e, #f2cf77, #9b671e);
+    }
+
+    .prop-cross::before {
+      content: "";
+      position: absolute;
+      left: -8px;
+      top: 8px;
+      width: 23px;
+      height: 8px;
+      border: 1px solid #704512;
+      border-radius: 2px;
+      background: linear-gradient(#f4d77d, #b98224);
+    }
+
+    .prop-fishing {
+      position: absolute;
+      left: 18px;
+      top: 1px;
+      width: 3px;
+      height: 43px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #57391a, #ddb668);
+      transform: rotate(-18deg);
+      transform-origin: bottom;
+    }
+
+    .prop-fishing::after {
+      content: "";
+      position: absolute;
+      left: 2px;
+      top: -11px;
+      width: 1px;
+      height: 22px;
+      background: #333;
+      transform: rotate(-8deg);
+    }
+
+    .prop-sword {
+      position: absolute;
+      left: 16px;
+      top: -2px;
+      width: 11px;
+      height: 31px;
+      background: linear-gradient(90deg, #8c9dac, #f5fbff 48%, #8799a8);
+      border: 1px solid #546675;
+      clip-path: polygon(25% 0, 75% 0, 100% 82%, 50% 100%, 0 82%);
+      transform: rotate(-28deg);
+      transform-origin: bottom;
+    }
+
+    .prop-sword::before {
+      content: "";
+      position: absolute;
+      left: -3px;
+      bottom: -6px;
+      width: 15px;
+      height: 4px;
+      border-radius: 3px;
+      background: #c39a50;
+      border: 1px solid #75551e;
+    }
+
+    .prop-sword::after {
+      content: "";
+      position: absolute;
+      left: 3px;
+      bottom: -13px;
+      width: 5px;
+      height: 10px;
+      background: repeating-linear-gradient(#4b2c17 0 3px, #b38a54 3px 5px);
+      border: 1px solid #302014;
+    }
+
+    .prop-shield {
+      position: absolute;
+      left: 9px;
+      top: 6px;
+      width: 29px;
+      height: 35px;
+      border: 3px solid #c9a55b;
+      border-radius: 8px 8px 13px 13px;
+      background: linear-gradient(90deg, #184b79, #70b5cf 50%, #17446c);
+      clip-path: polygon(0 0, 100% 0, 92% 65%, 50% 100%, 8% 65%);
+    }
+
+    .prop-shield::after {
+      content: "";
+      position: absolute;
+      left: 11px;
+      top: 4px;
+      width: 3px;
+      height: 22px;
+      background: #e2c06d;
+    }
+
+    .prop-wand {
+      position: absolute;
+      left: 18px;
+      top: 3px;
+      width: 6px;
+      height: 41px;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #442078, #a56bd3, #55268b);
+      transform: rotate(-20deg);
+    }
+
+    .prop-wand::before {
+      content: "";
+      position: absolute;
+      left: -4px;
+      top: -7px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff6a0, #ffc928 55%, #a84cff);
+      box-shadow: 0 0 6px #dcaeff;
+    }
+
+    /* A cipők külön-külön, a két láb végére kerülnek. */
+    .preview-shoes {
+      position: absolute;
+      inset: 0;
+      z-index: 7;
+      pointer-events: none;
+    }
+
+    .shoe {
+      display: none;
+      position: absolute;
+      width: 22px;
+      height: 12px;
+      border-radius: 4px 7px 5px 5px;
+    }
+
+    .shoe.visible { display: block; }
+
+    .shoe.boot {
+      top: 162px;
+      background: linear-gradient(90deg, #563514, #b27835 58%, #70451f);
+      border: 2px solid #4b2c17;
+      box-shadow: inset 0 -3px #34251b;
+    }
+
+    .shoe.boot.left { left: 15px; transform: rotate(24deg); }
+    .shoe.boot.right { right: 15px; transform: rotate(-24deg); }
+
+    .shoe.boot::after {
+      content: "";
+      position: absolute;
+      left: -2px;
+      bottom: -3px;
+      width: 22px;
+      height: 3px;
+      background: #34251b;
+      border-radius: 2px;
+    }
+
+    .shoe.cleat {
+      top: 166px;
+      height: 10px;
+      background: linear-gradient(#fafafa, #aaa);
+      border: 1px solid #333;
+      box-shadow: inset 0 -2px #555;
+    }
+
+    .shoe.cleat.left { left: 15px; transform: rotate(24deg); }
+    .shoe.cleat.right { right: 15px; transform: rotate(-24deg); }
+
+    .shoe.cleat::after {
+      content: "";
+      position: absolute;
+      left: 3px;
+      bottom: -4px;
+      width: 2px;
+      height: 4px;
+      background: #222;
+      box-shadow: 8px 0 #222;
     }
 
     .color-selectors {
       width: 205px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 8px;
     }
 
     .color-row {
       display: grid;
-      grid-template-columns: 56px 34px 1fr 34px;
+      grid-template-columns: 52px 30px 1fr 30px;
       align-items: center;
-      gap: 5px;
-      min-height: 46px;
-      padding-bottom: 6px;
+      gap: 4px;
+      min-height: 36px;
+      padding-bottom: 4px;
       border-bottom: 2px solid #111;
     }
 
     .color-label {
       text-align: left;
       font-weight: bold;
-      font-size: 15px;
+      font-size: 12px;
     }
 
-    .color-arrow {
-      width: 32px;
-      height: 32px;
+    .color-arrow,
+    .accessory-arrow {
+      width: 28px;
+      height: 28px;
       padding: 0;
       border: 2px solid #222;
       border-radius: 5px;
-      background: #666;
+      background: #555;
       color: white;
-      font-size: 19px;
+      font-size: 17px;
       line-height: 1;
       box-shadow: none;
     }
 
-    .color-arrow::before { display: none; }
+    .color-arrow::before,
+    .accessory-arrow::before { display: none; }
 
-    .color-arrow:hover {
+    .color-arrow:hover,
+    .accessory-arrow:hover {
       background: #333;
       color: white;
       box-shadow: none;
@@ -470,75 +753,79 @@
 
     .color-swatch {
       width: 100%;
-      height: 26px;
+      height: 22px;
       border: 3px solid #111;
       background: #666;
     }
 
     .skin-name {
-      margin-top: 10px;
-      min-height: 18px;
+      margin-top: 7px;
+      min-height: 16px;
       color: #222;
-      font-size: 14px;
+      font-size: 11px;
       font-weight: bold;
+    }
+
+    .accessory-selectors {
+      display: grid;
+      gap: 4px;
+      margin-top: 7px;
+    }
+
+    .accessory-row {
+      display: grid;
+      grid-template-columns: 48px 26px 1fr 26px;
+      align-items: center;
+      gap: 3px;
+      min-height: 30px;
+      padding-top: 3px;
+      border-top: 1px solid #777;
+    }
+
+    .accessory-label {
+      text-align: left;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    .accessory-arrow {
+      width: 25px;
+      height: 25px;
+      font-size: 15px;
+    }
+
+    .accessory-name {
+      min-width: 0;
+      overflow: hidden;
+      color: #222;
+      font-size: 10px;
+      font-weight: bold;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .control-hint {
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 12px;
-      margin-top: 10px;
-      padding: 9px;
+      gap: 10px;
+      margin-top: 9px;
+      padding: 7px;
       border-top: 3px solid #111;
       background: #d5d5d5;
       font-weight: bold;
-      font-size: 15px;
-    }
-
-    .control-set {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-    }
-
-    .control-keys,
-    .arrow-pad {
-      display: grid;
-      grid-template-columns: repeat(3, 22px);
-      grid-template-rows: repeat(2, 22px);
-      gap: 2px;
-    }
-
-    .key-cap,
-    .arrow-cap {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 22px;
-      height: 22px;
-      border-radius: 3px;
-      background: #666;
-      color: white;
       font-size: 12px;
     }
 
-    .key-w, .arrow-up { grid-column: 2; grid-row: 1; }
-    .key-a, .arrow-left { grid-column: 1; grid-row: 2; }
-    .key-s, .arrow-down { grid-column: 2; grid-row: 2; }
-    .key-d, .arrow-right { grid-column: 3; grid-row: 2; }
-
     .single-player-hint {
       display: none;
-      margin-top: 10px;
-      padding: 8px;
+      margin-top: 8px;
+      padding: 7px;
       border-top: 3px solid #111;
       background: #d5d5d5;
       font-weight: bold;
     }
 
-    /* Játékmenet */
     #gameCanvas {
       position: absolute;
       inset: 0;
@@ -650,33 +937,17 @@
     .touch-button.right { grid-column: 3; grid-row: 2; }
 
     @media (max-width: 800px) {
-      #start-area {
-        gap: 15px;
-        flex-wrap: wrap;
-      }
-
+      #start-area { gap: 15px; flex-wrap: wrap; }
       .loader-wrapper { display: none; }
       .container { max-width: 100%; }
       .choice { width: 105px; padding: 11px 6px; font-size: 14px; }
       #startButton { font-size: 1.5rem; padding: 12px 24px; }
-
       #extra-icons { gap: 4px; }
       .icon-button { font-size: 1.2rem; padding: 5px; }
       #menuButton { font-size: 13px; padding: 8px; }
-
       #scoreboard, #timer { font-size: 14px; }
-
-      #powerupNotice {
-        top: 68px;
-        font-size: 12px;
-        max-width: 70%;
-      }
-
-      #message {
-        width: calc(100% - 30px);
-        font-size: 20px;
-      }
-
+      #powerupNotice { top: 68px; font-size: 12px; max-width: 70%; }
+      #message { width: calc(100% - 30px); font-size: 20px; }
       #touchControls { display: flex; }
 
       .touch-player {
@@ -685,98 +956,73 @@
       }
 
       .touch-button { font-size: 15px; }
-
-      #skin-screen {
-        align-items: center;
-        padding: 10px;
-      }
+      #skin-screen { padding: 7px; }
 
       .skin-card {
         width: 100%;
-        max-height: calc(100vh - 20px);
-        padding: 16px 10px;
+        max-height: calc(100vh - 14px);
+        padding: 11px 7px;
         transform: none;
       }
 
-      .skin-card h1 { font-size: 22px; }
-      .skin-instructions { font-size: 12px; margin-bottom: 12px; }
-
-      .character-select-layout { gap: 10px; }
-      .player-select { padding: 8px 5px; }
-      .player-select h2 { font-size: 15px; }
-
-      .preview-and-colors {
-        flex-direction: column;
-        gap: 8px;
-      }
-
-      .character-preview-area {
-        width: 140px;
-        height: 190px;
-        flex-basis: 190px;
-      }
-
-      .character { transform: scale(.82); }
-
-      .color-selectors {
-        width: 100%;
-        gap: 6px;
-      }
-
-      .color-row {
-        grid-template-columns: 44px 28px 1fr 28px;
-        min-height: 34px;
-        gap: 3px;
-      }
-
-      .color-label { font-size: 11px; }
-      .color-arrow { width: 27px; height: 27px; font-size: 17px; }
-      .color-swatch { height: 20px; }
-
-      .control-hint {
-        flex-direction: column;
-        gap: 6px;
-        font-size: 12px;
-      }
-
-      .control-set { gap: 5px; }
-      .single-player-hint { font-size: 12px; }
-      .next-button { right: 12px; bottom: 12px; }
-    }
-
-    @media (max-width: 430px) {
+      .skin-card h1 { font-size: 20px; }
+      .skin-instructions { font-size: 10px; margin-bottom: 7px; }
       .character-select-layout { gap: 6px; }
-      .player-select { padding: 7px 4px; }
+      .player-select { padding: 6px 3px; }
       .player-select h2 { font-size: 13px; }
+      .preview-and-colors { flex-direction: column; gap: 4px; }
 
       .character-preview-area {
         width: 112px;
-        height: 160px;
-        flex-basis: 160px;
+        height: 145px;
+        flex-basis: 145px;
       }
 
-      .character { transform: scale(.68); }
+      .character-preview { transform: scale(.64); }
+      .color-selectors { width: 100%; gap: 4px; }
 
       .color-row {
-        grid-template-columns: 38px 24px 1fr 24px;
+        grid-template-columns: 39px 23px 1fr 23px;
+        min-height: 27px;
+        gap: 2px;
       }
 
-      .color-label { font-size: 10px; }
-      .color-arrow { width: 24px; height: 24px; font-size: 15px; }
-      .skin-name { font-size: 10px; }
+      .color-label { font-size: 9px; }
+      .color-arrow { width: 22px; height: 22px; font-size: 14px; }
+      .color-swatch { height: 17px; }
+      .skin-name { font-size: 8px; margin-top: 3px; }
+      .accessory-selectors { gap: 2px; margin-top: 3px; }
 
-      .control-keys,
-      .arrow-pad {
-        grid-template-columns: repeat(3, 18px);
-        grid-template-rows: repeat(2, 18px);
+      .accessory-row {
+        grid-template-columns: 34px 21px 1fr 21px;
+        min-height: 23px;
+        gap: 2px;
       }
 
-      .key-cap,
-      .arrow-cap {
-        width: 18px;
-        height: 18px;
-        font-size: 10px;
+      .accessory-label,
+      .accessory-name { font-size: 8px; }
+
+      .accessory-arrow { width: 20px; height: 20px; font-size: 13px; }
+      .control-hint { font-size: 9px; margin-top: 5px; padding: 4px; }
+      .next-button { right: 9px; bottom: 9px; }
+    }
+
+    @media (max-width: 430px) {
+      .character-select-layout { gap: 3px; }
+      .player-select { padding: 5px 2px; }
+      .player-select h2 { font-size: 11px; }
+
+      .character-preview-area {
+        width: 96px;
+        height: 125px;
+        flex-basis: 125px;
       }
+
+      .character-preview { transform: scale(.54); }
+      .accessory-label,
+      .accessory-name,
+      .color-label,
+      .skin-name { font-size: 7px; }
     }
   </style>
 </head>
@@ -801,15 +1047,9 @@
   <div id="start-area">
     <div class="loader-wrapper">
       <div class="loader">
-        <div class="cell d-1"></div>
-        <div class="cell d-2"></div>
-        <div class="cell d-2"></div>
-        <div class="cell d-2"></div>
-        <div class="cell d-3"></div>
-        <div class="cell d-3"></div>
-        <div class="cell d-3"></div>
-        <div class="cell d-3"></div>
-        <div class="cell d-4"></div>
+        <div class="cell d-1"></div><div class="cell d-2"></div><div class="cell d-2"></div>
+        <div class="cell d-2"></div><div class="cell d-3"></div><div class="cell d-3"></div>
+        <div class="cell d-3"></div><div class="cell d-3"></div><div class="cell d-4"></div>
       </div>
     </div>
 
@@ -828,123 +1068,9 @@
   <section id="skin-screen" hidden>
     <div class="skin-card">
       <h1>Karakterválasztás</h1>
-      <p class="skin-instructions">
-        A nyilakkal külön választható a fej, a test és a lábak színe.
-      </p>
-
-      <div class="character-select-layout">
-        <div class="player-select" id="player-select-0">
-          <h2>1. JÁTÉKOS</h2>
-
-          <div class="preview-and-colors">
-            <div class="character-preview-area">
-              <div class="character" id="preview-character-0">
-                <div class="head"></div>
-                <div class="body"></div>
-                <div class="arm-left"></div>
-                <div class="arm-right"></div>
-                <div class="leg-left"></div>
-                <div class="leg-right"></div>
-              </div>
-            </div>
-
-            <div class="color-selectors">
-              <div class="color-row">
-                <span class="color-label">Fej</span>
-                <button class="color-arrow" data-player="0" data-part="head" data-step="-1">←</button>
-                <span class="color-swatch" id="swatch-0-head"></span>
-                <button class="color-arrow" data-player="0" data-part="head" data-step="1">→</button>
-              </div>
-              <div class="color-row">
-                <span class="color-label">Test</span>
-                <button class="color-arrow" data-player="0" data-part="body" data-step="-1">←</button>
-                <span class="color-swatch" id="swatch-0-body"></span>
-                <button class="color-arrow" data-player="0" data-part="body" data-step="1">→</button>
-              </div>
-              <div class="color-row">
-                <span class="color-label">Lábak</span>
-                <button class="color-arrow" data-player="0" data-part="legs" data-step="-1">←</button>
-                <span class="color-swatch" id="swatch-0-legs"></span>
-                <button class="color-arrow" data-player="0" data-part="legs" data-step="1">→</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="skin-name" id="skin-name-0"></div>
-
-          <div class="single-player-hint" id="single-player-hint">
-            Irányítás: WASD
-          </div>
-
-          <div class="control-hint multiplayer-hint">
-            <span class="control-set">
-              <strong>WASD</strong>
-              <span class="control-keys" aria-hidden="true">
-                <span class="key-cap key-w">W</span>
-                <span class="key-cap key-a">A</span>
-                <span class="key-cap key-s">S</span>
-                <span class="key-cap key-d">D</span>
-              </span>
-            </span>
-            <span>irányítja az 1. játékost</span>
-          </div>
-        </div>
-
-        <div class="player-select" id="player-select-1" hidden>
-          <h2>2. JÁTÉKOS</h2>
-
-          <div class="preview-and-colors">
-            <div class="character-preview-area">
-              <div class="character" id="preview-character-1">
-                <div class="head"></div>
-                <div class="body"></div>
-                <div class="arm-left"></div>
-                <div class="arm-right"></div>
-                <div class="leg-left"></div>
-                <div class="leg-right"></div>
-              </div>
-            </div>
-
-            <div class="color-selectors">
-              <div class="color-row">
-                <span class="color-label">Fej</span>
-                <button class="color-arrow" data-player="1" data-part="head" data-step="-1">←</button>
-                <span class="color-swatch" id="swatch-1-head"></span>
-                <button class="color-arrow" data-player="1" data-part="head" data-step="1">→</button>
-              </div>
-              <div class="color-row">
-                <span class="color-label">Test</span>
-                <button class="color-arrow" data-player="1" data-part="body" data-step="-1">←</button>
-                <span class="color-swatch" id="swatch-1-body"></span>
-                <button class="color-arrow" data-player="1" data-part="body" data-step="1">→</button>
-              </div>
-              <div class="color-row">
-                <span class="color-label">Lábak</span>
-                <button class="color-arrow" data-player="1" data-part="legs" data-step="-1">←</button>
-                <span class="color-swatch" id="swatch-1-legs"></span>
-                <button class="color-arrow" data-player="1" data-part="legs" data-step="1">→</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="skin-name" id="skin-name-1"></div>
-
-          <div class="control-hint">
-            <span class="control-set">
-              <strong>Nyilak</strong>
-              <span class="arrow-pad" aria-hidden="true">
-                <span class="arrow-cap arrow-up">↑</span>
-                <span class="arrow-cap arrow-left">←</span>
-                <span class="arrow-cap arrow-down">↓</span>
-                <span class="arrow-cap arrow-right">→</span>
-              </span>
-            </span>
-            <span>irányítja a 2. játékost</span>
-          </div>
-        </div>
-      </div>
+      <p class="skin-instructions">Válassz színeket és kiegészítőket!</p>
+      <div class="character-select-layout" id="characterSelectLayout"></div>
     </div>
-
     <button id="continueButton" class="next-button">Tovább</button>
   </section>
 
@@ -987,13 +1113,8 @@
     let height = window.innerHeight;
     let gameMode = "single";
 
-    const targetScores = {
-      single: 40,
-      coop: 55,
-      versus: 35
-    };
+    const targetScores = { single: 40, coop: 55, versus: 35 };
 
-    /* Az eredeti 7 szín mellé újabb színek kerültek. */
     const colorOptions = [
       { name: "Grafit", color: "#666666" },
       { name: "Óceánkék", color: "#168aad" },
@@ -1011,28 +1132,58 @@
       { name: "Arany", color: "#d4a017" }
     ];
 
+    const accessoryOptions = {
+      head: [
+        { name: "Nincs", id: null },
+        { name: "Korona", id: "crown" },
+        { name: "Baseballsapka", id: "cap" },
+        { name: "Bajusz", id: "moustache" }
+      ],
+      hand: [
+        { name: "Nincs", id: null },
+        { name: "Kereszt", id: "cross" },
+        { name: "Horgászbot", id: "fishing" },
+        { name: "Kard", id: "sword" },
+        { name: "Pajzs", id: "shield" },
+        { name: "Varázspálca", id: "wand" }
+      ],
+      legs: [
+        { name: "Nincs", id: null },
+        { name: "Gumicsizma", id: "boots" },
+        { name: "Stoplis cipő", id: "cleats" }
+      ]
+    };
+
+    const slotNames = { head: "Fej", hand: "Kéz", legs: "Láb" };
+
     const playerColorIndexes = [
       { head: 0, body: 0, legs: 0 },
       { head: 2, body: 2, legs: 2 }
+    ];
+
+    const playerAccessoryIndexes = [
+      { head: 0, hand: 0, legs: 0 },
+      { head: 0, hand: 0, legs: 0 }
     ];
 
     const players = [
       {
         x: 0, y: 0, size: 50, baseSpeed: 5, keys: {},
         sizeMultiplier: 1,
-        colors: { head: "#666666", body: "#666666", legs: "#666666" }
+        colors: { head: "#666666", body: "#666666", legs: "#666666" },
+        accessories: { head: null, hand: null, legs: null }
       },
       {
         x: 0, y: 0, size: 50, baseSpeed: 5, keys: {},
         sizeMultiplier: 1,
-        colors: { head: "#e63946", body: "#e63946", legs: "#e63946" }
+        colors: { head: "#e63946", body: "#e63946", legs: "#e63946" },
+        accessories: { head: null, hand: null, legs: null }
       }
     ];
 
     const fishes = [];
     const rareFishes = [];
     const powerUps = [];
-
     const maxPowerUps = 5;
     const isMobile = () => window.matchMedia("(max-width: 800px)").matches;
 
@@ -1042,7 +1193,6 @@
     let paused = false;
     let gameOver = false;
     let animationFrameId = null;
-
     let startTime = 0;
     let elapsedTimeMs = 0;
     let timerId = null;
@@ -1060,12 +1210,69 @@
     let powerUpNoticeTimeout = null;
     let goldenFishTimeout = null;
     let goldenFish = null;
-
     const sizeEffectTimeouts = [null, null];
 
-    /* Zeneállapotot külön tárolunk, automatikusan nem kapcsoljuk vissza. */
     const music = document.getElementById("backgroundMusic");
     let musicEnabled = true;
+
+    function characterMarkup(index) {
+      return `
+        <div class="player-select" id="player-select-${index}" ${index === 1 ? "hidden" : ""}>
+          <h2>${index + 1}. JÁTÉKOS</h2>
+
+          <div class="preview-and-colors">
+            <div class="character-preview-area">
+              <div class="character-preview" id="preview-character-${index}">
+                <div class="wearable hat-crown" data-headwear="crown"></div>
+                <div class="wearable hat-cap" data-headwear="cap"></div>
+                <div class="wearable moustache" data-headwear="moustache"></div>
+
+                <div class="hand-prop" data-hand-prop="cross"><div class="prop-cross"></div></div>
+                <div class="hand-prop" data-hand-prop="fishing"><div class="prop-fishing"></div></div>
+                <div class="hand-prop" data-hand-prop="sword"><div class="prop-sword"></div></div>
+                <div class="hand-prop" data-hand-prop="shield"><div class="prop-shield"></div></div>
+                <div class="hand-prop" data-hand-prop="wand"><div class="prop-wand"></div></div>
+
+                <div class="preview-shoes">
+                  <div class="shoe boot left" data-shoe="boots"></div>
+                  <div class="shoe boot right" data-shoe="boots"></div>
+                  <div class="shoe cleat left" data-shoe="cleats"></div>
+                  <div class="shoe cleat right" data-shoe="cleats"></div>
+                </div>
+
+                <div class="head"></div>
+                <div class="body"></div>
+                <div class="arm-left"></div>
+                <div class="arm-right"></div>
+                <div class="leg-left"></div>
+                <div class="leg-right"></div>
+              </div>
+            </div>
+
+            <div class="color-selectors">
+              ${["head", "body", "legs"].map(part => `
+                <div class="color-row">
+                  <span class="color-label">${part === "head" ? "Fej" : part === "body" ? "Test" : "Láb"} színe</span>
+                  <button class="color-arrow" data-player="${index}" data-part="${part}" data-step="-1">←</button>
+                  <span class="color-swatch" id="swatch-${index}-${part}"></span>
+                  <button class="color-arrow" data-player="${index}" data-part="${part}" data-step="1">→</button>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="skin-name" id="skin-name-${index}"></div>
+          <div class="accessory-selectors" data-accessory-player="${index}"></div>
+          <div class="single-player-hint" id="single-player-hint">Irányítás: WASD</div>
+          <div class="control-hint multiplayer-hint">
+            ${index === 0 ? "WASD irányítja az 1. játékost" : "A nyilak irányítják a 2. játékost"}
+          </div>
+        </div>
+      `;
+    }
+
+    document.getElementById("characterSelectLayout").innerHTML =
+      characterMarkup(0) + characterMarkup(1);
 
     function getTargetScore() {
       return targetScores[gameMode];
@@ -1092,50 +1299,108 @@
     }
 
     function updateMusicButton() {
-      document.getElementById("musicToggle").textContent =
-        musicEnabled ? "🎵" : "🔇";
+      document.getElementById("musicToggle").textContent = musicEnabled ? "🎵" : "🔇";
     }
 
     function setMusicEnabled(enabled) {
       musicEnabled = enabled;
       updateMusicButton();
+      if (musicEnabled && gameStarted) music.play().catch(() => {});
+      else music.pause();
+    }
 
-      if (musicEnabled && gameStarted) {
-        music.play().catch(() => {});
-      } else {
-        music.pause();
-      }
+    function buildAccessorySelectors() {
+      document.querySelectorAll(".accessory-selectors").forEach(container => {
+        const playerIndex = Number(container.dataset.accessoryPlayer);
+
+        container.innerHTML = Object.keys(accessoryOptions).map(slot => `
+          <div class="accessory-row">
+            <span class="accessory-label">${slotNames[slot]}</span>
+            <button class="accessory-arrow" data-player="${playerIndex}" data-slot="${slot}" data-step="-1">←</button>
+            <span class="accessory-name" id="accessory-name-${playerIndex}-${slot}"></span>
+            <button class="accessory-arrow" data-player="${playerIndex}" data-slot="${slot}" data-step="1">→</button>
+          </div>
+        `).join("");
+      });
+
+      document.querySelectorAll(".accessory-arrow").forEach(button => {
+        button.addEventListener("click", () => {
+          changeAccessory(
+            Number(button.dataset.player),
+            button.dataset.slot,
+            Number(button.dataset.step)
+          );
+        });
+      });
     }
 
     function updatePlayerSkinPreview(playerIndex) {
       const preview = document.getElementById(`preview-character-${playerIndex}`);
-      const indexes = playerColorIndexes[playerIndex];
+      const colorIndexes = playerColorIndexes[playerIndex];
 
       for (const part of ["head", "body", "legs"]) {
-        const color = colorOptions[indexes[part]].color;
-        preview.style.setProperty(`--${part}-color`, color);
-        document.getElementById(`swatch-${playerIndex}-${part}`).style.backgroundColor = color;
+        preview.style.setProperty(
+          `--${part}-color`,
+          colorOptions[colorIndexes[part]].color
+        );
+
+        document.getElementById(`swatch-${playerIndex}-${part}`).style.backgroundColor =
+          colorOptions[colorIndexes[part]].color;
       }
 
       document.getElementById(`skin-name-${playerIndex}`).textContent =
-        `Fej: ${colorOptions[indexes.head].name} | ` +
-        `Test: ${colorOptions[indexes.body].name} | ` +
-        `Lábak: ${colorOptions[indexes.legs].name}`;
+        `Fej: ${colorOptions[colorIndexes.head].name} | ` +
+        `Test: ${colorOptions[colorIndexes.body].name} | ` +
+        `Láb: ${colorOptions[colorIndexes.legs].name}`;
+
+      const selected = {};
+
+      for (const slot of Object.keys(accessoryOptions)) {
+        const item = accessoryOptions[slot][playerAccessoryIndexes[playerIndex][slot]];
+        selected[slot] = item.id;
+
+        const nameEl = document.getElementById(`accessory-name-${playerIndex}-${slot}`);
+        if (nameEl) nameEl.textContent = item.name;
+      }
+
+      preview.querySelectorAll("[data-headwear]").forEach(el => {
+        el.classList.toggle("visible", el.dataset.headwear === selected.head);
+      });
+
+      preview.querySelectorAll("[data-hand-prop]").forEach(el => {
+        el.classList.toggle("visible", el.dataset.handProp === selected.hand);
+      });
+
+      preview.querySelectorAll("[data-shoe]").forEach(el => {
+        el.classList.toggle("visible", el.dataset.shoe === selected.legs);
+      });
     }
 
     function changePlayerColor(playerIndex, part, step) {
       const indexes = playerColorIndexes[playerIndex];
-      const count = colorOptions.length;
-      indexes[part] = (indexes[part] + step + count) % count;
+      indexes[part] = (indexes[part] + step + colorOptions.length) % colorOptions.length;
       updatePlayerSkinPreview(playerIndex);
     }
 
-    function applySelectedColors() {
-      for (let playerIndex = 0; playerIndex < 2; playerIndex++) {
-        players[playerIndex].colors = {
-          head: colorOptions[playerColorIndexes[playerIndex].head].color,
-          body: colorOptions[playerColorIndexes[playerIndex].body].color,
-          legs: colorOptions[playerColorIndexes[playerIndex].legs].color
+    function changeAccessory(playerIndex, slot, step) {
+      const indexes = playerAccessoryIndexes[playerIndex];
+      const options = accessoryOptions[slot];
+      indexes[slot] = (indexes[slot] + step + options.length) % options.length;
+      updatePlayerSkinPreview(playerIndex);
+    }
+
+    function applySelectedAppearance() {
+      for (let i = 0; i < players.length; i++) {
+        players[i].colors = {
+          head: colorOptions[playerColorIndexes[i].head].color,
+          body: colorOptions[playerColorIndexes[i].body].color,
+          legs: colorOptions[playerColorIndexes[i].legs].color
+        };
+
+        players[i].accessories = {
+          head: accessoryOptions.head[playerAccessoryIndexes[i].head].id,
+          hand: accessoryOptions.hand[playerAccessoryIndexes[i].hand].id,
+          legs: accessoryOptions.legs[playerAccessoryIndexes[i].legs].id
         };
       }
     }
@@ -1151,7 +1416,7 @@
         player.sizeMultiplier = 1;
       });
 
-      applySelectedColors();
+      applySelectedAppearance();
 
       sizeEffectTimeouts.forEach(timeout => clearTimeout(timeout));
       sizeEffectTimeouts[0] = null;
@@ -1175,7 +1440,6 @@
 
         move() {
           if (performance.now() < fishFreezeUntil) return;
-
           const speed = this.baseSpeed * (performance.now() < fishSlowUntil ? 0.6 : 1);
 
           if (this.direction === "left") this.x -= speed;
@@ -1279,7 +1543,6 @@
 
         move() {
           if (!this.visible) return;
-
           this.x += this.velocityX;
           this.y += this.velocityY;
 
@@ -1416,58 +1679,297 @@
       }
     }
 
+    function drawHeadAccessory(player, x, headY, scale) {
+      const accessory = player.accessories.head;
+      ctx.save();
+      ctx.lineJoin = "round";
+
+      if (accessory === "crown") {
+        ctx.fillStyle = "#f4c542";
+        ctx.strokeStyle = "#8a5a00";
+        ctx.lineWidth = 1.5 * scale;
+
+        ctx.beginPath();
+        ctx.moveTo(x - 12 * scale, headY - 9 * scale);
+        ctx.lineTo(x - 11 * scale, headY - 20 * scale);
+        ctx.lineTo(x - 4 * scale, headY - 13 * scale);
+        ctx.lineTo(x, headY - 22 * scale);
+        ctx.lineTo(x + 5 * scale, headY - 13 * scale);
+        ctx.lineTo(x + 11 * scale, headY - 20 * scale);
+        ctx.lineTo(x + 12 * scale, headY - 9 * scale);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (accessory === "cap") {
+        ctx.fillStyle = "#c52b2b";
+        ctx.strokeStyle = "#651616";
+        ctx.lineWidth = 1.5 * scale;
+
+        ctx.beginPath();
+        ctx.arc(x, headY - 5 * scale, 11 * scale, Math.PI, Math.PI * 2);
+        ctx.lineTo(x + 12 * scale, headY - 2 * scale);
+        ctx.lineTo(x - 12 * scale, headY - 2 * scale);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(x + 8 * scale, headY - 2 * scale, 8 * scale, 2.5 * scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (accessory === "moustache") {
+        ctx.fillStyle = "#342018";
+        ctx.beginPath();
+        ctx.moveTo(x, headY + 2 * scale);
+        ctx.bezierCurveTo(
+          x - 4 * scale, headY - 1 * scale,
+          x - 7 * scale, headY - 3 * scale,
+          x - 11 * scale, headY
+        );
+        ctx.bezierCurveTo(
+          x - 10 * scale, headY + 7 * scale,
+          x - 4 * scale, headY + 7 * scale,
+          x, headY + 4 * scale
+        );
+        ctx.bezierCurveTo(
+          x + 4 * scale, headY + 7 * scale,
+          x + 10 * scale, headY + 7 * scale,
+          x + 11 * scale, headY
+        );
+        ctx.bezierCurveTo(
+          x + 7 * scale, headY - 3 * scale,
+          x + 4 * scale, headY - 1 * scale,
+          x, headY + 2 * scale
+        );
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function drawHandProp(player, handX, handY, scale) {
+      const item = player.accessories.hand;
+      if (!item) return;
+
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      if (item === "cross") {
+        ctx.strokeStyle = "#c49a50";
+        ctx.lineWidth = 4 * scale;
+        ctx.beginPath();
+        ctx.moveTo(handX, handY - 12 * scale);
+        ctx.lineTo(handX, handY + 10 * scale);
+        ctx.moveTo(handX - 7 * scale, handY - 5 * scale);
+        ctx.lineTo(handX + 7 * scale, handY - 5 * scale);
+        ctx.stroke();
+      } else if (item === "fishing") {
+        ctx.strokeStyle = "#9b6c32";
+        ctx.lineWidth = 2.5 * scale;
+        ctx.beginPath();
+        ctx.moveTo(handX, handY);
+        ctx.lineTo(handX + 4 * scale, handY - 29 * scale);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#333";
+        ctx.lineWidth = 1 * scale;
+        ctx.beginPath();
+        ctx.moveTo(handX + 4 * scale, handY - 29 * scale);
+        ctx.lineTo(handX + 12 * scale, handY - 12 * scale);
+        ctx.stroke();
+      } else if (item === "sword") {
+        ctx.save();
+        ctx.translate(handX, handY);
+        ctx.rotate(-0.45);
+
+        ctx.fillStyle = "#533618";
+        ctx.fillRect(-2.5 * scale, -1 * scale, 5 * scale, 14 * scale);
+
+        ctx.fillStyle = "#d2ad62";
+        ctx.fillRect(-8 * scale, -2 * scale, 16 * scale, 4 * scale);
+
+        ctx.fillStyle = "#cbd7df";
+        ctx.strokeStyle = "#56636d";
+        ctx.lineWidth = 1 * scale;
+        ctx.beginPath();
+        ctx.moveTo(-3 * scale, -2 * scale);
+        ctx.lineTo(-4 * scale, -25 * scale);
+        ctx.lineTo(0, -34 * scale);
+        ctx.lineTo(4 * scale, -25 * scale);
+        ctx.lineTo(3 * scale, -2 * scale);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      } else if (item === "shield") {
+        ctx.fillStyle = "#23618b";
+        ctx.strokeStyle = "#d0ad5b";
+        ctx.lineWidth = 2 * scale;
+        ctx.beginPath();
+        ctx.moveTo(handX - 10 * scale, handY - 13 * scale);
+        ctx.lineTo(handX + 10 * scale, handY - 13 * scale);
+        ctx.lineTo(handX + 8 * scale, handY + 4 * scale);
+        ctx.lineTo(handX, handY + 12 * scale);
+        ctx.lineTo(handX - 8 * scale, handY + 4 * scale);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (item === "wand") {
+        ctx.strokeStyle = "#7545a6";
+        ctx.lineWidth = 4 * scale;
+        ctx.beginPath();
+        ctx.moveTo(handX, handY + 10 * scale);
+        ctx.lineTo(handX + 5 * scale, handY - 22 * scale);
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffe07b";
+        ctx.shadowColor = "#d887ff";
+        ctx.shadowBlur = 8 * scale;
+        ctx.beginPath();
+        ctx.arc(handX + 5 * scale, handY - 23 * scale, 4 * scale, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    function drawShoes(player, x, footY, scale) {
+      const type = player.accessories.legs;
+      if (!type) return;
+
+      ctx.save();
+      ctx.lineJoin = "round";
+
+      // A két cipő közvetlenül a bal és jobb láb végpontjára kerül.
+      const feet = [
+        { x: x - 10 * scale, angle: 35 },
+        { x: x + 10 * scale, angle: -35 }
+      ];
+
+      for (const foot of feet) {
+        ctx.save();
+        ctx.translate(foot.x, footY);
+        ctx.rotate(foot.angle * Math.PI / 180);
+
+        if (type === "boots") {
+          ctx.fillStyle = "#74461f";
+          ctx.strokeStyle = "#3d2818";
+          ctx.lineWidth = 1.5 * scale;
+
+          ctx.beginPath();
+          ctx.roundRect(-4 * scale, -7 * scale, 15 * scale, 10 * scale, 2 * scale);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#39291c";
+          ctx.fillRect(-5 * scale, 1 * scale, 17 * scale, 3 * scale);
+
+          ctx.strokeStyle = "#e0bd82";
+          ctx.lineWidth = 0.8 * scale;
+          ctx.beginPath();
+          ctx.moveTo(0, -5 * scale);
+          ctx.lineTo(5 * scale, -5 * scale);
+          ctx.moveTo(0, -2 * scale);
+          ctx.lineTo(5 * scale, -2 * scale);
+          ctx.stroke();
+        }
+
+        if (type === "cleats") {
+          ctx.fillStyle = "#e7e9e9";
+          ctx.strokeStyle = "#333";
+          ctx.lineWidth = 1.2 * scale;
+
+          ctx.beginPath();
+          ctx.roundRect(-4 * scale, -5 * scale, 15 * scale, 8 * scale, 2 * scale);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#333";
+          ctx.fillRect(-2 * scale, 2 * scale, 2 * scale, 4 * scale);
+          ctx.fillRect(4 * scale, 2 * scale, 2 * scale, 4 * scale);
+          ctx.fillRect(9 * scale, 2 * scale, 2 * scale, 4 * scale);
+        }
+
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
     function drawPlayer(player, index) {
       const scale = player.sizeMultiplier * getPlayerScale();
       const size = player.size * scale;
+      const x = player.x;
       const headY = player.y - size / 4;
-      const colors = player.colors;
+      const torsoTop = headY + 10 * scale;
+      const torsoBottom = player.y + size / 4;
+      const footY = player.y + size / 2;
+      const now = performance.now();
 
-      if (performance.now() < shieldUntil[index]) {
+      if (now < shieldUntil[index]) {
         ctx.save();
         ctx.strokeStyle = "#6ff";
         ctx.lineWidth = 4 * getPlayerScale();
         ctx.shadowColor = "#6ff";
         ctx.shadowBlur = 15;
         ctx.beginPath();
-        ctx.arc(player.x, player.y, size * 0.8, 0, Math.PI * 2);
+        ctx.arc(x, player.y, size * 0.8, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }
 
-      if (performance.now() < magnetUntil[index]) {
+      if (now < magnetUntil[index]) {
         ctx.save();
         ctx.strokeStyle = "rgba(255,80,255,.6)";
         ctx.lineWidth = 2 * getPlayerScale();
         ctx.beginPath();
-        ctx.arc(player.x, player.y, size * 1.5, 0, Math.PI * 2);
+        ctx.arc(x, player.y, size * 1.5, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }
 
+      // Lábak.
       ctx.lineWidth = 3 * getPlayerScale();
-
-      ctx.strokeStyle = colors.head;
+      ctx.strokeStyle = player.colors.legs;
       ctx.beginPath();
-      ctx.arc(player.x, headY, 10 * scale, 0, Math.PI * 2);
+      ctx.moveTo(x, torsoBottom);
+      ctx.lineTo(x - 10 * scale, footY);
+      ctx.moveTo(x, torsoBottom);
+      ctx.lineTo(x + 10 * scale, footY);
       ctx.stroke();
 
-      ctx.strokeStyle = colors.body;
+      // Cipők a lábak végpontjain.
+      drawShoes(player, x, footY, scale);
+
+      // Fej.
+      ctx.strokeStyle = player.colors.head;
       ctx.beginPath();
-      ctx.moveTo(player.x, headY + 10 * scale);
-      ctx.lineTo(player.x, player.y + size / 4);
-      ctx.moveTo(player.x, player.y);
-      ctx.lineTo(player.x - 10 * scale, player.y - 10 * scale);
-      ctx.moveTo(player.x, player.y);
-      ctx.lineTo(player.x + 10 * scale, player.y - 10 * scale);
+      ctx.arc(x, headY, 10 * scale, 0, Math.PI * 2);
       ctx.stroke();
 
-      ctx.strokeStyle = colors.legs;
+      // Törzs és karok.
+      ctx.strokeStyle = player.colors.body;
       ctx.beginPath();
-      ctx.moveTo(player.x, player.y + size / 4);
-      ctx.lineTo(player.x - 10 * scale, player.y + size / 2);
-      ctx.moveTo(player.x, player.y + size / 4);
-      ctx.lineTo(player.x + 10 * scale, player.y + size / 2);
+      ctx.moveTo(x, torsoTop);
+      ctx.lineTo(x, torsoBottom);
+      ctx.moveTo(x, player.y);
+      ctx.lineTo(x - 10 * scale, player.y - 10 * scale);
+      ctx.moveTo(x, player.y);
+      ctx.lineTo(x + 10 * scale, player.y - 10 * scale);
       ctx.stroke();
+
+      // A tárgy a jobb kéz végpontjánál rajzolódik ki, a kar fölötti rétegben.
+      const handX = x + 10 * scale;
+      const handY = player.y - 10 * scale;
+
+      drawHeadAccessory(player, x, headY, scale);
+      drawHandProp(player, handX, handY, scale);
+
+      ctx.fillStyle = player.colors.body;
+      ctx.beginPath();
+      ctx.arc(handX, handY, 2.2 * scale, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     function drawPlayers() {
@@ -1569,7 +2071,6 @@
           addPoint(playerIndex, 5);
           showPowerUpNotice(`💎 ${playerName} +5 pontot kapott!`);
           break;
-
         case "Snowflake":
           if (gameMode === "versus") {
             freezeUntil[opponentIndex] = Math.max(freezeUntil[opponentIndex], now) + 3000;
@@ -1580,7 +2081,6 @@
             showPowerUpNotice("❄️ A halak 3 másodpercre megfagytak!");
           }
           break;
-
         case "Snail":
           if (gameMode === "versus") {
             slowUntil[opponentIndex] = Math.max(slowUntil[opponentIndex], now) + 5000;
@@ -1590,33 +2090,27 @@
             showPowerUpNotice("🐌 A halak 5 másodpercig lassabban úsznak!");
           }
           break;
-
         case "Lightning mood":
           speedUntil[playerIndex] = Math.max(speedUntil[playerIndex], now) + 4000;
           showPowerUpNotice(`⚡ ${playerName} 4 másodpercig gyorsabb!`);
           break;
-
         case "Magnet":
           magnetUntil[playerIndex] = Math.max(magnetUntil[playerIndex], now) + 6000;
           showPowerUpNotice(`🧲 ${playerName} 6 másodpercre mágnest kapott!`);
           break;
-
         case "Elephant":
           applySizeEffect(playerIndex, 1.7, 4000);
           showPowerUpNotice(`🐘 ${playerName} 4 másodpercre nagyobb lett!`);
           break;
-
         case "Mouse":
           applySizeEffect(opponentIndex, 0.5, 4000);
           showPowerUpNotice("🐭 Az ellenfél 4 másodpercre kisebb lett!");
           break;
-
         case "Beer mugs":
           controlsReversedUntil[opponentIndex] =
             Math.max(controlsReversedUntil[opponentIndex], now) + 3500;
           showPowerUpNotice(`🍻 ${playerName} megfordította az ellenfél irányítását!`);
           break;
-
         case "Shield":
           if (gameMode === "versus") {
             shieldUntil[opponentIndex] =
@@ -1724,8 +2218,6 @@
             now >= shieldUntil[playerIndex]
           ) {
             goldenFish.visible = false;
-
-            /* Aranyhal: 5 helyett 10 pont. */
             addPoint(playerIndex, 10);
             showPowerUpNotice("🌟 Aranyhal! +10 pont");
             break;
@@ -1869,7 +2361,6 @@
       document.getElementById("start-area").style.display = "flex";
       document.getElementById("pauseResume").textContent = "⏸️";
 
-      /* A menübe visszatérés nem kapcsolja vissza a kikapcsolt zenét. */
       if (!musicEnabled) music.pause();
     }
 
@@ -1880,13 +2371,13 @@
         choice.classList.remove("selected");
       });
 
-      const selectedId = {
+      const ids = {
         single: "onePlayerChoice",
         coop: "twoPlayerChoice",
         versus: "versusChoice"
-      }[mode];
+      };
 
-      document.getElementById(selectedId).classList.add("selected");
+      document.getElementById(ids[mode]).classList.add("selected");
       updateScoreboard();
     }
 
@@ -1925,12 +2416,8 @@
 
       document.getElementById("skin-screen").hidden = true;
 
-      /* Csak akkor indul el a zene, ha a felhasználó nem kapcsolta ki. */
-      if (musicEnabled) {
-        music.play().catch(() => {});
-      } else {
-        music.pause();
-      }
+      if (musicEnabled) music.play().catch(() => {});
+      else music.pause();
 
       gameLoop();
       startTimer();
@@ -1993,7 +2480,6 @@
         } else if (event.key === "Enter") {
           startGameplay();
         }
-
         return;
       }
 
@@ -2090,6 +2576,7 @@
 
     window.addEventListener("resize", resizeCanvas);
 
+    buildAccessorySelectors();
     resizeCanvas();
     resetRareFishes();
     updateScoreboard();
