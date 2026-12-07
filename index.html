@@ -24,6 +24,7 @@
       transition: background .6s ease;
     }
 
+    /* 1. MOCSARAS HÁTTÉR */
     body.swamp-theme {
       --water-top: #253b2a;
       --water-mid: #405b35;
@@ -35,6 +36,36 @@
       background:
         radial-gradient(ellipse at 20% 65%, rgba(173, 160, 78, .20), transparent 27%),
         radial-gradient(ellipse at 75% 55%, rgba(35, 67, 38, .28), transparent 33%),
+        linear-gradient(to bottom, var(--water-top), var(--water-mid), var(--water-bottom));
+    }
+
+    /* 2. JEGES HÁTTÉR */
+    body.ice-theme {
+      --water-top: #0b4f6c;
+      --water-mid: #2892d7;
+      --water-bottom: #a8e6ff;
+      --plant-bottom: #5ec2e8;
+      --plant-dark: #1d70a2;
+      --plant-light: #e0fbff;
+      --rock-color: #8ad4f5;
+      background:
+        radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, .35), transparent 35%),
+        radial-gradient(ellipse at 80% 35%, rgba(200, 245, 255, .28), transparent 30%),
+        linear-gradient(to bottom, var(--water-top), var(--water-mid), var(--water-bottom));
+    }
+
+    /* 3. ÓCEÁNI (MÉLYTENGERI) HÁTTÉR */
+    body.ocean-theme {
+      --water-top: #03071e;
+      --water-mid: #0a1931;
+      --water-bottom: #183a5a;
+      --plant-bottom: #0d1b2a;
+      --plant-dark: #1b263b;
+      --plant-light: #415a77;
+      --rock-color: #101820;
+      background:
+        radial-gradient(circle at 25% 30%, rgba(65, 90, 119, .22), transparent 35%),
+        radial-gradient(circle at 75% 70%, rgba(24, 58, 90, .35), transparent 40%),
         linear-gradient(to bottom, var(--water-top), var(--water-mid), var(--water-bottom));
     }
 
@@ -68,9 +99,18 @@
       box-shadow: 9px -18px 0 -4px #657b37, -8px -35px 0 -5px #8c9b4b;
     }
 
-    @keyframes sway {
-      0%, 100% { transform: translateX(0) rotate(-2deg); }
-      50% { transform: translateX(5px) rotate(3deg); }
+    .ice-theme .plant {
+      width: 16px;
+      background: linear-gradient(to top, #1d70a2, #ffffff);
+      clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+      border-radius: 0;
+      opacity: 0.75;
+    }
+
+    .ocean-theme .plant {
+      width: 22px;
+      background: linear-gradient(to top, #0d1321, #3a506b);
+      box-shadow: 0 0 12px rgba(91, 192, 190, 0.25);
     }
 
     .rocks {
@@ -135,6 +175,23 @@
       background: rgba(155, 163, 85, .42);
     }
 
+    .ice-theme .rock {
+      background: linear-gradient(135deg, #ffffff 0%, #9be3ff 55%, #48a9d6 100%);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      border-radius: 14px 24px 4px 4px;
+      box-shadow: 0 0 15px rgba(180, 240, 255, 0.6);
+    }
+
+    .ocean-theme .rock {
+      background: linear-gradient(160deg, #1c2541, #0b132b);
+      border-top: 2px solid #3a506b;
+    }
+
+    @keyframes sway {
+      0%, 100% { transform: translateX(0) rotate(-2deg); }
+      50% { transform: translateX(5px) rotate(3deg); }
+    }
+
     #bubbles {
       position: absolute;
       inset: 0;
@@ -154,6 +211,16 @@
     .swamp-theme .bubble {
       background: rgba(191, 199, 121, .58);
       box-shadow: 0 0 5px rgba(202, 194, 104, .3);
+    }
+
+    .ice-theme .bubble {
+      background: rgba(235, 252, 255, .9);
+      box-shadow: 0 0 6px rgba(255, 255, 255, .8);
+    }
+
+    .ocean-theme .bubble {
+      background: rgba(91, 192, 190, .45);
+      box-shadow: 0 0 8px rgba(91, 192, 190, .4);
     }
 
     @keyframes rise {
@@ -784,7 +851,6 @@
 
     #scoreboard,
     #timer,
-    #comboNotice,
     #powerupNotice {
       position: absolute;
       left: 10px;
@@ -796,8 +862,7 @@
 
     #scoreboard { top: 10px; font-size: 20px; }
     #timer { top: 40px; font-size: 20px; }
-    #comboNotice { top: 68px; font-size: 17px; color: #ffe66d; font-weight: bold; }
-    #powerupNotice { top: 94px; font-size: 18px; font-weight: bold; }
+    #powerupNotice { top: 75px; font-size: 18px; font-weight: bold; }
 
     #message {
       position: absolute;
@@ -847,45 +912,58 @@
 
     .level-card { width: min(100%, 1000px); }
 
+    .biome-legend {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .legend-badge {
+      padding: 4px 10px;
+      border-radius: 12px;
+      color: #fff;
+      text-shadow: 1px 1px 2px #000;
+    }
+
     .map-wrap {
       position: relative;
       width: 100%;
-      height: min(58vh, 520px);
-      min-height: 300px;
+      aspect-ratio: 16 / 9;
+      max-height: 55vh;
       overflow: hidden;
       border: 4px solid #654321;
       border-radius: 10px;
-      background:
-        radial-gradient(circle at 25% 30%, rgba(160, 128, 72, .35), transparent 45%),
-        radial-gradient(circle at 75% 70%, rgba(120, 92, 48, .35), transparent 50%),
-        linear-gradient(135deg, #e2d1a8, #c7af7d);
-    }
-
-    .map-path {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
+      background: #d8c497 url("map.jpg") center/100% 100% no-repeat;
     }
 
     .level-stop {
       position: absolute;
       transform: translate(-50%, -50%);
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       padding: 0;
       border-radius: 50%;
       color: white;
       font-weight: bold;
+      font-size: 13px;
       text-shadow: 1px 1px 2px #000;
-      background: #147bb0;
       border: 3px solid white;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
     }
 
-    .level-stop.locked { filter: grayscale(1); opacity: .58; }
-    .level-stop.completed { border-color: #ffe66d; background: #1c8c54; }
-    .level-stop.selected { outline: 4px solid #1BFD9C; transform: translate(-50%, -50%) scale(1.12); }
+    /* Tájegységek színei a térképen */
+    .level-stop.biome-water { background: #1496bb; border-color: #aef2ff; }
+    .level-stop.biome-swamp { background: #4f6d2a; border-color: #c5e063; }
+    .level-stop.biome-ice   { background: #38a3d1; border-color: #ffffff; color: #05263b; text-shadow: none; }
+    .level-stop.biome-ocean { background: #1b263b; border-color: #778da9; }
+
+    .level-stop.locked { filter: grayscale(0.85); opacity: .68; }
+    .level-stop.completed { box-shadow: 0 0 0 3px #ffe66d, 0 4px 10px rgba(0,0,0,0.6); }
+    .level-stop.selected { outline: 4px solid #1BFD9C; transform: translate(-50%, -50%) scale(1.15); z-index: 5; }
 
     .level-list,
     .shop-grid,
@@ -894,11 +972,11 @@
       display: flex;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 14px;
+      gap: 8px;
+      margin-top: 12px;
     }
 
-    .level-list button { padding: 8px 12px; background-color: #16324f; }
+    .level-list button { padding: 7px 11px; background-color: #16324f; font-size: 13px; }
 
     .shop-grid,
     .achievement-grid {
@@ -978,8 +1056,7 @@
       .icon-button { font-size: 1.2rem; padding: 5px; }
       #menuButton { font-size: 13px; padding: 8px; }
       #scoreboard, #timer { font-size: 14px; }
-      #comboNotice { top: 64px; font-size: 12px; }
-      #powerupNotice { top: 82px; font-size: 12px; max-width: 70%; }
+      #powerupNotice { top: 68px; font-size: 12px; max-width: 70%; }
       #message { width: calc(100% - 30px); font-size: 20px; }
       #touchControls { display: flex; }
       .touch-player {
@@ -1024,7 +1101,7 @@
       .accessory-arrow { width: 20px; height: 20px; font-size: 13px; }
       .control-hint { font-size: 9px; margin-top: 5px; padding: 4px; }
       .next-button { right: 9px; bottom: 9px; }
-      .map-wrap { min-height: 280px; height: 48vh; }
+      .level-stop { width: 31px; height: 31px; font-size: 11px; }
     }
 
     @media (max-width: 430px) {
@@ -1041,7 +1118,7 @@
       .accessory-name,
       .color-label,
       .skin-name { font-size: 7px; }
-      .level-stop { width: 31px; height: 31px; font-size: 12px; }
+      .level-stop { width: 26px; height: 26px; font-size: 10px; }
     }
   </style>
 </head>
@@ -1106,16 +1183,14 @@
   <section id="level-screen" hidden>
     <div class="level-card">
       <h1>Pályaválasztás</h1>
-      <p id="levelInstruction"></p>
+      <p id="levelInstruction" style="margin:6px 0 8px; font-weight:bold;"></p>
+      <div class="biome-legend">
+        <span class="legend-badge" style="background:#1496bb;">🌊 Vizes (1–4)</span>
+        <span class="legend-badge" style="background:#4f6d2a;">🐊 Mocsaras (5, 8)</span>
+        <span class="legend-badge" style="background:#38a3d1; color:#05263b; text-shadow:none;">❄️ Jeges (6–7)</span>
+        <span class="legend-badge" style="background:#1b263b;">🔱 Óceáni (9–10)</span>
+      </div>
       <div class="map-wrap" id="mapWrap">
-        <svg class="map-path" viewBox="0 0 1000 562" preserveAspectRatio="none">
-          <polyline
-            points="850,450 760,380 680,430 600,315 520,350 430,250 350,300 270,185 175,220 90,90"
-            fill="none"
-            stroke="#8c251d"
-            stroke-width="10"
-            stroke-dasharray="18 14"/>
-        </svg>
         <div id="levelStops"></div>
       </div>
       <div class="level-list" id="levelList"></div>
@@ -1156,7 +1231,6 @@
 
   <div id="scoreboard">Pontszám: 0 | Célpont: 40</div>
   <div id="timer">Idő: 0:00:000</div>
-  <div id="comboNotice"></div>
   <div id="powerupNotice"></div>
   <div id="message"></div>
 
@@ -1185,18 +1259,18 @@
     let height = window.innerHeight;
     let gameMode = "single";
 
-    // Pályák változatosabb akadályokkal
+    // 10 pálya: 4 vizes (1-4), 2 mocsaras (5, 8), 2 jeges (6-7), 2 óceáni (9-10)
     const levels = [
-      { name: "1. Vizes pálya", target: 40, reward: 0, type: "normal" },
-      { name: "2. Bombás pálya", target: 45, reward: 20, type: "bombs" },
-      { name: "3. Medúzás, időre", target: 50, reward: 25, type: "jellyfish", timeLimit: 60 },
-      { name: "4. Korallzátony", target: 50, reward: 15, type: "normal" },
-      { name: "5. Mocsaras láp", target: 55, reward: 20, type: "swamp" },
-      { name: "6. Mélytengeri aknamező", target: 55, reward: 20, type: "bombs" },
-      { name: "7. Medúzaraj", target: 60, reward: 25, type: "jellyfish", timeLimit: 65 },
-      { name: "8. Ködös mocsár", target: 60, reward: 25, type: "swamp_bombs" },
-      { name: "9. Viharos öböl", target: 65, reward: 30, type: "mixed" },
-      { name: "10. Nagy óceán", target: 75, reward: 40, type: "mixed", timeLimit: 75 }
+      { name: "1. Vizes pálya", target: 40, reward: 0, type: "normal", biome: "water", biomeLabel: "Vizes 🌊" },
+      { name: "2. Bombás öböl", target: 45, reward: 20, type: "bombs", biome: "water", biomeLabel: "Vizes 🌊" },
+      { name: "3. Medúzás, időre", target: 50, reward: 25, type: "jellyfish", timeLimit: 60, biome: "water", biomeLabel: "Vizes 🌊" },
+      { name: "4. Korallzátony", target: 50, reward: 15, type: "normal", biome: "water", biomeLabel: "Vizes 🌊" },
+      { name: "5. Mocsaras láp", target: 55, reward: 20, type: "swamp", biome: "swamp", biomeLabel: "Mocsaras 🐊" },
+      { name: "6. Jeges aknamező", target: 55, reward: 20, type: "bombs", biome: "ice", biomeLabel: "Jeges ❄️" },
+      { name: "7. Fagyos medúzaraj", target: 60, reward: 25, type: "jellyfish", timeLimit: 65, biome: "ice", biomeLabel: "Jeges ❄️" },
+      { name: "8. Ködös mocsár", target: 60, reward: 25, type: "swamp_bombs", biome: "swamp", biomeLabel: "Mocsaras 🐊" },
+      { name: "9. Viharos mélyóceán", target: 65, reward: 30, type: "mixed", biome: "ocean", biomeLabel: "Óceáni 🔱" },
+      { name: "10. Nagy óceán", target: 75, reward: 40, type: "mixed", timeLimit: 75, biome: "ocean", biomeLabel: "Óceáni 🔱" }
     ];
 
     let selectedLevel = 0;
@@ -1307,16 +1381,13 @@
     const bombCooldown = [0, 0];
     const jellyCooldown = [0, 0];
 
-    // Kombó rendszer
-    const comboCount = [0, 0];
-    const lastCatchAt = [0, 0];
-
     let freezeUntil = [0, 0];
     let slowUntil = [0, 0];
     let speedUntil = [0, 0];
     let controlsReversedUntil = [0, 0];
     let shieldUntil = [0, 0];
     let magnetUntil = [0, 0];
+    let pickupBlockedUntil = [0, 0];
     let fishFreezeUntil = 0;
     let fishSlowUntil = 0;
 
@@ -1329,7 +1400,6 @@
     const music = document.getElementById("backgroundMusic");
     let musicEnabled = true;
 
-    // Beépített Web Audio API hangeffektek (külső fájl nélkül is működik)
     let audioCtx = null;
     function playSound(type) {
       if (!musicEnabled) return;
@@ -1556,7 +1626,6 @@
       powerUpNoticeTimeout = setTimeout(() => notice.textContent = "", 2500);
     }
 
-    // Kék hal továbbfejlesztve: úszás irányába fordul, szeme és mozgó uszonya van
     function createBlueFish() {
       const dir = ["left", "right", "up", "down"][Math.floor(Math.random() * 4)];
       return {
@@ -1593,7 +1662,6 @@
 
           const tailWag = Math.sin(this.swimPhase) * 3;
 
-          // Farokúszó (bal oldalon, mert alapból jobbra néz)
           ctx.fillStyle = "#0066cc";
           ctx.beginPath();
           ctx.moveTo(-this.size * 0.45, 0);
@@ -1602,13 +1670,11 @@
           ctx.closePath();
           ctx.fill();
 
-          // Test
           ctx.fillStyle = "#0099ff";
           ctx.beginPath();
           ctx.ellipse(0, 0, this.size / 2, this.size / 4, 0, 0, Math.PI * 2);
           ctx.fill();
 
-          // Szem
           ctx.fillStyle = "#fff";
           ctx.beginPath();
           ctx.arc(this.size * 0.25, -3, 3, 0, Math.PI * 2);
@@ -1768,7 +1834,6 @@
     function createBomb() {
       const margin = 60;
       let bx, by;
-      // Ne spawnoljon közvetlenül a játékosokra
       do {
         bx = margin + Math.random() * Math.max(1, width - margin * 2);
         by = 110 + Math.random() * Math.max(1, height - 210);
@@ -1798,8 +1863,6 @@
       levelStartedAt = performance.now();
       bombCooldown[0] = bombCooldown[1] = 0;
       jellyCooldown[0] = jellyCooldown[1] = 0;
-      comboCount[0] = comboCount[1] = 0;
-      lastCatchAt[0] = lastCatchAt[1] = 0;
 
       const type = levels[currentLevel].type;
       if (hasBombs(type)) {
@@ -1875,13 +1938,14 @@
 
     function updateScoreboard() {
       const scoreboard = document.getElementById("scoreboard");
+      const level = levels[currentLevel];
 
       if (gameMode === "versus") {
         scoreboard.textContent =
-          `Pálya ${currentLevel + 1}/10 | 1. játékos: ${playerScores[0]}/35 | 2. játékos: ${playerScores[1]}/35`;
+          `Pálya ${currentLevel + 1}/10 (${level.biomeLabel}) | 1. játékos: ${playerScores[0]}/35 | 2. játékos: ${playerScores[1]}/35`;
       } else {
         scoreboard.textContent =
-          `Pálya ${currentLevel + 1}/10 | Pontszám: ${score}/${levels[currentLevel].target} | Élet: ${"❤️".repeat(lives)}${"🖤".repeat(3 - lives)}`;
+          `Pálya ${currentLevel + 1}/10 (${level.biomeLabel}) | Pontszám: ${score}/${level.target} | Élet: ${"❤️".repeat(lives)}${"🖤".repeat(3 - lives)}`;
       }
     }
 
@@ -1897,6 +1961,10 @@
 
     function isShielded(index) {
       return performance.now() < shieldUntil[index];
+    }
+
+    function isPickupBlocked(index) {
+      return gameMode === "versus" && performance.now() < pickupBlockedUntil[index];
     }
 
     function movePlayers() {
@@ -1953,6 +2021,16 @@
         ctx.arc(x, player.y, size * .8, 0, Math.PI * 2);
         ctx.stroke();
         ctx.shadowBlur = 0;
+      }
+
+      if (isPickupBlocked(index)) {
+        ctx.strokeStyle = "#ff4d4d";
+        ctx.lineWidth = 3 * getPlayerScale();
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.arc(x, player.y, size * .88, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
       }
 
       ctx.strokeStyle = player.color;
@@ -2166,7 +2244,6 @@
         ctx.quadraticCurveTo(bomb.x + 13, bomb.y - 25, bomb.x + 20, bomb.y - 23);
         ctx.stroke();
 
-        // Villogó kanóc szikra
         ctx.fillStyle = performance.now() % 400 < 200 ? "#ffea00" : "#ff4500";
         ctx.beginPath();
         ctx.arc(bomb.x + 20, bomb.y - 23, 3.5, 0, Math.PI * 2);
@@ -2218,10 +2295,11 @@
       { name: "Snail", emoji: "🐌", weight: 1 / 3 },
       { name: "Lightning mood", emoji: "⚡", weight: 1 / 4 },
       { name: "Magnet", emoji: "🧲", weight: 1 / 7 },
-      { name: "Shield", emoji: "🛡️", weight: 1 / 6 },
       { name: "Elephant", emoji: "🐘", weight: 1 / 3, versusOnly: true },
       { name: "Mouse", emoji: "🐭", weight: 1 / 3, versusOnly: true },
-      { name: "Beer mugs", emoji: "🍻", weight: 1 / 3, versusOnly: true }
+      { name: "Beer mugs", emoji: "🍻", weight: 1 / 3, versusOnly: true },
+      { name: "Shield", emoji: "🛡️", weight: 1 / 9, versusOnly: true },
+      { name: "No pickup", emoji: "⛓️", weight: 1 / 3, versusOnly: true }
     ];
 
     function choosePowerUp() {
@@ -2247,7 +2325,7 @@
         x: 40 + Math.random() * Math.max(1, width - 80),
         y: 100 + Math.random() * Math.max(1, height - 180),
         size: 46,
-        expiresAt: performance.now() + 4500
+        expiresAt: performance.now() + 4000
       });
 
       schedulePowerUp();
@@ -2356,35 +2434,24 @@
           break;
 
         case "Shield":
-          // Javítva: a felvevő játékos kapja a pajzsot!
-          shieldUntil[playerIndex] =
-            Math.max(shieldUntil[playerIndex], now) + 5000;
-          showPowerUpNotice(`🛡️ ${playerName} pajzsot kapott!`);
+          if (gameMode === "versus") {
+            shieldUntil[opponentIndex] =
+              Math.max(shieldUntil[opponentIndex], now) + 5000;
+            showPowerUpNotice("🛡️ Pajzs aktiválva!");
+          }
+          break;
+
+        case "No pickup":
+          if (gameMode === "versus") {
+            pickupBlockedUntil[opponentIndex] =
+              Math.max(pickupBlockedUntil[opponentIndex], now) + 5000;
+            showPowerUpNotice("⛓️ Az ellenfél 5 mp-ig nem tud felvenni semmit!");
+          }
           break;
       }
     }
 
-    function registerCatchCombo(playerIndex, x, y) {
-      const now = performance.now();
-      if (now - lastCatchAt[playerIndex] < 1800) {
-        comboCount[playerIndex]++;
-      } else {
-        comboCount[playerIndex] = 1;
-      }
-      lastCatchAt[playerIndex] = now;
-
-      const comboEl = document.getElementById("comboNotice");
-      if (comboCount[playerIndex] >= 3) {
-        const bonus = Math.floor(comboCount[playerIndex] / 3);
-        comboEl.textContent = `🔥 Kombó x${comboCount[playerIndex]}! (+${bonus} bónusz pont)`;
-        addPoint(playerIndex, bonus, true);
-        spawnFloatingText(x, y - 40, `Kombó x${comboCount[playerIndex]}!`, "#ff9f1c");
-      } else {
-        comboEl.textContent = "";
-      }
-    }
-
-    function addPoint(playerIndex, points, isBonus = false) {
+    function addPoint(playerIndex, points) {
       if (gameOver) return;
 
       if (gameMode === "versus") {
@@ -2482,13 +2549,17 @@
           const playerIndex = player === players[0] ? 0 : 1;
           const distance = Math.hypot(fish.x - player.x, fish.y - player.y);
 
-          if (now < magnetUntil[playerIndex] && distance < 190) {
+          if (now < magnetUntil[playerIndex] && distance < 190 && !isPickupBlocked(playerIndex)) {
             const d = distance || 1;
             fish.x += (player.x - fish.x) / d * 2.8;
             fish.y += (player.y - fish.y) / d * 2.8;
           }
 
-          if (distance < fish.size / 2 + getPlayerSize(player) / 2) {
+          if (
+            distance < fish.size / 2 + getPlayerSize(player) / 2 &&
+            !isShielded(playerIndex) &&
+            !isPickupBlocked(playerIndex)
+          ) {
             playSound("catch");
             spawnParticles(fish.x, fish.y, "#00b4ff", 8);
             spawnFloatingText(fish.x, fish.y - 15, "+1", "#80e5ff");
@@ -2497,7 +2568,6 @@
             fish.y = Math.random() * Math.max(1, height - fish.size);
             totalCaughtFish++;
             addPoint(playerIndex, 1);
-            registerCatchCombo(playerIndex, player.x, player.y);
             if (gameOver) return;
             break;
           }
@@ -2512,7 +2582,9 @@
 
           if (
             Math.hypot(fish.x - player.x, fish.y - player.y) <
-            fish.size / 2 + getPlayerSize(player) / 2
+              fish.size / 2 + getPlayerSize(player) / 2 &&
+            !isShielded(playerIndex) &&
+            !isPickupBlocked(playerIndex)
           ) {
             playSound("rare");
             spawnParticles(fish.x, fish.y, "#ffd700", 12);
@@ -2521,7 +2593,6 @@
             fish.visible = false;
             totalCaughtFish++;
             addPoint(playerIndex, 2);
-            registerCatchCombo(playerIndex, player.x, player.y);
 
             setTimeout(() => {
               if (!gameStarted || gameOver) return;
@@ -2545,7 +2616,9 @@
 
           if (
             Math.hypot(goldenFish.x - player.x, goldenFish.y - player.y) <
-            goldenFish.size / 2 + getPlayerSize(player) / 2
+              goldenFish.size / 2 + getPlayerSize(player) / 2 &&
+            !isShielded(playerIndex) &&
+            !isPickupBlocked(playerIndex)
           ) {
             playSound("rare");
             spawnParticles(goldenFish.x, goldenFish.y, "#ffe600", 22);
@@ -2554,7 +2627,6 @@
             goldenFish.visible = false;
             totalCaughtFish++;
             addPoint(playerIndex, 10);
-            registerCatchCombo(playerIndex, player.x, player.y);
             showPowerUpNotice("🌟 Aranyhal! +10 pont");
             if (gameOver) return;
             break;
@@ -2569,7 +2641,8 @@
 
           if (
             Math.hypot(powerUp.x - player.x, powerUp.y - player.y) <
-            powerUp.size / 2 + getPlayerSize(player) / 2
+              powerUp.size / 2 + getPlayerSize(player) / 2 &&
+            !isPickupBlocked(playerIndex)
           ) {
             powerUps.splice(i, 1);
             activatePowerUp(powerUp, playerIndex);
@@ -2598,9 +2671,14 @@
       if (!gameStarted || paused || gameOver) return;
 
       ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = [4, 7].includes(currentLevel)
-        ? "rgba(25, 45, 25, .22)"
-        : "rgba(0, 31, 63, .18)";
+      const biome = levels[currentLevel].biome;
+      const overlayColors = {
+        water: "rgba(0, 31, 63, .18)",
+        swamp: "rgba(25, 45, 25, .22)",
+        ice: "rgba(180, 235, 255, .14)",
+        ocean: "rgba(3, 7, 30, .28)"
+      };
+      ctx.fillStyle = overlayColors[biome] || overlayColors.water;
       ctx.fillRect(0, 0, width, height);
 
       fishes.forEach(fish => {
@@ -2633,7 +2711,11 @@
     }
 
     function setThemeForLevel(levelIndex) {
-      document.body.classList.toggle("swamp-theme", [4, 7].includes(levelIndex));
+      document.body.classList.remove("swamp-theme", "ice-theme", "ocean-theme");
+      const biome = levels[levelIndex].biome;
+      if (biome === "swamp") document.body.classList.add("swamp-theme");
+      else if (biome === "ice") document.body.classList.add("ice-theme");
+      else if (biome === "ocean") document.body.classList.add("ocean-theme");
     }
 
     function clearPowerUpEffects() {
@@ -2643,6 +2725,7 @@
       controlsReversedUntil = [0, 0];
       shieldUntil = [0, 0];
       magnetUntil = [0, 0];
+      pickupBlockedUntil = [0, 0];
       fishFreezeUntil = 0;
       fishSlowUntil = 0;
       powerUps.length = 0;
@@ -2659,7 +2742,6 @@
 
       players.forEach(player => player.sizeMultiplier = 1);
       document.getElementById("powerupNotice").textContent = "";
-      document.getElementById("comboNotice").textContent = "";
     }
 
     function saveProgress() {
@@ -2860,7 +2942,7 @@
 
     function showMenu() {
       stopCurrentGame();
-      document.body.classList.remove("swamp-theme");
+      document.body.classList.remove("swamp-theme", "ice-theme", "ocean-theme");
       document.getElementById("start-area").style.display = "flex";
       hidePanels();
       showMessage("");
@@ -2896,20 +2978,33 @@
       const container = document.getElementById("levelStops");
       container.innerHTML = "";
 
+      // A 4 régiós térképhez igazított elhelyezés:
+      // 1-4: Vizes öböl (jobb lent)
+      // 5, 8: Mocsár (bal lent)
+      // 6-7: Jeges hegység (fent középen)
+      // 9-10: Mélyóceán (bal fent a piros X-nél)
       const positions = [
-        [85, 80], [76, 68], [66, 77], [58, 56], [48, 62],
-        [40, 45], [31, 53], [25, 33], [17, 42], [9, 18]
+        [81, 86], // 1. Vizes
+        [66, 75], // 2. Vizes
+        [74, 58], // 3. Vizes
+        [86, 51], // 4. Vizes
+        [33, 66], // 5. Mocsaras (bal alsó mocsár)
+        [68, 28], // 6. Jeges (havas hegység jobb oldala)
+        [53, 35], // 7. Jeges (gleccser közepe)
+        [18, 63], // 8. Mocsaras (bal alsó mocsár mélye)
+        [36, 42], // 9. Óceáni (part menti út a mélyóceán felé)
+        [32, 30]  // 10. Óceáni (piros X a mélytengeri öbölnél)
       ];
 
       levels.forEach((level, index) => {
         const [left, top] = positions[index];
         const button = document.createElement("button");
 
-        button.className = "level-stop";
+        button.className = `level-stop biome-${level.biome}`;
         button.textContent = String(index + 1);
         button.style.left = left + "%";
         button.style.top = top + "%";
-        button.title = level.name;
+        button.title = `${level.name} (${level.biomeLabel})`;
 
         if (!unlockedLevels.has(index)) {
           button.classList.add("locked");
@@ -2929,10 +3024,11 @@
       });
 
       const list = document.getElementById("levelList");
+      const biomeIcons = { water: "🌊", swamp: "🐊", ice: "❄️", ocean: "🔱" };
 
       list.innerHTML = levels.map((level, index) => `
         <button data-level="${index}" ${unlockedLevels.has(index) ? "" : "disabled"}>
-          ${index + 1}. ${level.name.replace(/^\d+\.\s*/, "")}
+          ${biomeIcons[level.biome]} ${index + 1}. ${level.name.replace(/^\d+\.\s*/, "")}
           ${completedLevels.has(index) ? "✓" : unlockedLevels.has(index) ? "" : "🔒"}
         </button>
       `).join("");
@@ -2949,9 +3045,8 @@
 
       const level = levels[selectedLevel];
       document.getElementById("levelInstruction").textContent =
-        `Kiválasztva: ${level.name} — cél: ${level.target} pont` +
-        (level.timeLimit ? `, időlimit: ${level.timeLimit} mp` : "") +
-        ([4, 7].includes(selectedLevel) ? " — MOCSÁR TÉMA" : "");
+        `Kiválasztva: ${level.name} [${level.biomeLabel}] — Cél: ${level.target} pont` +
+        (level.timeLimit ? `, Időlimit: ${level.timeLimit} mp` : "");
     }
 
     function renderShop() {
@@ -2995,12 +3090,12 @@
       document.getElementById("totalFishCount").textContent = totalCaughtFish;
 
       const badges = [
-        { title: "Első lépés", desc: "Teljesítsd az 1. pályát!", icon: "🐟", unlocked: completedLevels.has(0) },
-        { title: "Tűzszerész", desc: "Éld túl a 2. bombás pályát!", icon: "💣", unlocked: completedLevels.has(1) },
+        { title: "Első lépés", desc: "Teljesítsd az 1. vizes pályát!", icon: "🐟", unlocked: completedLevels.has(0) },
         { title: "Mocsárjáró", desc: "Teljesítsd az 5. mocsaras pályát!", icon: "🐊", unlocked: completedLevels.has(4) },
+        { title: "Jégtörő", desc: "Teljesítsd a 6. jeges pályát!", icon: "❄️", unlocked: completedLevels.has(5) },
         { title: "Kincsvadász", desc: "Gyűjts össze legalább 50 aranyat vagy 3 kiegészítőt!", icon: "👑", unlocked: gold >= 50 || ownedAccessories.size >= 3 },
         { title: "Mesterhorgász", desc: "Fogj ki összesen 100 halat!", icon: "🎣", unlocked: totalCaughtFish >= 100 },
-        { title: "Óceán ura", desc: "Teljesítsd mind a 10 pályát!", icon: "🏆", unlocked: completedLevels.size >= 10 }
+        { title: "Óceán ura", desc: "Teljesítsd mind a 10 pályát!", icon: "🔱", unlocked: completedLevels.size >= 10 }
       ];
 
       document.getElementById("achievementGrid").innerHTML = badges.map(b => `
@@ -3310,7 +3405,6 @@
         clearTimeout(goldenFishTimeout);
         music.pause();
       } else {
-        // Szünetben eltelt idő hozzáadása az időzítőkhöz
         const pauseDuration = performance.now() - pauseStartedAt;
         levelStartedAt += pauseDuration;
         fishFreezeUntil += pauseDuration;
@@ -3322,6 +3416,7 @@
           controlsReversedUntil[i] += pauseDuration;
           shieldUntil[i] += pauseDuration;
           magnetUntil[i] += pauseDuration;
+          pickupBlockedUntil[i] += pauseDuration;
         }
         powerUps.forEach(p => p.expiresAt += pauseDuration);
         if (goldenFish) goldenFish.expiresAt += pauseDuration;
