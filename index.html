@@ -4,10 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Underwater Fishy Game</title>
-
   <style>
     * { box-sizing: border-box; }
-
     body {
       --water-top: #0d3b66;
       --water-mid: #115c8b;
@@ -21,10 +19,7 @@
       overflow: hidden;
       background: linear-gradient(to bottom, var(--water-top), var(--water-mid), var(--water-bottom));
       font-family: Arial, sans-serif;
-      transition: background .6s ease;
-    }
-
-    /* 1. MOCSARAS HÁTTÉR */
+      transition: background .6s ease;}
     body.swamp-theme {
       --water-top: #253b2a;
       --water-mid: #405b35;
@@ -39,7 +34,6 @@
         linear-gradient(to bottom, var(--water-top), var(--water-mid), var(--water-bottom));
     }
 
-    /* 2. JEGES HÁTTÉR */
     body.ice-theme {
       --water-top: #0b4f6c;
       --water-mid: #2892d7;
@@ -54,7 +48,6 @@
         linear-gradient(to bottom, var(--water-top), var(--water-mid), var(--water-bottom));
     }
 
-    /* 3. ÓCEÁNI (MÉLYTENGERI) HÁTTÉR */
     body.ocean-theme {
       --water-top: #03071e;
       --water-mid: #0a1931;
@@ -955,7 +948,6 @@
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
     }
 
-    /* Tájegységek színei a térképen */
     .level-stop.biome-water { background: #1496bb; border-color: #aef2ff; }
     .level-stop.biome-swamp { background: #4f6d2a; border-color: #c5e063; }
     .level-stop.biome-ice   { background: #38a3d1; border-color: #ffffff; color: #05263b; text-shadow: none; }
@@ -981,7 +973,7 @@
     .shop-grid,
     .achievement-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
     }
 
     .shop-item,
@@ -996,10 +988,11 @@
     .achievement-item.unlocked {
       border-color: #d4a017;
       background: linear-gradient(180deg, #fffdf2, #fff5cc);
+      box-shadow: 0 3px 10px rgba(212, 160, 23, 0.25);
     }
 
     .achievement-item.locked {
-      opacity: 0.6;
+      opacity: 0.62;
       filter: grayscale(0.8);
     }
 
@@ -1120,6 +1113,144 @@
       .skin-name { font-size: 7px; }
       .level-stop { width: 26px; height: 26px; font-size: 10px; }
     }
+    /* Unlock Pro gomb és kódbeváltó ablak */
+    .button.pro-floating-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 998;
+      width: fit-content;
+      display: flex;
+      align-items: center;
+      padding: 0.8em 1.1em;
+      gap: 0.4rem;
+      border: none;
+      font-weight: bold;
+      border-radius: 30px;
+      cursor: pointer;
+      text-shadow: 2px 2px 3px rgb(136 0 136 / 50%);
+      background: linear-gradient(
+          15deg,
+          #880088,
+          #aa2068,
+          #cc3f47,
+          #de6f3d,
+          #f09f33,
+          #de6f3d,
+          #cc3f47,
+          #aa2068,
+          #880088
+        )
+        no-repeat;
+      background-size: 300%;
+      background-position: left center;
+      transition: background 0.3s ease;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .button.pro-floating-btn:hover {
+      background-size: 320%;
+      background-position: right center;
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    .button.pro-floating-btn:hover svg {
+      fill: #fff;
+    }
+
+    .button.pro-floating-btn svg {
+      width: 23px;
+      fill: #f09f33;
+      transition: 0.3s ease;
+    }
+
+    .code-modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 15, 35, 0.78);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .code-modal-box {
+      background: #0d2b45;
+      color: #ffffff;
+      border: 3px solid #20639b;
+      padding: 24px;
+      border-radius: 16px;
+      width: 90%;
+      max-width: 350px;
+      position: relative;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+    }
+
+    .code-modal-box h3 {
+      margin: 0 0 8px;
+      color: #f09f33;
+    }
+
+    .code-modal-box p {
+      font-size: 14px;
+      color: #cde4f7;
+      margin: 0 0 14px;
+    }
+
+    .close-modal-btn {
+      position: absolute;
+      top: 8px;
+      right: 12px;
+      background: none;
+      border: none;
+      box-shadow: none;
+      padding: 4px 8px;
+      font-size: 24px;
+      color: #cde4f7;
+    }
+
+    .close-modal-btn:hover {
+      color: #ffffff;
+      box-shadow: none;
+    }
+
+    #promoCodeInput {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border: 2px solid #20639b;
+      border-radius: 8px;
+      background: #071929;
+      color: #fff;
+      font-size: 16px;
+      text-align: center;
+    }
+
+    .submit-code-btn {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #aa2068, #de6f3d);
+      color: white;
+      font-weight: bold;
+      font-size: 16px;
+      box-shadow: none;
+    }
+
+    .submit-code-btn:hover {
+      opacity: 0.92;
+      color: white;
+      box-shadow: none;
+    }
+
+    .code-feedback {
+      margin: 10px 0 0 !important;
+      font-weight: bold;
+    }
   </style>
 </head>
 
@@ -1167,6 +1298,23 @@
     </div>
 
     <button id="startButton">Start</button>
+  </div>
+    <button type="button" class="button pro-floating-btn" id="openCodeModal">
+    <svg xmlns="http://w3.org" viewBox="0 0 36 24">
+      <path d="m18 0 8 12 10-8-4 20H4L0 4l10 8 8-12z"></path>
+    </svg>
+    Unlock Pro
+  </button>
+
+  <div class="code-modal-overlay" id="codeModal">
+    <div class="code-modal-box">
+      <button type="button" class="close-modal-btn" id="closeCodeModal">&times;</button>
+      <h3>Kód beváltása</h3>
+      <p>Írd be a kódodat az extra tartalmak feloldásához:</p>
+      <input type="text" id="promoCodeInput" placeholder="Írd be a kódot..." />
+      <button type="button" class="submit-code-btn" id="submitCodeBtn">Beváltás</button>
+      <p id="codeFeedback" class="code-feedback"></p>
+    </div>
   </div>
 
   <section id="skin-screen" hidden>
@@ -1259,7 +1407,6 @@
     let height = window.innerHeight;
     let gameMode = "single";
 
-    // 10 pálya: 4 vizes (1-4), 2 mocsaras (5, 8), 2 jeges (6-7), 2 óceáni (9-10)
     const levels = [
       { name: "1. Vizes pálya", target: 40, reward: 0, type: "normal", biome: "water", biomeLabel: "Vizes 🌊" },
       { name: "2. Bombás öböl", target: 45, reward: 20, type: "bombs", biome: "water", biomeLabel: "Vizes 🌊" },
@@ -1279,6 +1426,15 @@
     const completedLevels = new Set();
     let gold = 0;
     let totalCaughtFish = 0;
+
+    let lastPowerUpName = null;
+    let consecutiveSamePowerUps = 0;
+    let achThreeSamePowerUps = false;
+    const collectedPowerUpTypes = new Set();
+    let goldenFishCaughtInRound = 0;
+    let achDoubleGoldenFish = false;
+    let achBombUntouched = false;
+    let achSpeedrun = false;
 
     const accessoryShop = [
       { name: "Korona", id: "crown", slot: "head", price: 20, emoji: "👑" },
@@ -2373,6 +2529,29 @@
       }, duration);
     }
 
+    function trackPowerUpAchievement(powerUpName) {
+      const wasAllCollected = collectedPowerUpTypes.size >= powerUpTypes.length;
+      collectedPowerUpTypes.add(powerUpName);
+
+      if (lastPowerUpName === powerUpName) {
+        consecutiveSamePowerUps++;
+      } else {
+        lastPowerUpName = powerUpName;
+        consecutiveSamePowerUps = 1;
+      }
+
+      if (consecutiveSamePowerUps >= 3 && !achThreeSamePowerUps) {
+        achThreeSamePowerUps = true;
+        spawnFloatingText(width / 2, 115, "🏆 Achievement: Déjà vu a mélyben!", "#ffe66d");
+      }
+
+      if (!wasAllCollected && collectedPowerUpTypes.size >= powerUpTypes.length) {
+        spawnFloatingText(width / 2, 140, "🏆 Achievement: Mindent bele, főnök!", "#ffe66d");
+      }
+
+      saveProgress();
+    }
+
     function activatePowerUp(powerUp, playerIndex) {
       const now = performance.now();
       const playerName = playerIndex === 0 ? "1. játékos" : "2. játékos";
@@ -2380,6 +2559,7 @@
 
       playSound("powerup");
       spawnParticles(players[playerIndex].x, players[playerIndex].y, "#1BFD9C", 14);
+      trackPowerUpAchievement(powerUp.name);
 
       switch (powerUp.name) {
         case "Gem stone":
@@ -2626,6 +2806,13 @@
 
             goldenFish.visible = false;
             totalCaughtFish++;
+            goldenFishCaughtInRound++;
+
+            if (goldenFishCaughtInRound >= 2 && !achDoubleGoldenFish) {
+              achDoubleGoldenFish = true;
+              spawnFloatingText(width / 2, 115, "🏆 Achievement: Dupla vagy semmi!", "#ffe66d");
+            }
+
             addPoint(playerIndex, 10);
             showPowerUpNotice("🌟 Aranyhal! +10 pont");
             if (gameOver) return;
@@ -2753,7 +2940,12 @@
           totalCaughtFish,
           ownedAccessories: [...ownedAccessories],
           playerColorIndexes,
-          playerAccessoryIndexes
+          playerAccessoryIndexes,
+          achThreeSamePowerUps,
+          collectedPowerUpTypes: [...collectedPowerUpTypes],
+          achDoubleGoldenFish,
+          achBombUntouched,
+          achSpeedrun
         }));
       } catch (_) {}
     }
@@ -2780,13 +2972,8 @@
           });
         }
 
-        if (Number.isFinite(data.gold)) {
-          gold = Math.max(0, data.gold);
-        }
-
-        if (Number.isFinite(data.totalCaughtFish)) {
-          totalCaughtFish = Math.max(0, data.totalCaughtFish);
-        }
+        if (Number.isFinite(data.gold)) gold = Math.max(0, data.gold);
+        if (Number.isFinite(data.totalCaughtFish)) totalCaughtFish = Math.max(0, data.totalCaughtFish);
 
         if (Array.isArray(data.ownedAccessories)) {
           data.ownedAccessories.forEach(id => ownedAccessories.add(id));
@@ -2801,6 +2988,14 @@
           Object.assign(playerAccessoryIndexes[0], data.playerAccessoryIndexes[0]);
           Object.assign(playerAccessoryIndexes[1], data.playerAccessoryIndexes[1]);
         }
+
+        if (typeof data.achThreeSamePowerUps === "boolean") achThreeSamePowerUps = data.achThreeSamePowerUps;
+        if (Array.isArray(data.collectedPowerUpTypes)) {
+          data.collectedPowerUpTypes.forEach(name => collectedPowerUpTypes.add(name));
+        }
+        if (typeof data.achDoubleGoldenFish === "boolean") achDoubleGoldenFish = data.achDoubleGoldenFish;
+        if (typeof data.achBombUntouched === "boolean") achBombUntouched = data.achBombUntouched;
+        if (typeof data.achSpeedrun === "boolean") achSpeedrun = data.achSpeedrun;
       } catch (_) {}
     }
 
@@ -2818,6 +3013,13 @@
       if (success && gameMode !== "versus") {
         const firstCompletion = !completedLevels.has(currentLevel);
         completedLevels.add(currentLevel);
+
+        if (hasBombs(levels[currentLevel].type) && lives === 3) {
+          achBombUntouched = true;
+        }
+        if (elapsedTimeMs > 0 && elapsedTimeMs <= 25000) {
+          achSpeedrun = true;
+        }
 
         if (firstCompletion) gold += levels[currentLevel].reward;
         if (currentLevel + 1 < levels.length) unlockedLevels.add(currentLevel + 1);
@@ -2865,6 +3067,9 @@
       score = 0;
       playerScores = [0, 0];
       goldenFish = null;
+      goldenFishCaughtInRound = 0;
+      lastPowerUpName = null;
+      consecutiveSamePowerUps = 0;
 
       clearPowerUpEffects();
       initializePlayers();
@@ -2898,6 +3103,9 @@
       gameOver = false;
       paused = false;
       goldenFish = null;
+      goldenFishCaughtInRound = 0;
+      lastPowerUpName = null;
+      consecutiveSamePowerUps = 0;
 
       initializePlayers();
       setupLevelHazards();
@@ -2978,22 +3186,17 @@
       const container = document.getElementById("levelStops");
       container.innerHTML = "";
 
-      // A 4 régiós térképhez igazított elhelyezés:
-      // 1-4: Vizes öböl (jobb lent)
-      // 5, 8: Mocsár (bal lent)
-      // 6-7: Jeges hegység (fent középen)
-      // 9-10: Mélyóceán (bal fent a piros X-nél)
       const positions = [
         [81, 86], // 1. Vizes
         [66, 75], // 2. Vizes
         [74, 58], // 3. Vizes
         [86, 51], // 4. Vizes
-        [33, 66], // 5. Mocsaras (bal alsó mocsár)
-        [68, 28], // 6. Jeges (havas hegység jobb oldala)
-        [53, 35], // 7. Jeges (gleccser közepe)
-        [18, 63], // 8. Mocsaras (bal alsó mocsár mélye)
-        [36, 42], // 9. Óceáni (part menti út a mélyóceán felé)
-        [32, 30]  // 10. Óceáni (piros X a mélytengeri öbölnél)
+        [33, 66], // 5. Mocsaras
+        [68, 28], // 6. Jeges
+        [53, 35], // 7. Jeges
+        [18, 63], // 8. Mocsaras
+        [36, 42], // 9. Óceáni
+        [32, 30]  // 10. Óceáni
       ];
 
       levels.forEach((level, index) => {
@@ -3089,13 +3292,82 @@
       document.getElementById("achievementCount").textContent = completedLevels.size;
       document.getElementById("totalFishCount").textContent = totalCaughtFish;
 
+      const allPowerUpsUnlocked = collectedPowerUpTypes.size >= powerUpTypes.length;
+      const allSkinsBought = ownedAccessories.size >= accessoryShop.length;
+
       const badges = [
-        { title: "Első lépés", desc: "Teljesítsd az 1. vizes pályát!", icon: "🐟", unlocked: completedLevels.has(0) },
-        { title: "Mocsárjáró", desc: "Teljesítsd az 5. mocsaras pályát!", icon: "🐊", unlocked: completedLevels.has(4) },
-        { title: "Jégtörő", desc: "Teljesítsd a 6. jeges pályát!", icon: "❄️", unlocked: completedLevels.has(5) },
-        { title: "Kincsvadász", desc: "Gyűjts össze legalább 50 aranyat vagy 3 kiegészítőt!", icon: "👑", unlocked: gold >= 50 || ownedAccessories.size >= 3 },
-        { title: "Mesterhorgász", desc: "Fogj ki összesen 100 halat!", icon: "🎣", unlocked: totalCaughtFish >= 100 },
-        { title: "Óceán ura", desc: "Teljesítsd mind a 10 pályát!", icon: "🔱", unlocked: completedLevels.size >= 10 }
+        {
+          title: "Szárnypróbálgatás",
+          desc: "Teljesítsd az 1. vizes pályát!",
+          icon: "🐟",
+          unlocked: completedLevels.has(0)
+        },
+        {
+          title: "Békanyál-kóstoló",
+          desc: "Teljesítsd az 5. mocsaras pályát!",
+          icon: "🐊",
+          unlocked: completedLevels.has(4)
+        },
+        {
+          title: "Jégkocka a pohárban",
+          desc: "Teljesítsd a 6. jeges pályát!",
+          icon: "❄️",
+          unlocked: completedLevels.has(5)
+        },
+        {
+          title: "Aranyásó",
+          desc: "Gyűjts össze legalább 50 aranyat vagy 3 kiegészítőt!",
+          icon: "🪙",
+          unlocked: gold >= 50 || ownedAccessories.size >= 3
+        },
+        {
+          title: "Pikkely-porszívó",
+          desc: "Fogj ki összesen 100 halat!",
+          icon: "🎣",
+          unlocked: totalCaughtFish >= 100
+        },
+        {
+          title: "Déjà vu a mélyben",
+          desc: "Kapj el 3 ugyanolyan segítséget egymás után!",
+          icon: "🎰",
+          unlocked: achThreeSamePowerUps
+        },
+        {
+          title: "Mindent bele, főnök!",
+          desc: `Gyűjtsd be az összes fajta segítséget! (${collectedPowerUpTypes.size}/${powerUpTypes.length})`,
+          icon: "🎒",
+          unlocked: allPowerUpsUnlocked
+        },
+        {
+          title: "Divatdiktátor",
+          desc: `Vedd meg az összes skint a Shopban! (${ownedAccessories.size}/${accessoryShop.length})`,
+          icon: "👗",
+          unlocked: allSkinsBought
+        },
+        {
+          title: "Dupla vagy semmi",
+          desc: "Kapd el az aranyhalat egy körön belül 2-szer!",
+          icon: "🌟",
+          unlocked: achDoubleGoldenFish
+        },
+        {
+          title: "Tűzszerész gyakornok",
+          desc: "Élj túl egy bombás pályát életvesztés nélkül!",
+          icon: "💣",
+          unlocked: achBombUntouched
+        },
+        {
+          title: "Villámkéz",
+          desc: "Teljesíts egy pályát 25 másodperc alatt!",
+          icon: "⚡",
+          unlocked: achSpeedrun
+        },
+        {
+          title: "Poszeidón főnöke",
+          desc: "Teljesítsd mind a 10 pályát!",
+          icon: "🔱",
+          unlocked: completedLevels.size >= 10
+        }
       ];
 
       document.getElementById("achievementGrid").innerHTML = badges.map(b => `
@@ -3294,6 +3566,53 @@
       hidePanels();
       document.getElementById("shop-screen").hidden = false;
       renderShop();
+    });
+    const openCodeModalBtn = document.getElementById("openCodeModal");
+    const closeCodeModalBtn = document.getElementById("closeCodeModal");
+    const codeModal = document.getElementById("codeModal");
+    const submitCodeBtn = document.getElementById("submitCodeBtn");
+    const promoCodeInput = document.getElementById("promoCodeInput");
+    const codeFeedback = document.getElementById("codeFeedback");
+
+    openCodeModalBtn.addEventListener("click", () => {
+      codeModal.style.display = "flex";
+      promoCodeInput.focus();
+    });
+
+    closeCodeModalBtn.addEventListener("click", () => {
+      codeModal.style.display = "none";
+      codeFeedback.textContent = "";
+      promoCodeInput.value = "";
+    });
+
+    window.addEventListener("click", (e) => {
+      if (e.target === codeModal) {
+        codeModal.style.display = "none";
+        codeFeedback.textContent = "";
+        promoCodeInput.value = "";
+      }
+    });
+
+    submitCodeBtn.addEventListener("click", () => {
+      const code = promoCodeInput.value.trim();
+      if (!code) {
+        codeFeedback.style.color = "#ff6b6b";
+        codeFeedback.textContent = "Kérlek, írj be egy kódot!";
+        return;
+      }
+      // Ide kerülnek majd később a kódokhoz tartozó extra tartalmak
+      codeFeedback.style.color = "#1BFD9C";
+      codeFeedback.textContent = `A(z) "${code}" kód rögzítve!`;
+    });
+
+    // Automatikusan elrejti a gombot, ha elhagyod a főmenüt, és visszahozza a menüben
+    const startAreaObserver = new MutationObserver(() => {
+      const startVisible = document.getElementById("start-area").style.display !== "none";
+      openCodeModalBtn.style.display = startVisible ? "flex" : "none";
+    });
+    startAreaObserver.observe(document.getElementById("start-area"), {
+      attributes: true,
+      attributeFilter: ["style"]
     });
 
     document.getElementById("shopBackButton")
