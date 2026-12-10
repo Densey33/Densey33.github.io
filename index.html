@@ -1294,6 +1294,7 @@
         <button type="button" id="achievementsButton">Achievements</button>
         <button type="button" id="levelsButton">Pályák</button>
         <button type="button" id="shopButton">Shop</button>
+        <button type="button" id="leaderboardButton">Rangsor 🏆</button>
       </div>
     </div>
 
@@ -1365,6 +1366,27 @@
       <p>Teljesített pályák: <strong id="achievementCount">0</strong> / 10 | Összes fogott hal: <strong id="totalFishCount">0</strong></p>
       <div class="achievement-grid" id="achievementGrid"></div>
       <div class="panel-actions"><button id="achievementBackButton" style="background-color:#16324f;">Vissza</button></div>
+    </div>
+  </section>
+  <section id="leaderboard-screen" hidden>
+    <div class="shop-card" style="max-width: 600px;">
+      <h1>Rangsor 🏆</h1>
+      <p style="margin-bottom: 12px;">Add meg a neved, hogy felkerülj a leggazdagabb játékosok közé!</p>
+      
+      <div style="display:flex; justify-content:center; gap:8px; margin-bottom:16px; flex-wrap:wrap;">
+        <input type="text" id="playerNameInput" maxlength="16" placeholder="Írd be a neved..." 
+               style="padding:8px 12px; font-size:15px; border:2px solid #16324f; border-radius:6px; width:200px;">
+        <button type="button" id="saveNameButton" style="background-color:#16324f; padding:8px 16px;">Név mentése</button>
+      </div>
+      <p id="currentPlayerInfo" style="font-size:13px; color:#333; margin-bottom:12px;"></p>
+
+      <div id="leaderboardList" style="text-align:left; max-height:45vh; overflow-y:auto; background:#fff; border:2px solid #777; border-radius:8px; padding:10px;">
+        Betöltés...
+      </div>
+
+      <div class="panel-actions">
+        <button type="button" id="leaderboardBackButton" style="background-color:#16324f;">Vissza</button>
+      </div>
     </div>
   </section>
 
@@ -4049,4 +4071,108 @@
     renderShop();
   </script>
 </body>
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAyvM6zOE0cqz_NAvJsp6t8VoQEymEmEhw",
+      authDomain: "underwater-fishy-game.firebaseapp.com",
+      databaseURL: "https://underwater-fishy-game-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "underwater-fishy-game",
+      storageBucket: "underwater-fishy-game.firebasestorage.app",
+      messagingSenderId: "624423915813",
+      appId: "1:624423915813:web:e74f89dbe670c311248acc"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // Egyedi azonosító a böngészőhöz, hogy mindig a saját sorát frissítse
+    let playerId = localStorage.getItem("fishyPlayerId");
+    if (!playerId) {
+      playerId = "player_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+      localStorage.setItem("fishyPlayerId", playerId);
+    }
+
+    let playerName = localStorage.getItem("fishyPlayerName") || "";
+    const nameInput = document.getElementById("playerNameInput");
+    const infoText = document.getElementById("currentPlayerInfo");
+    nameInput.value = playerName;
+
+    function updateNameInfo() {
+      infoText.textContent = playerName
+        ? `Jelenlegi neved: ${playerName} | Aranyad: ${typeof gold !== "undefined" ? gold : 0} 🪙`
+        : "Még nem adtál meg nevet. Írd be fent, és kattints a mentésre!";
+    }
+
+    // Feltölti a játékos nevét és aktuális aranyát a Firebase-be
+    window.syncLeaderboard = function() {
+      if (!playerName) return;
+      const currentGold = typeof gold !== "undefined" ? gold : 0;
+      set(ref(db, "leaderboard/" + playerId), {
+        name: playerName,
+        gold: currentGold,
+        updatedAt: Date.now()
+      });
+      updateNameInfo();
+    };
+
+    // Név mentése gomb
+    document.getElementById("saveNameButton").addEventListener("click", () => {
+      const cleaned = nameInput.value.trim();
+      if (!cleaned) return;
+      playerName = cleaned;
+      localStorage.setItem("fishyPlayerName", playerName);
+      window.syncLeaderboard();
+    });
+
+    // Rangsor ablak megnyitása / bezárása
+    document.getElementById("leaderboardButton").addEventListener("click", () => {
+      document.getElementById("start-area").style.display = "none";
+      document.getElementById("leaderboard-screen").hidden = false;
+      updateNameInfo();
+      window.syncLeaderboard();
+    });
+
+    document.getElementById("leaderboardBackButton").addEventListener("click", () => {
+      document.getElementById("leaderboard-screen").hidden = true;
+      document.getElementById("start-area").style.display = "flex";
+    });
+
+    // Ranglista élő frissítése a Firebase-ből
+    onValue(ref(db, "leaderboard"), (snapshot) => {
+      const listEl = document.getElementById("leaderboardList");
+      const data = snapshot.val();
+      if (!data) {
+        listEl.innerHTML = "<p style='text-align:center; color:#666;'>Még nincs senki a rangsorban. Legyél te az első!</p>";
+        return;
+      }
+
+      const playersList = Object.entries(data)
+        .map(([id, entry]) => ({ id, ...entry }))
+        .sort((a, b) => (b.gold || 0) - (a.gold || 0))
+        .slice(0, 15);
+
+      listEl.innerHTML = playersList.map((p, idx) => {
+        const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx + 1}.`;
+        const isMe = p.id === playerId;
+        return `
+          <div style="display:flex; justify-content:space-between; padding:8px 10px; border-bottom:1px solid #eee; font-weight:${isMe ? "bold" : "normal"}; background:${isMe ? "#fff9db" : "transparent"};">
+            <span>${medal} ${p.name.replace(/</g, "<")} ${isMe ? "(Te)" : ""}</span>
+            <span><strong>${p.gold || 0}</strong> 🪙</span>
+          </div>
+        `;
+      }).join("");
+    });
+
+    // Automatikus szinkronizálás, amikor a játék menti a haladást (arany szerzése/költése)
+    if (typeof saveProgress === "function") {
+      const originalSaveProgress = saveProgress;
+      window.saveProgress = function() {
+        originalSaveProgress();
+        window.syncLeaderboard();
+      };
+    }
+  </script>
 </html>
