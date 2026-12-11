@@ -1294,8 +1294,7 @@
         <button type="button" id="achievementsButton">Achievements</button>
         <button type="button" id="levelsButton">Pályák</button>
         <button type="button" id="shopButton">Shop</button>
-        <button type="button" id="leaderboardButton">Rangsor 🏆</button>
-      </div>
+        <button type="button" id="leaderboardButton" disabled title="Hamarosan elérhető!">🔒 Rangsor (Zárolva)</button>      </div>
     </div>
 
     <button id="startButton">Start</button>
@@ -1431,7 +1430,7 @@
 
     const levels = [
       { name: "1. Vizes pálya", target: 40, reward: 0, type: "normal", biome: "water", biomeLabel: "Vizes 🌊" },
-      { name: "2. Bombás öböl", target: 45, reward: 20, type: "bombs", biome: "water", biomeLabel: "Vizes 🌊" },
+      { name: "2. Bombás öböl", target: 45, reward: 25, type: "bombs", biome: "water", biomeLabel: "Vizes 🌊" },
       { name: "3. Medúzás, időre", target: 50, reward: 25, type: "jellyfish", timeLimit: 60, biome: "water", biomeLabel: "Vizes 🌊" },
       { name: "4. Korallzátony", target: 50, reward: 15, type: "normal", biome: "water", biomeLabel: "Vizes 🌊" },
       { name: "5. Mocsaras láp", target: 55, reward: 20, type: "swamp", biome: "swamp", biomeLabel: "Mocsaras 🐊" },
@@ -1542,6 +1541,8 @@
     const pufferFishes = [];
     const crabCooldown =[];
     const pufferCooldown =[];
+    const pelicans = [];
+    const pelicanCooldown = [];
     const particles = [];
     const floatingTexts = [];
     const maxPowerUps = 5;
@@ -2243,20 +2244,145 @@
         ctx.restore();
       }
     }
+    function createPelican() {
+      return {
+        x: 100 + Math.random() * Math.max(1, width - 200),
+        y: 38,
+        vx: (Math.random() < 0.5 ? -1 : 1) * (2.2 + Math.random() * 1.2),
+        state: "patrol", // "patrol" = fent úszik, "diving" = lecsap, "rising" = visszatér
+        targetX: 0,
+        targetY: 0,
+        diveTimer: performance.now() + 2500 + Math.random() * 3000
+      };
+    }
+
+    function updateAndDrawPelicans() {
+      const now = performance.now();
+
+      for (const pel of pelicans) {
+        if (gameStarted && !paused && !gameOver) {
+          if (pel.state === "patrol") {
+            pel.x += pel.vx;
+            pel.y = 38 + Math.sin(now / 250 + pel.x * 0.02) * 5;
+            if (pel.x < 50 || pel.x > width - 50) pel.vx *= -1;
+
+            // Lecsapás indítása egy játékos felé
+            if (now >= pel.diveTimer) {
+              const active = getActivePlayers();
+              const target = active[Math.floor(Math.random() * active.length)];
+              pel.targetX = target.x;
+              pel.targetY = Math.min(height - 60, target.y);
+              pel.state = "diving";
+            }
+          } else if (pel.state === "diving") {
+            const dx = pel.targetX - pel.x;
+            const dy = pel.targetY - pel.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist > 10) {
+              pel.x += (dx / dist) * 6.5;
+              pel.y += (dy / dist) * 6.5;
+            } else {
+              pel.state = "rising";
+            }
+          } else if (pel.state === "rising") {
+            pel.y -= 4.5;
+            if (pel.y <= 38) {
+              pel.y = 38;
+              pel.state = "patrol";
+              pel.diveTimer = now + 3000 + Math.random() * 3000;
+            }
+          }
+        }
+
+        // Veszélyjelző vonal lecsapás előtt / közben
+        if (pel.state === "diving") {
+          ctx.save();
+          ctx.strokeStyle = "rgba(255, 183, 3, 0.35)";
+          ctx.setLineDash([6, 6]);
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(pel.x, pel.y);
+          ctx.lineTo(pel.targetX, pel.targetY);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Pelikán kirajzolása
+        ctx.save();
+        ctx.translate(pel.x, pel.y);
+        if (pel.vx < 0 && pel.state === "patrol") ctx.scale(-1, 1);
+
+        // Szárny
+        const wingFlap = Math.sin(now / 120) * 7;
+        ctx.fillStyle = "#d9d9d9";
+        ctx.beginPath();
+        ctx.moveTo(-8, -4);
+        ctx.lineTo(-22, -16 + wingFlap);
+        ctx.lineTo(6, -6);
+        ctx.closePath();
+        ctx.fill();
+
+        // Test
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 22, 13, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Nyak és fej
+        ctx.beginPath();
+        ctx.arc(18, -10, 8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Hosszú narancssárga csőr és torokzacskó
+        ctx.fillStyle = "#fb8500";
+        ctx.beginPath();
+        ctx.moveTo(24, -12);
+        ctx.lineTo(48, -7);
+        ctx.lineTo(24, -4);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#ffb703";
+        ctx.beginPath();
+        ctx.moveTo(24, -5);
+        ctx.quadraticCurveTo(36, 6, 46, -7);
+        ctx.closePath();
+        ctx.fill();
+
+        // Szem
+        ctx.fillStyle = "#111";
+        ctx.beginPath();
+        ctx.arc(20, -11, 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+    }
     function setupLevelHazards() {
             crabs.length = 0;
       bubbleColumns.length = 0;
       pufferFishes.length = 0;
+      pelicans.length = 0;
       crabCooldown[0] = crabCooldown[1] = 0;
       pufferCooldown[0] = pufferCooldown[1] = 0;
+      pelicanCooldown[0] = pelicanCooldown[1] = 0;
 
       // Gömbhal minden pályán (3 db)
       for (let i = 0; i < 3; i++) pufferFishes.push(createPufferFish());
 
-      // 1. pálya (index 0): Rákok + Buborékoszlopok
-      if (currentLevel === 0) {
+      // 1–4. pálya (index 0, 1, 2, 3): Rákok
+      if ([0, 1, 2, 3].includes(currentLevel)) {
         for (let i = 0; i < 3; i++) crabs.push(createCrab());
+      }
+
+      // 1., 2. és 4. pálya (index 0, 1, 3): Buborékoszlopok
+      if ([0, 1, 3].includes(currentLevel)) {
         for (let i = 0; i < 2; i++) bubbleColumns.push(createBubbleColumn());
+      }
+
+      // 3. és 4. pálya (index 2, 3): Pelikánok
+      if ([2, 3].includes(currentLevel)) {
+        for (let i = 0; i < 2; i++) pelicans.push(createPelican());
       }
       bombs.length = 0;
       jellyfish.length = 0;
@@ -2939,6 +3065,25 @@
             break;
           }
         }
+        // Pelikán ütközés
+        for (const pel of pelicans) {
+          if (
+            Math.hypot(player.x - pel.x, player.y - pel.y) <
+              24 + getPlayerSize(player) * 0.35 &&
+            now >= pelicanCooldown[index] &&
+            !isShielded(index)
+          ) {
+            playSound("bomb");
+            spawnParticles(pel.x, pel.y, "#ffb703", 16);
+            spawnFloatingText(player.x, player.y - 25, "-1 ❤️", "#ff4d4d");
+            loseLife();
+            if (gameOver) return;
+            pelicanCooldown[index] = now + 1500;
+            pel.state = "rising";
+            showPowerUpNotice("🦤 A pelikán lecsapott! -1 élet.");
+            break;
+          }
+        }
 
         // Felfújt gömbhal ütközés
         for (const pf of pufferFishes) {
@@ -3173,6 +3318,7 @@
       updateAndDrawBubbleColumns();
       updateAndDrawCrabs();
       updateAndDrawPufferFishes();
+      updateAndDrawPelicans();
       drawBombs();
       drawJellyfish();
       drawPlayers();
@@ -3210,7 +3356,8 @@
       crabs.length = 0;
       bubbleColumns.length = 0;
       pufferFishes.length = 0;
-
+      pelicans.length = 0;
+      
       clearTimeout(powerUpSpawnTimeout);
       clearTimeout(goldenFishTimeout);
       sizeEffectTimeouts.forEach(timeout => clearTimeout(timeout));
@@ -4070,110 +4217,5 @@
     renderLevels();
     renderShop();
   </script>
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyAyvM6zOE0cqz_NAvJsp6t8VoQEymEmEhw",
-      authDomain: "underwater-fishy-game.firebaseapp.com",
-      databaseURL: "https://underwater-fishy-game-default-rtdb.europe-west1.firebasedatabase.app",
-      projectId: "underwater-fishy-game",
-      storageBucket: "underwater-fishy-game.firebasestorage.app",
-      messagingSenderId: "624423915813",
-      appId: "1:624423915813:web:e74f89dbe670c311248acc"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-
-    // Egyedi azonosító a böngészőhöz, hogy mindig a saját sorát frissítse
-    let playerId = localStorage.getItem("fishyPlayerId");
-    if (!playerId) {
-      playerId = "player_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
-      localStorage.setItem("fishyPlayerId", playerId);
-    }
-
-    let playerName = localStorage.getItem("fishyPlayerName") || "";
-    const nameInput = document.getElementById("playerNameInput");
-    const infoText = document.getElementById("currentPlayerInfo");
-    nameInput.value = playerName;
-
-    function updateNameInfo() {
-      infoText.textContent = playerName
-        ? `Jelenlegi neved: ${playerName} | Aranyad: ${typeof gold !== "undefined" ? gold : 0} 🪙`
-        : "Még nem adtál meg nevet. Írd be fent, és kattints a mentésre!";
-    }
-
-    // Feltölti a játékos nevét és aktuális aranyát a Firebase-be
-    window.syncLeaderboard = function() {
-      if (!playerName) return;
-      const currentGold = typeof gold !== "undefined" ? gold : 0;
-      set(ref(db, "leaderboard/" + playerId), {
-        name: playerName,
-        gold: currentGold,
-        updatedAt: Date.now()
-      });
-      updateNameInfo();
-    };
-
-    // Név mentése gomb
-    document.getElementById("saveNameButton").addEventListener("click", () => {
-      const cleaned = nameInput.value.trim();
-      if (!cleaned) return;
-      playerName = cleaned;
-      localStorage.setItem("fishyPlayerName", playerName);
-      window.syncLeaderboard();
-    });
-
-    // Rangsor ablak megnyitása / bezárása
-    document.getElementById("leaderboardButton").addEventListener("click", () => {
-      document.getElementById("start-area").style.display = "none";
-      document.getElementById("leaderboard-screen").hidden = false;
-      updateNameInfo();
-      window.syncLeaderboard();
-    });
-
-    document.getElementById("leaderboardBackButton").addEventListener("click", () => {
-      document.getElementById("leaderboard-screen").hidden = true;
-      document.getElementById("start-area").style.display = "flex";
-    });
-
-    // Ranglista élő frissítése a Firebase-ből
-    onValue(ref(db, "leaderboard"), (snapshot) => {
-      const listEl = document.getElementById("leaderboardList");
-      const data = snapshot.val();
-      if (!data) {
-        listEl.innerHTML = "<p style='text-align:center; color:#666;'>Még nincs senki a rangsorban. Legyél te az első!</p>";
-        return;
-      }
-
-      const playersList = Object.entries(data)
-        .map(([id, entry]) => ({ id, ...entry }))
-        .sort((a, b) => (b.gold || 0) - (a.gold || 0))
-        .slice(0, 15);
-
-      listEl.innerHTML = playersList.map((p, idx) => {
-        const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx + 1}.`;
-        const isMe = p.id === playerId;
-        return `
-          <div style="display:flex; justify-content:space-between; padding:8px 10px; border-bottom:1px solid #eee; font-weight:${isMe ? "bold" : "normal"}; background:${isMe ? "#fff9db" : "transparent"};">
-            <span>${medal} ${p.name.replace(/</g, "<")} ${isMe ? "(Te)" : ""}</span>
-            <span><strong>${p.gold || 0}</strong> 🪙</span>
-          </div>
-        `;
-      }).join("");
-    });
-
-    // Automatikus szinkronizálás, amikor a játék menti a haladást (arany szerzése/költése)
-    if (typeof saveProgress === "function") {
-      const originalSaveProgress = saveProgress;
-      window.saveProgress = function() {
-        originalSaveProgress();
-        window.syncLeaderboard();
-      };
-    }
-  </script>
 </body>
-
 </html>
