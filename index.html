@@ -1438,7 +1438,8 @@
       { name: "7. Fagyos medúzaraj", target: 60, reward: 25, type: "jellyfish", timeLimit: 65, biome: "ice", biomeLabel: "Jeges ❄️" },
       { name: "8. Ködös mocsár", target: 60, reward: 25, type: "swamp_bombs", biome: "swamp", biomeLabel: "Mocsaras 🐊" },
       { name: "9. Viharos mélyóceán", target: 65, reward: 30, type: "mixed", biome: "ocean", biomeLabel: "Óceáni 🔱" },
-      { name: "10. Nagy óceán", target: 75, reward: 40, type: "mixed", timeLimit: 75, biome: "ocean", biomeLabel: "Óceáni 🔱" }
+      { name: "10. Nagy óceán", target: 75, reward: 40, type: "mixed", timeLimit: 75, biome: "ocean", biomeLabel: "Óceáni 🔱" },
+      { name: "11. Elátkozott Ősmocsár", target: 85, reward: 100, type: "bonus_swamp", biome: "swamp", biomeLabel: "Bónusz Mocsár 💀", bonus: true }
     ];
 
     let selectedLevel = 0;
@@ -1543,6 +1544,11 @@
     const pufferCooldown =[];
     const pelicans = [];
     const pelicanCooldown = [];
+    const alligators = [];
+    const mudVortexes = [];
+    const methaneBubbles = [];
+    const seaweedFields = [];
+    const alligatorCooldown = [];
     const particles = [];
     const floatingTexts = [];
     const maxPowerUps = 5;
@@ -2358,14 +2364,352 @@
         ctx.restore();
       }
     }
+    function createSeaweedField() {
+      return {
+        x: Math.random() * (width + 180),
+        y: 120 + Math.random() * Math.max(1, height - 220),
+        radius: 52 + Math.random() * 18,
+        vx: -(1.1 + Math.random() * 0.8),
+        swayOffset: Math.random() * Math.PI * 2
+      };
+    }
+
+    function createAlligator() {
+      return {
+        x: 80 + Math.random() * Math.max(1, width - 160),
+        y: 120 + Math.random() * Math.max(1, height - 200),
+        vx: (Math.random() < 0.5 ? -1 : 1) * (1.2 + Math.random() * 0.6),
+        vy: (Math.random() < 0.5 ? -1 : 1) * 0.4,
+        lungeUntil: 0,
+        nextLungeAt: performance.now() + 2500 + Math.random() * 2500
+      };
+    }
+
+    function updateAndDrawSeaweedFields() {
+      const t = performance.now() / 400;
+
+      for (const sw of seaweedFields) {
+        if (gameStarted && !paused && !gameOver) {
+          sw.x += sw.vx;
+          if (sw.x < -sw.radius - 20) {
+            sw.x = width + sw.radius + 20;
+            sw.y = 120 + Math.random() * Math.max(1, height - 220);
+          }
+        }
+
+        ctx.save();
+        ctx.translate(sw.x, sw.y);
+
+        // Sötétzöld mocsári aura
+        const grad = ctx.createRadialGradient(0, 0, 8, 0, 0, sw.radius);
+        grad.addColorStop(0, "rgba(45, 85, 30, 0.45)");
+        grad.addColorStop(1, "rgba(45, 85, 30, 0.05)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, sw.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Hullámzó hínárszálak (a sodrás miatt enyhén balra hajolva)
+        ctx.strokeStyle = "#3a5a20";
+        ctx.lineWidth = 4;
+        ctx.lineCap = "round";
+        for (let i = -3; i <= 3; i++) {
+          const offsetX = i * (sw.radius * 0.22);
+          const h = sw.radius * 0.75;
+          const sway = Math.sin(t + i + sw.swayOffset) * 8 - 8;
+          ctx.beginPath();
+          ctx.moveTo(offsetX, h * 0.6);
+          ctx.quadraticCurveTo(offsetX + sway, 0, offsetX + sway * 1.2, -h * 0.6);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Lassító és enyhén balra sodró hatás, ha a játékos benne van
+        if (gameStarted && !paused && !gameOver) {
+          for (const player of getActivePlayers()) {
+            const index = player === players[0] ? 0 : 1;
+            if (Math.hypot(player.x - sw.x, player.y - sw.y) < sw.radius) {
+              slowUntil[index] = Math.max(slowUntil[index], performance.now() + 200);
+              player.x += sw.vx * 0.45;
+              const size = getPlayerSize(player);
+              player.x = Math.max(size / 2, Math.min(width - size / 2, player.x));
+            }
+          }
+        }
+      }
+    }
+
+    function updateAndDrawAlligators() {
+      const now = performance.now();
+
+      for (const gator of alligators) {
+        const isLunging = now < gator.lungeUntil;
+
+        if (gameStarted && !paused && !gameOver) {
+          // Ha nincs roham, figyeli, közel van-e játékos
+          if (!isLunging && now >= gator.nextLungeAt) {
+            let closest = null;
+            let bestDist = 230;
+            for (const p of getActivePlayers()) {
+              const d = Math.hypot(p.x - gator.x, p.y - gator.y);
+              if (d < bestDist) {
+                bestDist = d;
+                closest = p;
+              }
+            }
+            if (closest) {
+              const angle = Math.atan2(closest.y - gator.y, closest.x - gator.x);
+              gator.vx = Math.cos(angle) * 5.6;
+              gator.vy = Math.sin(angle) * 5.6;
+              gator.lungeUntil = now + 750;
+              gator.nextLungeAt = now + 3200;
+            }
+          }
+
+          if (!isLunging && Math.hypot(gator.vx, gator.vy) > 2.2) {
+            gator.vx = (gator.vx < 0 ? -1 : 1) * 1.4;
+            gator.vy *= 0.3;
+          }
+
+          gator.x += gator.vx;
+          gator.y += gator.vy;
+
+          if (gator.x < 85 || gator.x > width - 85) gator.vx *= -1;
+          if (gator.y < 100 || gator.y > height - 55) gator.vy *= -1;
+        }
+
+        // Aligátor kirajzolása
+        ctx.save();
+        ctx.translate(gator.x, gator.y);
+        ctx.scale(gator.vx < 0 ? -1.6 : 1.6, 1.6);
+
+        const tailWag = Math.sin(now / (isLunging ? 70 : 180)) * 6;
+        const jawOpen = isLunging ? 0.32 : 0.08;
+
+        // Farok
+        ctx.fillStyle = "#2d4a22";
+        ctx.beginPath();
+        ctx.moveTo(-22, 0);
+        ctx.lineTo(-46, -7 + tailWag);
+        ctx.lineTo(-46, 7 + tailWag);
+        ctx.closePath();
+        ctx.fill();
+
+        // Test
+        ctx.fillStyle = "#385e2a";
+        ctx.beginPath();
+        ctx.ellipse(-4, 0, 22, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Hátpikkelyek
+        ctx.fillStyle = "#1f3617";
+        for (let sx = -18; sx <= 6; sx += 8) {
+          ctx.beginPath();
+          ctx.arc(sx, -9, 3, Math.PI, 0);
+          ctx.fill();
+        }
+
+        // Alsó állkapocs
+        ctx.save();
+        ctx.translate(14, 2);
+        ctx.rotate(jawOpen);
+        ctx.fillStyle = "#487536";
+        ctx.fillRect(0, -2, 22, 5);
+        ctx.restore();
+
+        // Felső állkapocs + fogak
+        ctx.save();
+        ctx.translate(14, -2);
+        ctx.rotate(-jawOpen);
+        ctx.fillStyle = "#385e2a";
+        ctx.fillRect(0, -4, 24, 6);
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(6, 2, 2, 3);
+        ctx.fillRect(14, 2, 2, 3);
+        ctx.fillRect(20, 2, 2, 3);
+        ctx.restore();
+
+        // Szem
+        ctx.fillStyle = "#ffd166";
+        ctx.beginPath();
+        ctx.arc(14, -7, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#111";
+        ctx.fillRect(13.5, -9, 1.5, 4);
+
+        ctx.restore();
+      }
+    }
+    function isBonusLevelUnlocked() {
+      let allTenCompleted = true;
+      for (let i = 0; i < 10; i++) {
+        if (!completedLevels.has(i)) {
+          allTenCompleted = false;
+          break;
+        }
+      }
+      const allShopBought = ownedAccessories.size >= accessoryShop.length;
+      return allTenCompleted && allShopBought;
+    }
+
+    function checkBonusUnlock() {
+      if (isBonusLevelUnlocked()) {
+        unlockedLevels.add(10);
+      }
+    }
+
+    function createMudVortex() {
+      return {
+        x: 110 + Math.random() * Math.max(1, width - 220),
+        y: height - 32,
+        radius: 68,
+        pullRadius: 155,
+        angle: Math.random() * Math.PI * 2
+      };
+    }
+
+    function createMethaneBubble() {
+      return {
+        x: 60 + Math.random() * Math.max(1, width - 120),
+        y: height - 15,
+        radius: 13 + Math.random() * 6,
+        vy: -(1.6 + Math.random() * 1.4),
+        wobble: Math.random() * Math.PI * 2
+      };
+    }
+
+    function updateAndDrawBonusSwampHazards() {
+      if (currentLevel !== 10) return;
+      const now = performance.now();
+
+      // 1. Lehúzó iszapörvények
+      for (const vortex of mudVortexes) {
+        vortex.y = height - 30;
+        vortex.angle += 0.07;
+
+        ctx.save();
+        ctx.translate(vortex.x, vortex.y);
+
+        // Szívó zóna halvány jelzése
+        const aura = ctx.createRadialGradient(0, -10, 10, 0, -10, vortex.pullRadius);
+        aura.addColorStop(0, "rgba(42, 33, 24, 0.55)");
+        aura.addColorStop(1, "rgba(42, 33, 24, 0)");
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(0, -10, vortex.pullRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Örvénylő sárgyűrűk
+        for (let ring = 3; ring >= 1; ring--) {
+          ctx.save();
+          ctx.rotate(vortex.angle * (ring % 2 === 0 ? 1 : -1));
+          ctx.strokeStyle = ring === 1 ? "#1b140e" : "#4a3b2c";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, vortex.radius * (ring / 3), 14 * (ring / 3), 0, 0, Math.PI * 1.65);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+
+        // Lehúzó erő a játékosra
+        if (gameStarted && !paused && !gameOver) {
+          for (const player of getActivePlayers()) {
+            const dx = vortex.x - player.x;
+            const dy = vortex.y - player.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < vortex.pullRadius && dist > 5) {
+              player.x += (dx / dist) * 1.5;
+              player.y += (dy / dist) * 2.8 + 1.4;
+              const size = getPlayerSize(player);
+              player.x = Math.max(size / 2, Math.min(width - size / 2, player.x));
+              player.y = Math.max(size / 2, Math.min(height - size / 2, player.y));
+            }
+          }
+        }
+      }
+
+      // 2. Fekete metánbuborékok (egyenként szállnak fel)
+      if (gameStarted && !paused && !gameOver && methaneBubbles.length < 7 && Math.random() < 0.03) {
+        methaneBubbles.push(createMethaneBubble());
+      }
+
+      for (let i = methaneBubbles.length - 1; i >= 0; i--) {
+        const mb = methaneBubbles[i];
+        if (gameStarted && !paused && !gameOver) {
+          mb.y += mb.vy;
+          mb.x += Math.sin(now / 220 + mb.wobble) * 0.9;
+        }
+
+        if (mb.y < -25) {
+          methaneBubbles.splice(i, 1);
+          continue;
+        }
+
+        // Fekete metánbuborék kirajzolása
+        ctx.save();
+        ctx.translate(mb.x, mb.y);
+        ctx.fillStyle = "rgba(18, 18, 22, 0.88)";
+        ctx.strokeStyle = "#5c6b52";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, mb.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Csillanás a fekete buborékon
+        ctx.fillStyle = "rgba(180, 210, 170, 0.45)";
+        ctx.beginPath();
+        ctx.arc(-mb.radius * 0.32, -mb.radius * 0.32, mb.radius * 0.25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Ütközés a játékossal -> megfordítja az irányítást!
+        if (gameStarted && !paused && !gameOver) {
+          for (const player of getActivePlayers()) {
+            const index = player === players[0] ? 0 : 1;
+            if (Math.hypot(player.x - mb.x, player.y - mb.y) < mb.radius + getPlayerSize(player) * 0.4) {
+              methaneBubbles.splice(i, 1);
+              if (!isShielded(index)) {
+                controlsReversedUntil[index] = Math.max(controlsReversedUntil[index], now) + 3500;
+                spawnParticles(mb.x, mb.y, "#222222", 14);
+                spawnFloatingText(player.x, player.y - 25, "😵 Irányítás megfordult!", "#d8f3dc");
+                showPowerUpNotice("⚫ Metánbuborék! 3,5 mp-ig fordítva működnek a gombok!");
+              }
+              break;
+            }
+          }
+        }
+      }
+    }
+
     function setupLevelHazards() {
-            crabs.length = 0;
+      crabs.length = 0;
       bubbleColumns.length = 0;
       pufferFishes.length = 0;
       pelicans.length = 0;
+      alligators.length = 0;
+      seaweedFields.length = 0;
+      mudVortexes.length = 0;
+   methaneBubbles.length = 0;
       crabCooldown[0] = crabCooldown[1] = 0;
       pufferCooldown[0] = pufferCooldown[1] = 0;
       pelicanCooldown[0] = pelicanCooldown[1] = 0;
+      alligatorCooldown[0] = alligatorCooldown[1] = 0;
+      mudVortexes.length = 0;
+      methaneBubbles.length = 0;
+
+      // 5., 8. és 11. bónusz pálya (index 4, 7, 10): 3 Aligátor + Hínármezők
+      if ([4, 7, 10].includes(currentLevel)) {
+        for (let i = 0; i < 3; i++) alligators.push(createAlligator());
+        for (let i = 0; i < 4; i++) seaweedFields.push(createSeaweedField());
+      }
+
+      // 11. bónusz pálya (index 10): Lehúzó iszapörvények + Metánbuborékok
+      if (currentLevel === 10) {
+        for (let i = 0; i < 2; i++) mudVortexes.push(createMudVortex());
+        for (let i = 0; i < 4; i++) methaneBubbles.push(createMethaneBubble());
+      }
 
       // Gömbhal minden pályán (3 db)
       for (let i = 0; i < 3; i++) pufferFishes.push(createPufferFish());
@@ -2470,7 +2814,7 @@
 
       if (gameMode === "versus") {
         scoreboard.textContent =
-          `Pálya ${currentLevel + 1}/10 (${level.biomeLabel}) | 1. játékos: ${playerScores[0]}/35 | 2. játékos: ${playerScores[1]}/35`;
+          `Pálya ${currentLevel + 1}/${levels.length} (${level.biomeLabel}) | 1. játékos: ${playerScores[0]}/35 | 2. játékos: ${playerScores[1]}/35`;
       } else {
         scoreboard.textContent =
           `Pálya ${currentLevel + 1}/10 (${level.biomeLabel}) | Pontszám: ${score}/${level.target} | Élet: ${"❤️".repeat(lives)}${"🖤".repeat(3 - lives)}`;
@@ -2513,7 +2857,7 @@
         let left = index === 0 ? player.keys.a : player.keys.ArrowLeft;
         let right = index === 0 ? player.keys.d : player.keys.ArrowRight;
 
-        if (gameMode === "versus" && now < controlsReversedUntil[index]) {
+       if (now < controlsReversedUntil[index]) {
           [up, down] = [down, up];
           [left, right] = [right, left];
         }
@@ -3084,6 +3428,25 @@
             break;
           }
         }
+        // Aligátor ütközés
+        for (const gator of alligators) {
+          if (
+            Math.hypot(player.x - gator.x, player.y - gator.y) <
+              42 + getPlayerSize(player) * 0.35 &&
+            now >= alligatorCooldown[index] &&
+            !isShielded(index)
+          ) {
+            playSound("bomb");
+            spawnParticles(gator.x, gator.y, "#385e2a", 16);
+            spawnFloatingText(player.x, player.y - 25, "-1 ❤️", "#ff4d4d");
+            loseLife();
+            if (gameOver) return;
+            alligatorCooldown[index] = now + 1600;
+            gator.lungeUntil = 0;
+            showPowerUpNotice("🐊 Aligátor harapás! -1 élet.");
+            break;
+          }
+        }
 
         // Felfújt gömbhal ütközés
         for (const pf of pufferFishes) {
@@ -3319,6 +3682,9 @@
       updateAndDrawCrabs();
       updateAndDrawPufferFishes();
       updateAndDrawPelicans();
+      updateAndDrawSeaweedFields();
+      updateAndDrawAlligators();
+      updateAndDrawBonusSwampHazards();
       drawBombs();
       drawJellyfish();
       drawPlayers();
@@ -3357,6 +3723,8 @@
       bubbleColumns.length = 0;
       pufferFishes.length = 0;
       pelicans.length = 0;
+      alligators.length = 0;
+      seaweedFields.length = 0;
       
       clearTimeout(powerUpSpawnTimeout);
       clearTimeout(goldenFishTimeout);
@@ -3633,15 +4001,20 @@
         [53, 35], // 7. Jeges
         [18, 63], // 8. Mocsaras
         [36, 42], // 9. Óceáni
-        [32, 30]  // 10. Óceáni
+        [32, 30],  // 10. Óceáni
+        [11, 84]  // 11. Bónusz mocsár
       ];
 
       levels.forEach((level, index) => {
-        const [left, top] = positions[index];
+        const [left, top] = positions[index] || [11, 84];
         const button = document.createElement("button");
 
+        const isLockedBonus = level.bonus && !unlockedLevels.has(index);
         button.className = `level-stop biome-${level.biome}`;
-        button.textContent = String(index + 1);
+        button.textContent = isLockedBonus ? "❓" : (level.bonus ? "💀" : String(index + 1));
+        if (level.bonus && !isLockedBonus) {
+          button.style.borderColor = "#ffd700";
+        }
         button.style.left = left + "%";
         button.style.top = top + "%";
         button.title = `${level.name} (${level.biomeLabel})`;
@@ -3666,12 +4039,18 @@
       const list = document.getElementById("levelList");
       const biomeIcons = { water: "🌊", swamp: "🐊", ice: "❄️", ocean: "🔱" };
 
-      list.innerHTML = levels.map((level, index) => `
-        <button data-level="${index}" ${unlockedLevels.has(index) ? "" : "disabled"}>
-          ${biomeIcons[level.biome]} ${index + 1}. ${level.name.replace(/^\d+\.\s*/, "")}
-          ${completedLevels.has(index) ? "✓" : unlockedLevels.has(index) ? "" : "🔒"}
-        </button>
-      `).join("");
+      list.innerHTML = levels.map((level, index) => {
+        const isLockedBonus = level.bonus && !unlockedLevels.has(index);
+        if (isLockedBonus) {
+          return `<button data-level="${index}" disabled title="Teljesítsd mind a 10 pályát és vedd meg az összes tárgyat a Shopban!">❓</button>`;
+        }
+        return `
+          <button data-level="${index}" ${unlockedLevels.has(index) ? "" : "disabled"} style="${level.bonus ? "border-color:#ffd700; color:#ffd700;" : ""}">
+            ${biomeIcons[level.biome]} ${index + 1}. ${level.name.replace(/^\d+\.\s*/, "")}
+            ${completedLevels.has(index) ? "✓" : unlockedLevels.has(index) ? "" : "🔒"}
+          </button>
+        `;
+      }).join("");
 
       list.querySelectorAll("[data-level]").forEach(button => {
         button.addEventListener("click", () => {
@@ -4215,6 +4594,7 @@
     updateTimerDisplay();
     updateAllPreviews();
     renderLevels();
+    checkBonusUnlock();
     renderShop();
   </script>
 </body>
