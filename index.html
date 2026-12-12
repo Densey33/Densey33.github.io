@@ -1538,12 +1538,21 @@
     const bombs = [];
     const jellyfish = [];
     const crabs = [];
+    const anglerFishes = [];
+    const inkOctopuses = [];
+    const inkClouds = [];
+    const electricEels = [];
+    const sharks = [];
+    const sharkCooldown = [];
     const bubbleColumns = [];
     const pufferFishes = [];
     const crabCooldown =[];
     const pufferCooldown =[];
     const pelicans = [];
     const pelicanCooldown = [];
+    const anglerCooldown = [];
+    const octopusCooldown = [];
+    const eelCooldown = [];
     const alligators = [];
     const mudVortexes = [];
     const methaneBubbles = [];
@@ -2079,45 +2088,39 @@
     }
 
     function updateAndDrawCrabs() {
-      const t = performance.now() / 150;
+      const speedFactor = getCreatureSpeedFactor();
+      const isFrozen = speedFactor === 0;
+
       for (const crab of crabs) {
-        crab.y = height - 26;
-        crab.x += crab.vx;
-        if (crab.x < 35 || crab.x > width - 35) crab.vx *= -1;
+        if (gameStarted && !paused && !gameOver && speedFactor > 0) {
+          crab.x += crab.vx * speedFactor;
+          if (crab.x < 40 || crab.x > width - 40) crab.vx *= -1;
+        }
 
         ctx.save();
         ctx.translate(crab.x, crab.y);
 
         // Lábak
-        ctx.strokeStyle = "#c1121f";
+        ctx.strokeStyle = isFrozen ? "#48cae4" : "#c1121f";
         ctx.lineWidth = 3;
         for (let side of [-1, 1]) {
-          for (let i = 0; i < 3; i++) {
-            const wiggle = Math.sin(t + i + crab.clawPhase) * 3;
+          for (let i = -1; i <= 1; i++) {
             ctx.beginPath();
-            ctx.moveTo(side * 12, 4);
-            ctx.lineTo(side * (22 + i * 3), 12 + wiggle);
+            ctx.moveTo(side * 12, i * 4);
+            ctx.lineTo(side * 24, i * 6 + 6);
             ctx.stroke();
           }
         }
 
         // Ollók
-        const pinch = Math.sin(t + crab.clawPhase) * 0.25;
-        for (let side of [-1, 1]) {
-          ctx.save();
-          ctx.translate(side * 16, -8);
-          ctx.rotate(side * pinch);
-          ctx.fillStyle = "#e63946";
-          ctx.beginPath();
-          ctx.arc(0, 0, 8, 0.2, Math.PI * 1.8);
-          ctx.lineTo(0, 0);
-          ctx.closePath();
-          ctx.fill();
-          ctx.restore();
-        }
+        ctx.fillStyle = isFrozen ? "#90e0ef" : "#e63946";
+        ctx.beginPath();
+        ctx.arc(-20, -12, 7, 0, Math.PI * 2);
+        ctx.arc(20, -12, 7, 0, Math.PI * 2);
+        ctx.fill();
 
         // Páncél
-        ctx.fillStyle = "#d62828";
+        ctx.fillStyle = isFrozen ? "#ade8f4" : "#d62828";
         ctx.beginPath();
         ctx.ellipse(0, 0, 18, 12, 0, 0, Math.PI * 2);
         ctx.fill();
@@ -2125,13 +2128,14 @@
         // Szemek
         ctx.fillStyle = "#fff";
         ctx.beginPath();
-        ctx.arc(-6, -12, 3.5, 0, Math.PI * 2);
-        ctx.arc(6, -12, 3.5, 0, Math.PI * 2);
+        ctx.arc(-6, -10, 3.5, 0, Math.PI * 2);
+        ctx.arc(6, -10, 3.5, 0, Math.PI * 2);
         ctx.fill();
+
         ctx.fillStyle = "#111";
         ctx.beginPath();
-        ctx.arc(-6, -12, 1.8, 0, Math.PI * 2);
-        ctx.arc(6, -12, 1.8, 0, Math.PI * 2);
+        ctx.arc(-6, -10, 1.5, 0, Math.PI * 2);
+        ctx.arc(6, -10, 1.5, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.restore();
@@ -2268,15 +2272,19 @@
 
     function updateAndDrawPelicans() {
       const now = performance.now();
+      const speedFactor = getCreatureSpeedFactor();
+      const isFrozen = speedFactor === 0;
 
       for (const pel of pelicans) {
         if (gameStarted && !paused && !gameOver) {
-          if (pel.state === "patrol") {
-            pel.x += pel.vx;
+          if (isFrozen) {
+            // Fagyva van: nem mozdul, és nem jár le a lecsapás időzítője
+            pel.diveTimer += 16;
+          } else if (pel.state === "patrol") {
+            pel.x += pel.vx * speedFactor;
             pel.y = 38 + Math.sin(now / 250 + pel.x * 0.02) * 5;
             if (pel.x < 50 || pel.x > width - 50) pel.vx *= -1;
 
-            // Lecsapás indítása egy játékos felé
             if (now >= pel.diveTimer) {
               const active = getActivePlayers();
               const target = active[Math.floor(Math.random() * active.length)];
@@ -2289,13 +2297,13 @@
             const dy = pel.targetY - pel.y;
             const dist = Math.hypot(dx, dy);
             if (dist > 10) {
-              pel.x += (dx / dist) * 6.5;
-              pel.y += (dy / dist) * 6.5;
+              pel.x += (dx / dist) * 6.5 * speedFactor;
+              pel.y += (dy / dist) * 6.5 * speedFactor;
             } else {
               pel.state = "rising";
             }
           } else if (pel.state === "rising") {
-            pel.y -= 4.5;
+            pel.y -= 4.5 * speedFactor;
             if (pel.y <= 38) {
               pel.y = 38;
               pel.state = "patrol";
@@ -2304,7 +2312,6 @@
           }
         }
 
-        // Veszélyjelző vonal lecsapás előtt / közben
         if (pel.state === "diving") {
           ctx.save();
           ctx.strokeStyle = "rgba(255, 183, 3, 0.35)";
@@ -2317,14 +2324,13 @@
           ctx.restore();
         }
 
-        // Pelikán kirajzolása
+        // Pelikán kirajzolása + jégkék színezés fagyáskor
         ctx.save();
         ctx.translate(pel.x, pel.y);
         if (pel.vx < 0 && pel.state === "patrol") ctx.scale(-1, 1);
 
-        // Szárny
-        const wingFlap = Math.sin(now / 120) * 7;
-        ctx.fillStyle = "#d9d9d9";
+        const wingFlap = isFrozen ? 0 : Math.sin(now / 120) * 7;
+        ctx.fillStyle = isFrozen ? "#90e0ef" : "#d9d9d9";
         ctx.beginPath();
         ctx.moveTo(-8, -4);
         ctx.lineTo(-22, -16 + wingFlap);
@@ -2332,19 +2338,16 @@
         ctx.closePath();
         ctx.fill();
 
-        // Test
-        ctx.fillStyle = "#ffffff";
+        ctx.fillStyle = isFrozen ? "#caf0f8" : "#ffffff";
         ctx.beginPath();
         ctx.ellipse(0, 0, 22, 13, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Nyak és fej
         ctx.beginPath();
         ctx.arc(18, -10, 8, 0, Math.PI * 2);
         ctx.fill();
 
-        // Hosszú narancssárga csőr és torokzacskó
-        ctx.fillStyle = "#fb8500";
+        ctx.fillStyle = isFrozen ? "#48cae4" : "#fb8500";
         ctx.beginPath();
         ctx.moveTo(24, -12);
         ctx.lineTo(48, -7);
@@ -2352,14 +2355,13 @@
         ctx.closePath();
         ctx.fill();
 
-        ctx.fillStyle = "#ffb703";
+        ctx.fillStyle = isFrozen ? "#90e0ef" : "#ffb703";
         ctx.beginPath();
         ctx.moveTo(24, -5);
         ctx.quadraticCurveTo(36, 6, 46, -7);
         ctx.closePath();
         ctx.fill();
 
-        // Szem
         ctx.fillStyle = "#111";
         ctx.beginPath();
         ctx.arc(20, -11, 2, 0, Math.PI * 2);
@@ -2445,53 +2447,59 @@
 
     function updateAndDrawAlligators() {
       const now = performance.now();
+      const speedFactor = getCreatureSpeedFactor();
+      const isFrozen = speedFactor === 0;
 
       for (const gator of alligators) {
         const isLunging = now < gator.lungeUntil;
 
         if (gameStarted && !paused && !gameOver) {
-          // Ha nincs roham, figyeli, közel van-e játékos
-          if (!isLunging && now >= gator.nextLungeAt) {
-            let closest = null;
-            let bestDist = 230;
-            for (const p of getActivePlayers()) {
-              const d = Math.hypot(p.x - gator.x, p.y - gator.y);
-              if (d < bestDist) {
-                bestDist = d;
-                closest = p;
+          if (isFrozen) {
+            // Fagyva van: nem támad és nem mozdul
+            gator.nextLungeAt += 16;
+            if (isLunging) gator.lungeUntil += 16;
+          } else {
+            if (!isLunging && now >= gator.nextLungeAt) {
+              let closest = null;
+              let bestDist = 230;
+              for (const p of getActivePlayers()) {
+                const d = Math.hypot(p.x - gator.x, p.y - gator.y);
+                if (d < bestDist) {
+                  bestDist = d;
+                  closest = p;
+                }
+              }
+              if (closest) {
+                const angle = Math.atan2(closest.y - gator.y, closest.x - gator.x);
+                gator.vx = Math.cos(angle) * 5.6;
+                gator.vy = Math.sin(angle) * 5.6;
+                gator.lungeUntil = now + 750;
+                gator.nextLungeAt = now + 3200;
               }
             }
-            if (closest) {
-              const angle = Math.atan2(closest.y - gator.y, closest.x - gator.x);
-              gator.vx = Math.cos(angle) * 5.6;
-              gator.vy = Math.sin(angle) * 5.6;
-              gator.lungeUntil = now + 750;
-              gator.nextLungeAt = now + 3200;
+
+            if (!isLunging && Math.hypot(gator.vx, gator.vy) > 2.2) {
+              gator.vx = (gator.vx < 0 ? -1 : 1) * 1.4;
+              gator.vy *= 0.3;
             }
+
+            gator.x += gator.vx * speedFactor;
+            gator.y += gator.vy * speedFactor;
+
+            if (gator.x < 85 || gator.x > width - 85) gator.vx *= -1;
+            if (gator.y < 100 || gator.y > height - 55) gator.vy *= -1;
           }
-
-          if (!isLunging && Math.hypot(gator.vx, gator.vy) > 2.2) {
-            gator.vx = (gator.vx < 0 ? -1 : 1) * 1.4;
-            gator.vy *= 0.3;
-          }
-
-          gator.x += gator.vx;
-          gator.y += gator.vy;
-
-          if (gator.x < 85 || gator.x > width - 85) gator.vx *= -1;
-          if (gator.y < 100 || gator.y > height - 55) gator.vy *= -1;
         }
 
-        // Aligátor kirajzolása
+        // Aligátor kirajzolása + jégkék színezés fagyáskor
         ctx.save();
         ctx.translate(gator.x, gator.y);
-        ctx.scale(gator.vx < 0 ? -1.6 : 1.6, 1.6);
+        ctx.scale(gator.vx < 0 ? -1.8 : 1.8, 1.8);
 
-        const tailWag = Math.sin(now / (isLunging ? 70 : 180)) * 6;
+        const tailWag = isFrozen ? 0 : Math.sin(now / (isLunging ? 70 : 180)) * 6;
         const jawOpen = isLunging ? 0.32 : 0.08;
 
-        // Farok
-        ctx.fillStyle = "#2d4a22";
+        ctx.fillStyle = isFrozen ? "#48cae4" : "#2d4a22";
         ctx.beginPath();
         ctx.moveTo(-22, 0);
         ctx.lineTo(-46, -7 + tailWag);
@@ -2499,33 +2507,29 @@
         ctx.closePath();
         ctx.fill();
 
-        // Test
-        ctx.fillStyle = "#385e2a";
+        ctx.fillStyle = isFrozen ? "#90e0ef" : "#385e2a";
         ctx.beginPath();
         ctx.ellipse(-4, 0, 22, 11, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Hátpikkelyek
-        ctx.fillStyle = "#1f3617";
+        ctx.fillStyle = isFrozen ? "#0096c7" : "#1f3617";
         for (let sx = -18; sx <= 6; sx += 8) {
           ctx.beginPath();
           ctx.arc(sx, -9, 3, Math.PI, 0);
           ctx.fill();
         }
 
-        // Alsó állkapocs
         ctx.save();
         ctx.translate(14, 2);
         ctx.rotate(jawOpen);
-        ctx.fillStyle = "#487536";
+        ctx.fillStyle = isFrozen ? "#ade8f4" : "#487536";
         ctx.fillRect(0, -2, 22, 5);
         ctx.restore();
 
-        // Felső állkapocs + fogak
         ctx.save();
         ctx.translate(14, -2);
         ctx.rotate(-jawOpen);
-        ctx.fillStyle = "#385e2a";
+        ctx.fillStyle = isFrozen ? "#90e0ef" : "#385e2a";
         ctx.fillRect(0, -4, 24, 6);
         ctx.fillStyle = "#fff";
         ctx.fillRect(6, 2, 2, 3);
@@ -2533,7 +2537,6 @@
         ctx.fillRect(20, 2, 2, 3);
         ctx.restore();
 
-        // Szem
         ctx.fillStyle = "#ffd166";
         ctx.beginPath();
         ctx.arc(14, -7, 3.5, 0, Math.PI * 2);
@@ -2702,7 +2705,7 @@
       return {
         x: 90 + Math.random() * Math.max(1, width - 180),
         y: 110 + Math.random() * Math.max(1, height - 200),
-        vx: (Math.random() < 0.5 ? -1 : 1) * (2.3 + Math.random() * 0.8),
+        vx: (Math.random() < 0.5 ? -1 : 1) * (1.3 + Math.random() * 0.5),
         vy: (Math.random() < 0.5 ? -1 : 1) * 0.8,
         chasing: false
       };
@@ -2776,11 +2779,13 @@
 
     function updateAndDrawPredatorFishes() {
       const now = performance.now();
+      const speedFactor = getCreatureSpeedFactor();
+      const isFrozen = speedFactor === 0;
 
       for (const pred of predatorFishes) {
-        if (gameStarted && !paused && !gameOver) {
+        if (gameStarted && !paused && !gameOver && !isFrozen) {
           let closest = null;
-          let bestDist = 235;
+          let bestDist = 175;
           for (const p of getActivePlayers()) {
             const d = Math.hypot(p.x - pred.x, p.y - pred.y);
             if (d < bestDist) {
@@ -2792,33 +2797,33 @@
           if (closest) {
             pred.chasing = true;
             const angle = Math.atan2(closest.y - pred.y, closest.x - pred.x);
-            pred.vx = Math.cos(angle) * 4.3;
-            pred.vy = Math.sin(angle) * 4.3;
+            pred.vx = Math.cos(angle) * 3.5;
+            pred.vy = Math.sin(angle) * 3.5;
           } else {
             pred.chasing = false;
             const speed = Math.hypot(pred.vx, pred.vy);
-            if (speed > 2.8) {
-              pred.vx = (pred.vx < 0 ? -1 : 1) * 2.4;
+            if (speed > 2.0) {
+              pred.vx = (pred.vx < 0 ? -1 : 1) * 1.7;
               pred.vy *= 0.4;
             }
           }
 
-          pred.x += pred.vx;
-          pred.y += pred.vy;
+          pred.x += pred.vx * speedFactor;
+          pred.y += pred.vy * speedFactor;
 
           if (pred.x < 50 || pred.x > width - 50) pred.vx *= -1;
           if (pred.y < 95 || pred.y > height - 50) pred.vy *= -1;
         }
 
-        // Ragadozó hal kirajzolása
+        // Ragadozó hal kirajzolása + jégkék színezés fagyáskor
         ctx.save();
         ctx.translate(pred.x, pred.y);
         if (pred.vx < 0) ctx.scale(-1, 1);
 
-        const tailWag = Math.sin(now / (pred.chasing ? 65 : 140)) * 7;
+        const tailWag = isFrozen ? 0 : Math.sin(now / (pred.chasing ? 65 : 140)) * 7;
 
-        // Farokúszó
-        ctx.fillStyle = "#1d3557";
+        // Farok- és hátúszó
+        ctx.fillStyle = isFrozen ? "#48cae4" : "#1d3557";
         ctx.beginPath();
         ctx.moveTo(-22, 0);
         ctx.lineTo(-38, -12 + tailWag);
@@ -2827,7 +2832,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Hátúszó
         ctx.beginPath();
         ctx.moveTo(-6, -12);
         ctx.lineTo(-14, -23);
@@ -2836,18 +2840,18 @@
         ctx.fill();
 
         // Test
-        ctx.fillStyle = pred.chasing ? "#2b4c7e" : "#457b9d";
+        ctx.fillStyle = isFrozen ? "#90e0ef" : (pred.chasing ? "#2b4c7e" : "#457b9d");
         ctx.beginPath();
         ctx.ellipse(0, 0, 24, 12, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Világos hasrész
-        ctx.fillStyle = "#a8dadc";
+        // Hasrész
+        ctx.fillStyle = isFrozen ? "#caf0f8" : "#a8dadc";
         ctx.beginPath();
         ctx.ellipse(2, 5, 19, 6, 0, 0, Math.PI);
         ctx.fill();
 
-        // Éles fogak
+        // Fogak
         ctx.fillStyle = "#ffffff";
         ctx.beginPath();
         ctx.moveTo(12, 3);
@@ -2858,7 +2862,7 @@
         ctx.closePath();
         ctx.fill();
 
-        // Ragadozó szem
+        // Szem
         ctx.fillStyle = pred.chasing ? "#ff4d4d" : "#ffd166";
         ctx.beginPath();
         ctx.arc(13, -4, 3.5, 0, Math.PI * 2);
@@ -2866,6 +2870,439 @@
         ctx.fillStyle = "#111";
         ctx.beginPath();
         ctx.arc(14, -4, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+    }
+    // --- HORGÁSZHAL ---
+    function createAnglerFish() {
+      return {
+        x: 100 + Math.random() * Math.max(1, width - 200),
+        y: 130 + Math.random() * Math.max(1, height - 230),
+        vx: (Math.random() < 0.5 ? -1 : 1) * (1.2 + Math.random() * 0.5),
+        vy: (Math.random() < 0.5 ? -1 : 1) * 0.6
+      };
+    }
+
+    function updateAndDrawAnglerFishes() {
+      const now = performance.now();
+      const speedFactor = getCreatureSpeedFactor();
+      const isFrozen = speedFactor === 0;
+
+      for (const af of anglerFishes) {
+        if (gameStarted && !paused && !gameOver && !isFrozen) {
+          af.x += af.vx * speedFactor;
+          af.y += af.vy * speedFactor;
+          if (af.x < 60 || af.x > width - 60) af.vx *= -1;
+          if (af.y < 100 || af.y > height - 60) af.vy *= -1;
+        }
+
+        const dir = af.vx < 0 ? -1 : 1;
+        const lureX = af.x + dir * 32;
+        const lureY = af.y - 14 + (isFrozen ? 0 : Math.sin(now / 180) * 3);
+
+        // Világító csali vonzása (csak ha nincs megfagyva)
+        if (gameStarted && !paused && !gameOver && !isFrozen) {
+          for (const player of getActivePlayers()) {
+            const dx = lureX - player.x;
+            const dy = lureY - player.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist > 15 && dist < 175) {
+              player.x += (dx / dist) * 1.45;
+              player.y += (dy / dist) * 1.45;
+            }
+          }
+        }
+
+        // Kirajzolás
+        ctx.save();
+        ctx.translate(af.x, af.y);
+        if (dir < 0) ctx.scale(-1, 1);
+
+        // Vonzási aura a csali körül
+        const glow = ctx.createRadialGradient(32, -14, 2, 32, -14, 42);
+        glow.addColorStop(0, isFrozen ? "rgba(144, 224, 239, 0.55)" : "rgba(255, 243, 176, 0.55)");
+        glow.addColorStop(1, "rgba(255, 243, 176, 0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(32, -14, 42, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Farok
+        const tailWag = isFrozen ? 0 : Math.sin(now / 140) * 6;
+        ctx.fillStyle = isFrozen ? "#48cae4" : "#2b2d42";
+        ctx.beginPath();
+        ctx.moveTo(-22, 0);
+        ctx.lineTo(-36, -11 + tailWag);
+        ctx.lineTo(-36, 11 + tailWag);
+        ctx.closePath();
+        ctx.fill();
+
+        // Test
+        ctx.fillStyle = isFrozen ? "#90e0ef" : "#3d405b";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 24, 17, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Horgászbot + lámpás
+        ctx.strokeStyle = isFrozen ? "#caf0f8" : "#8d99ae";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(10, -14);
+        ctx.quadraticCurveTo(24, -28, 32, -14);
+        ctx.stroke();
+
+        ctx.fillStyle = isFrozen ? "#caf0f8" : "#fff3b0";
+        ctx.beginPath();
+        ctx.arc(32, -14, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Fogak
+        ctx.fillStyle = "#fff";
+        for (let tx = 10; tx <= 20; tx += 5) {
+          ctx.beginPath();
+          ctx.moveTo(tx, 3);
+          ctx.lineTo(tx + 2, 9);
+          ctx.lineTo(tx + 4, 3);
+          ctx.fill();
+        }
+
+        // Szem
+        ctx.fillStyle = "#ffd166";
+        ctx.beginPath();
+        ctx.arc(11, -5, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#111";
+        ctx.beginPath();
+        ctx.arc(12, -5, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+    }
+
+    // --- TINTÁS POLIP ---
+    function createInkOctopus() {
+      return {
+        x: 90 + Math.random() * Math.max(1, width - 180),
+        y: 120 + Math.random() * Math.max(1, height - 220),
+        vx: (Math.random() < 0.5 ? -1 : 1) * (1.3 + Math.random() * 0.5),
+        vy: (Math.random() < 0.5 ? -1 : 1) * 0.9,
+        nextInkAt: performance.now() + 2500 + Math.random() * 2500
+      };
+    }
+
+    function updateAndDrawInkOctopuses() {
+      const now = performance.now();
+      const speedFactor = getCreatureSpeedFactor();
+      const isFrozen = speedFactor === 0;
+
+      for (const oct of inkOctopuses) {
+        if (gameStarted && !paused && !gameOver) {
+          if (isFrozen) {
+            oct.nextInkAt += 16;
+          } else {
+            oct.x += oct.vx * speedFactor;
+            oct.y += oct.vy * speedFactor;
+            if (oct.x < 55 || oct.x > width - 55) oct.vx *= -1;
+            if (oct.y < 95 || oct.y > height - 55) oct.vy *= -1;
+
+            if (now >= oct.nextInkAt) {
+              inkClouds.push({
+                x: oct.x,
+                y: oct.y,
+                radius: 130,
+                expiresAt: now + 3800
+              });
+              oct.nextInkAt = now + 4500 + Math.random() * 2500;
+            }
+          }
+        }
+
+        ctx.save();
+        ctx.translate(oct.x, oct.y);
+
+        // Csápok
+        ctx.strokeStyle = isFrozen ? "#48cae4" : "#7209b7";
+        ctx.lineWidth = 4;
+        ctx.lineCap = "round";
+        for (let i = -2; i <= 2; i++) {
+          const wave = isFrozen ? 0 : Math.sin(now / 160 + i) * 5;
+          ctx.beginPath();
+          ctx.moveTo(i * 6, 8);
+          ctx.quadraticCurveTo(i * 9 + wave, 18, i * 11 - wave, 26);
+          ctx.stroke();
+        }
+
+        // Fej
+        ctx.fillStyle = isFrozen ? "#90e0ef" : "#9d4edd";
+        ctx.beginPath();
+        ctx.arc(0, -2, 16, Math.PI, 0);
+        ctx.lineTo(16, 8);
+        ctx.lineTo(-16, 8);
+        ctx.closePath();
+        ctx.fill();
+
+        // Szemek
+        ctx.fillStyle = "#fff";
+        ctx.beginPath();
+        ctx.arc(-6, 1, 3.5, 0, Math.PI * 2);
+        ctx.arc(6, 1, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#111";
+        ctx.beginPath();
+        ctx.arc(-6, 1, 1.5, 0, Math.PI * 2);
+        ctx.arc(6, 1, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      /// Tintafelhők rajzolása (kitakarják a látóteret)
+      for (let i = inkClouds.length - 1; i >= 0; i--) {
+        if (now >= inkClouds[i].expiresAt) {
+          inkClouds.splice(i, 1);
+        }
+      }
+      for (const c of inkClouds) {
+        const remaining = (c.expiresAt - now) / 4500;
+        const alpha = Math.min(1, remaining * 1.8);
+        const grad = ctx.createRadialGradient(c.x, c.y, c.radius * 0.45, c.x, c.y, c.radius);
+        grad.addColorStop(0, `rgba(2, 2, 6, ${alpha})`);
+        grad.addColorStop(0.75, `rgba(5, 3, 12, ${alpha * 0.96})`);
+        grad.addColorStop(1, "rgba(5, 3, 12, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, c.radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // --- ELEKTROMOS ANGOLNA ---
+    function createElectricEel() {
+      return {
+        x: 100 + Math.random() * Math.max(1, width - 200),
+        y: 120 + Math.random() * Math.max(1, height - 220),
+        vx: (Math.random() < 0.5 ? -1 : 1) * (2.1 + Math.random() * 0.7),
+        vy: (Math.random() < 0.5 ? -1 : 1) * 0.7,
+        shockUntil: 0,
+        nextShockAt: performance.now() + 2200 + Math.random() * 2000
+      };
+    }
+
+    function updateAndDrawElectricEels() {
+      const now = performance.now();
+      const speedFactor = getCreatureSpeedFactor();
+      const isFrozen = speedFactor === 0;
+
+      for (const eel of electricEels) {
+        const isShocking = !isFrozen && now < eel.shockUntil;
+
+        if (gameStarted && !paused && !gameOver) {
+          if (isFrozen) {
+            eel.nextShockAt += 16;
+            if (now < eel.shockUntil) eel.shockUntil += 16;
+          } else {
+            eel.x += eel.vx * speedFactor;
+            eel.y += eel.vy * speedFactor;
+            if (eel.x < 70 || eel.x > width - 70) eel.vx *= -1;
+            if (eel.y < 100 || eel.y > height - 60) eel.vy *= -1;
+
+            if (now >= eel.nextShockAt) {
+              eel.shockUntil = now + 900;
+              eel.nextShockAt = now + 3600 + Math.random() * 1500;
+            }
+          }
+        }
+
+        // Elektromos kisülés gyűrű
+        if (isShocking) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(255, 230, 0, 0.85)";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          for (let a = 0; a <= Math.PI * 2; a += 0.35) {
+            const r = 56 + (Math.random() - 0.5) * 14;
+            const px = eel.x + Math.cos(a) * r;
+            const py = eel.y + Math.sin(a) * r;
+            if (a === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Angolna test
+        ctx.save();
+        ctx.translate(eel.x, eel.y);
+        if (eel.vx < 0) ctx.scale(-1, 1);
+
+        ctx.strokeStyle = isFrozen ? "#90e0ef" : (isShocking ? "#ffe600" : "#2a9d8f");
+        ctx.lineWidth = 11;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        for (let sx = -32; sx <= 26; sx += 6) {
+          const sy = isFrozen ? 0 : Math.sin(now / 110 + sx * 0.15) * 5;
+          if (sx === -32) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+
+        // Sárga csík
+        ctx.strokeStyle = isFrozen ? "#caf0f8" : "#e9c46a";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let sx = -26; sx <= 22; sx += 6) {
+          const sy = isFrozen ? 0 : Math.sin(now / 110 + sx * 0.15) * 5;
+          if (sx === -26) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+
+        // Szem
+        ctx.fillStyle = "#111";
+        ctx.beginPath();
+        ctx.arc(22, -2, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+    }
+    // --- CÁPA (10. PÁLYA) ---
+    function createShark() {
+      return {
+        x: 120 + Math.random() * Math.max(1, width - 240),
+        y: 130 + Math.random() * Math.max(1, height - 240),
+        vx: (Math.random() < 0.5 ? -1 : 1) * 2.1,
+        vy: (Math.random() < 0.5 ? -1 : 1) * 0.7,
+        angryUntil: 0,
+        nextAngryAt: performance.now() + 6000
+      };
+    }
+
+    function updateAndDrawSharks() {
+      const now = performance.now();
+      const speedFactor = getCreatureSpeedFactor();
+      const isFrozen = speedFactor === 0;
+
+      for (const shark of sharks) {
+        const isAngry = !isFrozen && now < shark.angryUntil;
+
+        if (gameStarted && !paused && !gameOver) {
+          if (isFrozen) {
+            shark.nextAngryAt += 16;
+            if (now < shark.angryUntil) shark.angryUntil += 16;
+          } else {
+            // Minden 6 mp után 4 mp-ig mérges lesz
+            if (!isAngry && now >= shark.nextAngryAt) {
+              shark.angryUntil = now + 4000;
+              shark.nextAngryAt = now + 10000; // 4 mp düh + 6 mp nyugalom
+            }
+
+            if (now < shark.angryUntil) {
+              // Folyamatosan a legközelebbi játékos felé úszik
+              let closest = null;
+              let bestDist = Infinity;
+              for (const p of getActivePlayers()) {
+                const d = Math.hypot(p.x - shark.x, p.y - shark.y);
+                if (d < bestDist) {
+                  bestDist = d;
+                  closest = p;
+                }
+              }
+              if (closest && bestDist > 4) {
+                const angle = Math.atan2(closest.y - shark.y, closest.x - shark.x);
+                shark.vx = Math.cos(angle) * 4.4;
+                shark.vy = Math.sin(angle) * 4.4;
+              }
+            } else {
+              // Nyugodt járőrözés
+              if (Math.hypot(shark.vx, shark.vy) > 2.6) {
+                shark.vx = (shark.vx < 0 ? -1 : 1) * 2.1;
+                shark.vy *= 0.35;
+              }
+            }
+
+            shark.x += shark.vx * speedFactor;
+            shark.y += shark.vy * speedFactor;
+
+            if (shark.x < 75 || shark.x > width - 75) shark.vx *= -1;
+            if (shark.y < 100 || shark.y > height - 60) shark.vy *= -1;
+          }
+        }
+
+        // Cápa kirajzolása
+        ctx.save();
+        ctx.translate(shark.x, shark.y);
+        if (shark.vx < 0) ctx.scale(-1, 1);
+
+        const tailWag = isFrozen ? 0 : Math.sin(now / (isAngry ? 55 : 130)) * 9;
+
+        // Farokúszó
+        ctx.fillStyle = isFrozen ? "#48cae4" : "#344e68";
+        ctx.beginPath();
+        ctx.moveTo(-34, 0);
+        ctx.lineTo(-56, -18 + tailWag);
+        ctx.lineTo(-46, 0);
+        ctx.lineTo(-56, 18 + tailWag);
+        ctx.closePath();
+        ctx.fill();
+
+        // Hátúszó
+        ctx.beginPath();
+        ctx.moveTo(-6, -16);
+        ctx.lineTo(-16, -36);
+        ctx.lineTo(8, -16);
+        ctx.closePath();
+        ctx.fill();
+
+        // Mellúszó
+        ctx.beginPath();
+        ctx.moveTo(2, 12);
+        ctx.lineTo(-10, 26);
+        ctx.lineTo(12, 12);
+        ctx.closePath();
+        ctx.fill();
+
+        // Test (mérges állapotban sötétebb, fenyegetőbb árnyalat)
+        ctx.fillStyle = isFrozen ? "#90e0ef" : (isAngry ? "#3b526b" : "#5c7a99");
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 38, 17, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Fehér hasrész
+        ctx.fillStyle = isFrozen ? "#caf0f8" : "#e8f1f5";
+        ctx.beginPath();
+        ctx.ellipse(4, 7, 30, 8, 0, 0, Math.PI);
+        ctx.fill();
+
+        // Kopoltyúk
+        ctx.strokeStyle = "#1d3557";
+        ctx.lineWidth = 2;
+        for (let gx = 6; gx <= 12; gx += 3) {
+          ctx.beginPath();
+          ctx.moveTo(gx, -4);
+          ctx.lineTo(gx, 4);
+          ctx.stroke();
+        }
+
+        // Fogak
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(20, 5);
+        ctx.lineTo(24, 11);
+        ctx.lineTo(28, 5);
+        ctx.lineTo(32, 11);
+        ctx.lineTo(35, 5);
+        ctx.closePath();
+        ctx.fill();
+
+        // Szem (mérgesen izzó vörös)
+        ctx.fillStyle = isAngry ? "#ff2a2a" : "#111";
+        ctx.beginPath();
+        ctx.arc(24, -5, 3.5, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.restore();
@@ -2886,11 +3323,33 @@
       mudVortexes.length = 0;
       methaneBubbles.length = 0;
       icicles.length = 0;
-    predatorFishes.length = 0;
-      icicles.length = 0;
       predatorFishes.length = 0;
+      anglerFishes.length = 0;
+      inkOctopuses.length = 0;
+      inkClouds.length = 0;
+      electricEels.length = 0;
+      sharks.length = 0;
+      sharkCooldown[0] = sharkCooldown[1] = 0;
+      anglerCooldown[0] = anglerCooldown[1] = 0;
+      octopusCooldown[0] = octopusCooldown[1] = 0;
+      eelCooldown[0] = eelCooldown[1] = 0;
       icicleCooldown[0] = icicleCooldown[1] = 0;
       predatorCooldown[0] = predatorCooldown[1] = 0;
+
+      // 9. pálya (index 8): Horgászhal, Tintás polip, Elektromos angolna (+ medúza + bomba)
+      if (currentLevel === 8) {
+      anglerFishes.push(createAnglerFish());
+      for (let i = 0; i < 2; i++) inkOctopuses.push(createInkOctopus());
+      for (let i = 0; i < 2; i++) electricEels.push(createElectricEel());
+      }
+
+      // 10. pálya (index 9): Horgászhal, Tintás polip, Elektromos angolna, Cápa (+ medúza, bomba, gömbhal, ragadozó halak)
+      if (currentLevel === 9) {
+        anglerFishes.push(createAnglerFish());
+        inkOctopuses.push(createInkOctopus());
+        electricEels.push(createElectricEel());
+        sharks.push(createShark());
+      }
 
       // 6. és 7. pálya (index 5 és 6): Zuhanó jégcsapok
       if ([5, 6].includes(currentLevel)) {
@@ -3022,7 +3481,7 @@
           `Pálya ${currentLevel + 1}/${levels.length} (${level.biomeLabel}) | 1. játékos: ${playerScores[0]}/35 | 2. játékos: ${playerScores[1]}/35`;
       } else {
         scoreboard.textContent =
-          `Pálya ${currentLevel + 1}/10 (${level.biomeLabel}) | Pontszám: ${score}/${level.target} | Élet: ${"❤️".repeat(lives)}${"🖤".repeat(3 - lives)}`;
+          `Pálya ${currentLevel + 1}/${levels.length} (${level.biomeLabel}) | Pontszám: ${score}/${level.target} | Élet: ${"❤️".repeat(lives)}${"🖤".repeat(3 - lives)}`;
       }
     }
 
@@ -3034,6 +3493,19 @@
 
     function getActivePlayers() {
       return gameMode === "single" ? [players[0]] : players;
+    }
+    
+    function getCreatureSpeedFactor() {
+      return performance.now() < fishFreezeUntil ? 0 : 1;
+    }
+
+    function applyCreatureFrostTint() {
+      const now = performance.now();
+      if (now < fishFreezeUntil) {
+        ctx.filter = "hue-rotate(150deg) brightness(1.35) saturate(1.4)";
+      } else if (now < fishSlowUntil) {
+        ctx.filter = "hue-rotate(130deg) brightness(1.15)";
+      }
     }
 
     function isShielded(index) {
@@ -3588,7 +4060,6 @@
       }
     }
     function checkHazardCollisions() {
-
       if (gameMode === "versus") return;
 
       const now = performance.now();
@@ -3596,6 +4067,78 @@
 
       for (const player of getActivePlayers()) {
         const index = player === players[0] ? 0 : 1;
+
+        // Horgászhal ütközés
+        for (const af of anglerFishes) {
+          if (
+            Math.hypot(player.x - af.x, player.y - af.y) <
+              22 + getPlayerSize(player) * 0.35 &&
+            now >= anglerCooldown[index] &&
+            !isShielded(index)
+          ) {
+            playSound("bomb");
+            spawnParticles(af.x, af.y, "#fff3b0", 16);
+            spawnFloatingText(player.x, player.y - 25, "-1 ❤️", "#ff4d4d");
+            loseLife();
+            if (gameOver) return;
+            anglerCooldown[index] = now + 1500;
+            showPowerUpNotice("🐡 A horgászhal megharapott! -1 élet.");
+            break;
+          }
+        }
+
+        // Tintás polip ütközés
+        for (const oct of inkOctopuses) {
+          if (
+            Math.hypot(player.x - oct.x, player.y - oct.y) <
+              18 + getPlayerSize(player) * 0.35 &&
+            now >= octopusCooldown[index] &&
+            !isShielded(index)
+          ) {
+            playSound("bomb");
+            spawnParticles(oct.x, oct.y, "#9d4edd", 16);
+            spawnFloatingText(player.x, player.y - 25, "-1 ❤️", "#ff4d4d");
+            inkClouds.push({
+              x: oct.x,
+              y: oct.y,
+              radius: 145,
+              expiresAt: now + 4500
+            });
+            loseLife();
+            if (gameOver) return;
+            octopusCooldown[index] = now + 1500;
+            showPowerUpNotice("🐙 Nekimentél a tintás polipnak! -1 élet és tintafelhő!");
+            break;
+          }
+        }
+
+        // Elektromos angolna ütközés
+        for (const eel of electricEels) {
+          const isShocking = getCreatureSpeedFactor() > 0 && now < eel.shockUntil;
+          const hitDist = isShocking ? 56 : 20;
+          if (
+            Math.hypot(player.x - eel.x, player.y - eel.y) <
+              hitDist + getPlayerSize(player) * 0.35 &&
+            now >= eelCooldown[index] &&
+            !isShielded(index)
+          ) {
+            playSound("bomb");
+            spawnParticles(eel.x, eel.y, "#ffe600", 18);
+            spawnFloatingText(player.x, player.y - 25, "-1 ❤️", "#ff4d4d");
+            loseLife();
+            if (gameOver) return;
+            if (isShocking) slowUntil[index] = Math.max(slowUntil[index], now) + 1500;
+            eelCooldown[index] = now + 1500;
+            showPowerUpNotice(
+              isShocking
+                ? "⚡ Megrázott az elektromos angolna! -1 élet és bénulás."
+                : "🐍 Nekimentél az elektromos angolnának! -1 élet."
+            );
+            break;
+          }
+        }
+
+        // Rák ütközés
         for (const crab of crabs) {
           if (
             Math.hypot(player.x - crab.x, player.y - crab.y) <
@@ -3614,6 +4157,7 @@
             break;
           }
         }
+
         // Pelikán ütközés
         for (const pel of pelicans) {
           if (
@@ -3633,11 +4177,12 @@
             break;
           }
         }
+
         // Aligátor ütközés
         for (const gator of alligators) {
           if (
             Math.hypot(player.x - gator.x, player.y - gator.y) <
-              42 + getPlayerSize(player) * 0.35 &&
+              36 + getPlayerSize(player) * 0.35 &&
             now >= alligatorCooldown[index] &&
             !isShielded(index)
           ) {
@@ -3652,6 +4197,7 @@
             break;
           }
         }
+
         // Zuhanó jégcsap ütközés
         for (const ice of icicles) {
           if (
@@ -3693,6 +4239,26 @@
           }
         }
 
+        // Cápa ütközés
+        for (const shark of sharks) {
+          if (
+            Math.hypot(player.x - shark.x, player.y - shark.y) <
+              36 + getPlayerSize(player) * 0.35 &&
+            now >= sharkCooldown[index] &&
+            !isShielded(index)
+          ) {
+            playSound("bomb");
+            spawnParticles(shark.x, shark.y, "#5c7a99", 18);
+            spawnFloatingText(player.x, player.y - 25, "-1 ❤️", "#ff4d4d");
+            loseLife();
+            if (gameOver) return;
+            sharkCooldown[index] = now + 1600;
+            shark.dashUntil = 0;
+            showPowerUpNotice("🦈 Cápatámadás! -1 élet.");
+            break;
+          }
+        }
+
         // Felfújt gömbhal ütközés
         for (const pf of pufferFishes) {
           const r = pf.baseRadius * (1 + pf.inflateLevel * 1.15);
@@ -3713,12 +4279,14 @@
             break;
           }
         }
+
+        // Bomba ütközés
         if (hasBombs(type)) {
           for (const bomb of bombs) {
             const distance = Math.hypot(player.x - bomb.x, player.y - bomb.y);
 
             if (
-              distance < bomb.radius + getPlayerSize(player) * .35 &&
+              distance < bomb.radius + getPlayerSize(player) * 0.35 &&
               now >= bombCooldown[index] &&
               !isShielded(index)
             ) {
@@ -3736,13 +4304,14 @@
           }
         }
 
+        // Medúza ütközés
         if (hasJellyfish(type)) {
           for (const jelly of jellyfish) {
             const jellyY = jelly.y + Math.sin(now / 500 + jelly.phase) * 8;
 
             if (
               Math.hypot(player.x - jelly.x, player.y - jellyY) <
-                jelly.radius + getPlayerSize(player) * .4 &&
+                jelly.radius + getPlayerSize(player) * 0.4 &&
               now >= jellyCooldown[index] &&
               !isShielded(index)
             ) {
@@ -3932,8 +4501,12 @@
       updateAndDrawBonusSwampHazards();
       updateAndDrawIcicles();
       updateAndDrawPredatorFishes();
+      updateAndDrawSharks();
       drawBombs();
       drawJellyfish();
+      updateAndDrawAnglerFishes();
+      updateAndDrawElectricEels();
+      updateAndDrawInkOctopuses();
       drawPlayers();
       updateAndDrawEffects();
       checkCollision();
@@ -3972,6 +4545,15 @@
       pelicans.length = 0;
       alligators.length = 0;
       seaweedFields.length = 0;
+      anglerFishes.length = 0;
+      inkOctopuses.length = 0;
+      inkClouds.length = 0;
+      electricEels.length = 0;
+      icicles.length = 0;
+      sharks.length = 0;
+      predatorFishes.length = 0;
+      mudVortexes.length = 0;
+      methaneBubbles.length = 0;
       
       clearTimeout(powerUpSpawnTimeout);
       clearTimeout(goldenFishTimeout);
