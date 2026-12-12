@@ -1547,6 +1547,10 @@
     const alligators = [];
     const mudVortexes = [];
     const methaneBubbles = [];
+    const icicles = [];
+    const predatorFishes = [];
+    const icicleCooldown = [];
+    const predatorCooldown = [];
     const seaweedFields = [];
     const alligatorCooldown = [];
     const particles = [];
@@ -2682,6 +2686,191 @@
         }
       }
     }
+    function createIcicle() {
+      return {
+        x: 60 + Math.random() * Math.max(1, width - 120),
+        y: 18,
+        length: 34 + Math.random() * 14,
+        vy: 0,
+        state: "hanging", // "hanging" -> "shaking" -> "falling"
+        triggerAt: performance.now() + 1500 + Math.random() * 3500,
+        fallAt: 0
+      };
+    }
+
+    function createPredatorFish() {
+      return {
+        x: 90 + Math.random() * Math.max(1, width - 180),
+        y: 110 + Math.random() * Math.max(1, height - 200),
+        vx: (Math.random() < 0.5 ? -1 : 1) * (2.3 + Math.random() * 0.8),
+        vy: (Math.random() < 0.5 ? -1 : 1) * 0.8,
+        chasing: false
+      };
+    }
+
+    function updateAndDrawIcicles() {
+      const now = performance.now();
+
+      for (const ice of icicles) {
+        if (gameStarted && !paused && !gameOver) {
+          if (ice.state === "hanging" && now >= ice.triggerAt) {
+            ice.state = "shaking";
+            ice.fallAt = now + 900;
+          } else if (ice.state === "shaking" && now >= ice.fallAt) {
+            ice.state = "falling";
+            ice.vy = 7.5;
+          } else if (ice.state === "falling") {
+            ice.y += ice.vy;
+            ice.vy += 0.18;
+
+            if (ice.y > height + 40) {
+              ice.x = 60 + Math.random() * Math.max(1, width - 120);
+              ice.y = 18;
+              ice.vy = 0;
+              ice.state = "hanging";
+              ice.triggerAt = now + 1800 + Math.random() * 3200;
+            }
+          }
+        }
+
+        const shakeX = ice.state === "shaking" ? Math.sin(now / 25) * 4 : 0;
+
+        // Veszélyjelző szaggatott vonal esés előtt
+        if (ice.state === "shaking") {
+          ctx.save();
+          ctx.strokeStyle = "rgba(173, 232, 244, 0.35)";
+          ctx.setLineDash([5, 6]);
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(ice.x, ice.y + ice.length);
+          ctx.lineTo(ice.x, height);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Jégcsap kirajzolása
+        ctx.save();
+        ctx.translate(ice.x + shakeX, ice.y);
+        ctx.shadowColor = "#90e0ef";
+        ctx.shadowBlur = 10;
+
+        const grad = ctx.createLinearGradient(0, 0, 0, ice.length);
+        grad.addColorStop(0, "#ffffff");
+        grad.addColorStop(0.5, "#ade8f4");
+        grad.addColorStop(1, "#48cae4");
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(-10, 0);
+        ctx.lineTo(10, 0);
+        ctx.lineTo(0, ice.length);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = "#caf0f8";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function updateAndDrawPredatorFishes() {
+      const now = performance.now();
+
+      for (const pred of predatorFishes) {
+        if (gameStarted && !paused && !gameOver) {
+          let closest = null;
+          let bestDist = 235;
+          for (const p of getActivePlayers()) {
+            const d = Math.hypot(p.x - pred.x, p.y - pred.y);
+            if (d < bestDist) {
+              bestDist = d;
+              closest = p;
+            }
+          }
+
+          if (closest) {
+            pred.chasing = true;
+            const angle = Math.atan2(closest.y - pred.y, closest.x - pred.x);
+            pred.vx = Math.cos(angle) * 4.3;
+            pred.vy = Math.sin(angle) * 4.3;
+          } else {
+            pred.chasing = false;
+            const speed = Math.hypot(pred.vx, pred.vy);
+            if (speed > 2.8) {
+              pred.vx = (pred.vx < 0 ? -1 : 1) * 2.4;
+              pred.vy *= 0.4;
+            }
+          }
+
+          pred.x += pred.vx;
+          pred.y += pred.vy;
+
+          if (pred.x < 50 || pred.x > width - 50) pred.vx *= -1;
+          if (pred.y < 95 || pred.y > height - 50) pred.vy *= -1;
+        }
+
+        // Ragadozó hal kirajzolása
+        ctx.save();
+        ctx.translate(pred.x, pred.y);
+        if (pred.vx < 0) ctx.scale(-1, 1);
+
+        const tailWag = Math.sin(now / (pred.chasing ? 65 : 140)) * 7;
+
+        // Farokúszó
+        ctx.fillStyle = "#1d3557";
+        ctx.beginPath();
+        ctx.moveTo(-22, 0);
+        ctx.lineTo(-38, -12 + tailWag);
+        ctx.lineTo(-32, 0);
+        ctx.lineTo(-38, 12 + tailWag);
+        ctx.closePath();
+        ctx.fill();
+
+        // Hátúszó
+        ctx.beginPath();
+        ctx.moveTo(-6, -12);
+        ctx.lineTo(-14, -23);
+        ctx.lineTo(4, -12);
+        ctx.closePath();
+        ctx.fill();
+
+        // Test
+        ctx.fillStyle = pred.chasing ? "#2b4c7e" : "#457b9d";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 24, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Világos hasrész
+        ctx.fillStyle = "#a8dadc";
+        ctx.beginPath();
+        ctx.ellipse(2, 5, 19, 6, 0, 0, Math.PI);
+        ctx.fill();
+
+        // Éles fogak
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(12, 3);
+        ctx.lineTo(15, 8);
+        ctx.lineTo(18, 3);
+        ctx.lineTo(21, 8);
+        ctx.lineTo(23, 3);
+        ctx.closePath();
+        ctx.fill();
+
+        // Ragadozó szem
+        ctx.fillStyle = pred.chasing ? "#ff4d4d" : "#ffd166";
+        ctx.beginPath();
+        ctx.arc(13, -4, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#111";
+        ctx.beginPath();
+        ctx.arc(14, -4, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+    }
 
     function setupLevelHazards() {
       crabs.length = 0;
@@ -2690,14 +2879,30 @@
       pelicans.length = 0;
       alligators.length = 0;
       seaweedFields.length = 0;
-      mudVortexes.length = 0;
-   methaneBubbles.length = 0;
       crabCooldown[0] = crabCooldown[1] = 0;
       pufferCooldown[0] = pufferCooldown[1] = 0;
       pelicanCooldown[0] = pelicanCooldown[1] = 0;
       alligatorCooldown[0] = alligatorCooldown[1] = 0;
       mudVortexes.length = 0;
       methaneBubbles.length = 0;
+      icicles.length = 0;
+    predatorFishes.length = 0;
+      icicles.length = 0;
+      predatorFishes.length = 0;
+      icicleCooldown[0] = icicleCooldown[1] = 0;
+      predatorCooldown[0] = predatorCooldown[1] = 0;
+
+      // 6. és 7. pálya (index 5 és 6): Zuhanó jégcsapok
+      if ([5, 6].includes(currentLevel)) {
+        const iceCount = currentLevel === 5 ? 5 : 4;
+        for (let i = 0; i < iceCount; i++) icicles.push(createIcicle());
+      }
+
+      // 6., 7. és 10. pálya (index 5, 6, 9): Ragadozó halak
+      if ([5, 6, 9].includes(currentLevel)) {
+        const predCount = currentLevel === 5 ? 3 : 2;
+        for (let i = 0; i < predCount; i++) predatorFishes.push(createPredatorFish());
+      }
 
       // 5., 8. és 11. bónusz pálya (index 4, 7, 10): 3 Aligátor + Hínármezők
       if ([4, 7, 10].includes(currentLevel)) {
@@ -2725,7 +2930,7 @@
       }
 
       // 3. és 4. pálya (index 2, 3): Pelikánok
-      if ([2, 3].includes(currentLevel)) {
+      if ([2, 3, 6].includes(currentLevel)) {
         for (let i = 0; i < 2; i++) pelicans.push(createPelican());
       }
       bombs.length = 0;
@@ -3447,6 +3652,46 @@
             break;
           }
         }
+        // Zuhanó jégcsap ütközés
+        for (const ice of icicles) {
+          if (
+            ice.state === "falling" &&
+            Math.abs(player.x - ice.x) < 12 + getPlayerSize(player) * 0.3 &&
+            player.y > ice.y &&
+            player.y < ice.y + ice.length + getPlayerSize(player) * 0.35 &&
+            now >= icicleCooldown[index] &&
+            !isShielded(index)
+          ) {
+            playSound("bomb");
+            spawnParticles(ice.x, ice.y + ice.length, "#ade8f4", 16);
+            spawnFloatingText(player.x, player.y - 25, "-1 ❤️", "#ff4d4d");
+            loseLife();
+            if (gameOver) return;
+            icicleCooldown[index] = now + 1500;
+            ice.y = height + 50;
+            showPowerUpNotice("🧊 Zuhanó jégcsap talált el! -1 élet.");
+            break;
+          }
+        }
+
+        // Ragadozó hal ütközés
+        for (const pred of predatorFishes) {
+          if (
+            Math.hypot(player.x - pred.x, player.y - pred.y) <
+              24 + getPlayerSize(player) * 0.35 &&
+            now >= predatorCooldown[index] &&
+            !isShielded(index)
+          ) {
+            playSound("bomb");
+            spawnParticles(pred.x, pred.y, "#457b9d", 16);
+            spawnFloatingText(player.x, player.y - 25, "-1 ❤️", "#ff4d4d");
+            loseLife();
+            if (gameOver) return;
+            predatorCooldown[index] = now + 1500;
+            showPowerUpNotice("🦈 Ragadozó hal harapás! -1 élet.");
+            break;
+          }
+        }
 
         // Felfújt gömbhal ütközés
         for (const pf of pufferFishes) {
@@ -3685,6 +3930,8 @@
       updateAndDrawSeaweedFields();
       updateAndDrawAlligators();
       updateAndDrawBonusSwampHazards();
+      updateAndDrawIcicles();
+      updateAndDrawPredatorFishes();
       drawBombs();
       drawJellyfish();
       drawPlayers();
