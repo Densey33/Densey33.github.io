@@ -545,6 +545,99 @@
 
     .wearable { display: none; position: absolute; pointer-events: none; }
     .wearable.visible { display: block; }
+    /* Új skinek előnézete a karakterválasztón */
+    .hat-diver {
+      top: 19px;
+      left: 38px;
+      width: 33px;
+      height: 12px;
+      background: linear-gradient(180deg, #bae6fd, #0284c7);
+      border: 2.5px solid #f97316;
+      border-radius: 5px;
+      box-shadow: 0 0 0 2px #1e293b;
+      z-index: 8;
+    }
+
+    .hat-pirate {
+      top: -4px;
+      left: 31px;
+      width: 48px;
+      height: 18px;
+      background: #18181b;
+      border: 2px solid #eab308;
+      border-radius: 24px 24px 6px 6px;
+      z-index: 8;
+    }
+    .hat-pirate::after {
+      content: "☠";
+      position: absolute;
+      top: -1px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      color: #f8fafc;
+    }
+
+    .hat-halo {
+      top: -7px;
+      left: 39px;
+      width: 32px;
+      height: 8px;
+      border: 3px solid #fef08a;
+      border-radius: 50%;
+      box-shadow: 0 0 10px #fde047;
+      z-index: 8;
+    }
+
+    .prop-trident {
+      position: absolute;
+      left: 19px;
+      top: -2px;
+      width: 4px;
+      height: 44px;
+      background: #d97706;
+      border-radius: 2px;
+    }
+    .prop-trident::before {
+      content: "🔱";
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 18px;
+    }
+
+    .prop-jetpack {
+      position: absolute;
+      left: 14px;
+      top: 6px;
+      width: 14px;
+      height: 28px;
+      background: #94a3b8;
+      border: 2px solid #334155;
+      border-radius: 4px;
+    }
+    .prop-jetpack::after {
+      content: "";
+      position: absolute;
+      top: 9px;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: #ef4444;
+    }
+
+    .shoe.mermaid-tail {
+      top: 152px;
+      left: 38px;
+      width: 34px;
+      height: 26px;
+      background: linear-gradient(180deg, #10b981, #06b6d4);
+      border: 1.5px solid #047857;
+      border-radius: 0;
+      clip-path: polygon(15% 0%, 85% 0%, 68% 55%, 100% 100%, 50% 78%, 0% 100%, 32% 55%);
+      z-index: 8;
+    }
 
     .hat-crown {
       left: 35px;
@@ -1518,11 +1611,18 @@
       { name: "Korona", id: "crown", slot: "head", price: 20, emoji: "👑" },
       { name: "Baseballsapka", id: "cap", slot: "head", price: 15, emoji: "🧢" },
       { name: "Bajusz", id: "moustache", slot: "head", price: 12, emoji: "🥸" },
+      { name: "Búvárszemüveg", id: "diver_mask", slot: "head", price: 40, emoji: "🤿" },
+      { name: "Kalózkalap", id: "pirate_hat", slot: "head", price: 75, emoji: "🏴‍☠️" },
+      { name: "Angyalglória", id: "angel_halo", slot: "head", price: 150, emoji: "😇" },
+
       { name: "Kereszt", id: "cross", slot: "hand", price: 18, emoji: "✝️" },
       { name: "Horgászbot", id: "fishing", slot: "hand", price: 16, emoji: "🎣" },
       { name: "Kard", id: "sword", slot: "hand", price: 22, emoji: "⚔️" },
       { name: "Pajzs", id: "shield", slot: "hand", price: 20, emoji: "🛡️" },
       { name: "Varázspálca", id: "wand", slot: "hand", price: 25, emoji: "🪄" },
+      { name: "Poszeidón Szigonya", id: "trident", slot: "hand", price: 110, emoji: "🔱" },
+      { name: "Buborék Jetpack", id: "jetpack", slot: "hand", price: 130, emoji: "🚀" },
+
       { name: "Gumicsizma", id: "boots", slot: "legs", price: 15, emoji: "🥾" },
       { name: "Stoplis cipő", id: "cleats", slot: "legs", price: 18, emoji: "👟" }
     ];
@@ -1551,7 +1651,10 @@
         { name: "Nincs", id: null },
         { name: "Korona", id: "crown" },
         { name: "Baseballsapka", id: "cap" },
-        { name: "Bajusz", id: "moustache" }
+        { name: "Bajusz", id: "moustache" },
+        { name: "Búvárszemüveg", id: "diver_mask" },
+        { name: "Kalózkalap", id: "pirate_hat" },
+        { name: "Angyalglória", id: "angel_halo" }
       ],
       hand: [
         { name: "Nincs", id: null },
@@ -1559,7 +1662,9 @@
         { name: "Horgászbot", id: "fishing" },
         { name: "Kard", id: "sword" },
         { name: "Pajzs", id: "shield" },
-        { name: "Varázspálca", id: "wand" }
+        { name: "Varázspálca", id: "wand" },
+        { name: "Poszeidón Szigonya", id: "trident" },
+        { name: "Buborék Jetpack", id: "jetpack" }
       ],
       legs: [
         { name: "Nincs", id: null },
@@ -1802,17 +1907,21 @@
                 <div class="wearable hat-crown" data-headwear="crown"></div>
                 <div class="wearable hat-cap" data-headwear="cap"></div>
                 <div class="wearable moustache" data-headwear="moustache"></div>
+                <div class="wearable hat-diver" data-headwear="diver_mask"></div>
+                <div class="wearable hat-pirate" data-headwear="pirate_hat"></div>
+                <div class="wearable hat-halo" data-headwear="angel_halo"></div>
                 <div class="hand-prop" data-hand-prop="cross"><div class="prop-cross"></div></div>
                 <div class="hand-prop" data-hand-prop="fishing"><div class="prop-fishing"></div></div>
                 <div class="hand-prop" data-hand-prop="sword"><div class="prop-sword"></div></div>
                 <div class="hand-prop" data-hand-prop="shield"><div class="prop-shield"></div></div>
                 <div class="hand-prop" data-hand-prop="wand"><div class="prop-wand"></div></div>
+                <div class="hand-prop" data-hand-prop="trident"><div class="prop-trident"></div></div>
+                <div class="hand-prop" data-hand-prop="jetpack"><div class="prop-jetpack"></div></div>
                 <div class="preview-shoes">
                   <div class="shoe boot left" data-shoe="boots"></div>
                   <div class="shoe boot right" data-shoe="boots"></div>
                   <div class="shoe cleat left" data-shoe="cleats"></div>
-                  <div class="shoe cleat right" data-shoe="cleats"></div>
-                </div>
+                  <div class="shoe cleat right" data-shoe="cleats"></div>                </div>
                 <div class="head"></div>
                 <div class="body"></div>
                 <div class="arm-left"></div>
@@ -3718,6 +3827,57 @@
         ctx.beginPath();
         ctx.ellipse(x, headY + 3 * scale, 11 * scale, 4 * scale, 0, 0, Math.PI * 2);
         ctx.fill();
+      } else if (player.accessories.head === "diver_mask") {
+        // Pánt
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(x - 12 * scale, headY - 4 * scale, 24 * scale, 3.5 * scale);
+        // Narancs keret
+        ctx.fillStyle = "#f97316";
+        ctx.beginPath();
+        ctx.roundRect(x - 10.5 * scale, headY - 7 * scale, 21 * scale, 9 * scale, 3 * scale);
+        ctx.fill();
+        // Kék üveg
+        const glassGrad = ctx.createLinearGradient(x - 8 * scale, headY - 6 * scale, x + 8 * scale, headY + 1 * scale);
+        glassGrad.addColorStop(0, "#bae6fd");
+        glassGrad.addColorStop(0.5, "#38bdf8");
+        glassGrad.addColorStop(1, "#0284c7");
+        ctx.fillStyle = glassGrad;
+        ctx.beginPath();
+        ctx.roundRect(x - 8.5 * scale, headY - 5.5 * scale, 17 * scale, 6 * scale, 2 * scale);
+        ctx.fill();
+        // Üveg csillanás
+        ctx.strokeStyle = "rgba(255,255,255,0.8)";
+        ctx.lineWidth = 1.5 * scale;
+        ctx.beginPath();
+        ctx.moveTo(x - 6 * scale, headY - 4.5 * scale);
+        ctx.lineTo(x - 2.5 * scale, headY - 1 * scale);
+        ctx.stroke();
+      } else if (player.accessories.head === "pirate_hat") {
+        ctx.fillStyle = "#18181b";
+        ctx.strokeStyle = "#eab308";
+        ctx.lineWidth = 1.5 * scale;
+        ctx.beginPath();
+        ctx.moveTo(x - 17 * scale, headY - 6 * scale);
+        ctx.quadraticCurveTo(x, headY - 25 * scale, x + 17 * scale, headY - 6 * scale);
+        ctx.quadraticCurveTo(x, headY - 2 * scale, x - 17 * scale, headY - 6 * scale);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Mini koponya embléma
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath();
+        ctx.arc(x, headY - 11 * scale, 2.8 * scale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(x - 1.5 * scale, headY - 9 * scale, 3 * scale, 1.8 * scale);
+      } else if (player.accessories.head === "angel_halo") {
+        const hoverY = Math.sin(Date.now() / 220) * 2 * scale;
+        ctx.shadowColor = "#fde047";
+        ctx.shadowBlur = 10 * scale;
+        ctx.strokeStyle = "#fef08a";
+        ctx.lineWidth = 2.5 * scale;
+        ctx.beginPath();
+        ctx.ellipse(x, headY - 18 * scale + hoverY, 10 * scale, 3.2 * scale, 0, 0, Math.PI * 2);
+        ctx.stroke();
       }
 
       ctx.restore();
@@ -3788,6 +3948,47 @@
         ctx.fillStyle = "#ffe07b";
         ctx.beginPath();
         ctx.arc(handX + 5 * scale, handY - 23 * scale, 4 * scale, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (item === "trident") {
+        // Arany nyél
+        ctx.strokeStyle = "#d97706";
+        ctx.lineWidth = 2.8 * scale;
+        ctx.beginPath();
+        ctx.moveTo(handX, handY + 12 * scale);
+        ctx.lineTo(handX, handY - 24 * scale);
+        ctx.stroke();
+        // Háromágú fej
+        ctx.fillStyle = "#fde047";
+        ctx.strokeStyle = "#b45309";
+        ctx.lineWidth = 1.2 * scale;
+        ctx.beginPath();
+        ctx.moveTo(handX - 6 * scale, handY - 21 * scale);
+        ctx.lineTo(handX - 6 * scale, handY - 31 * scale);
+        ctx.lineTo(handX - 3.5 * scale, handY - 25 * scale);
+        ctx.lineTo(handX, handY - 35 * scale);
+        ctx.lineTo(handX + 3.5 * scale, handY - 25 * scale);
+        ctx.lineTo(handX + 6 * scale, handY - 31 * scale);
+        ctx.lineTo(handX + 6 * scale, handY - 21 * scale);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (item === "jetpack") {
+        // Fém tartály a kéznél/hátnál
+        ctx.fillStyle = "#94a3b8";
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 1.5 * scale;
+        ctx.beginPath();
+        ctx.roundRect(handX - 4 * scale, handY - 12 * scale, 8 * scale, 18 * scale, 3 * scale);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#ef4444";
+        ctx.fillRect(handX - 4 * scale, handY - 5 * scale, 8 * scale, 4 * scale);
+        // Buborék csóva
+        ctx.fillStyle = "rgba(186, 230, 253, 0.9)";
+        const offset = (Date.now() % 200) * 0.03 * scale;
+        ctx.beginPath();
+        ctx.arc(handX, handY + 9 * scale + offset, 2.5 * scale, 0, Math.PI * 2);
+        ctx.arc(handX + 1.5 * scale, handY + 14 * scale + offset, 1.8 * scale, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -5005,6 +5206,7 @@
           gold -= item.price;
           ownedAccessories.add(item.id);
           saveProgress();
+          checkBonusUnlock();
           renderShop();
           updateAllPreviews();
         });
@@ -5299,6 +5501,8 @@
 
     openCodeModalBtn.addEventListener("click", () => {
       codeModal.style.display = "flex";
+      codeFeedback.textContent = "";
+      promoCodeInput.value = "";
       promoCodeInput.focus();
     });
 
@@ -5318,14 +5522,48 @@
 
     submitCodeBtn.addEventListener("click", () => {
       const code = promoCodeInput.value.trim();
+      if (code === "freEruhA1") {
+        accessoryShop.forEach(item => {
+          ownedAccessories.add(item.id);
+        });
+
+        checkBonusUnlock();
+        saveProgress();
+        renderShop();
+        renderLevels();
+        if (typeof buildAccessorySelectors === "function") buildAccessorySelectors();
+        updateAllPreviews();
+
+        codeFeedback.style.color = "#1BFD9C";
+        codeFeedback.textContent = unlockedLevels.has(10)
+          ? "🎉 Siker! Az összes ruha és a 11. Bónusz pálya is feloldva!"
+          : "🎉 Siker! Az összes ruha és kiegészítő feloldva!";
+        if (typeof playSound === "function") playSound("win");
+      }
+
       if (!code) {
         codeFeedback.style.color = "#ff6b6b";
         codeFeedback.textContent = "Kérlek, írj be egy kódot!";
         return;
       }
-      // Ide kerülnek majd később a kódokhoz tartozó extra tartalmak
-      codeFeedback.style.color = "#1BFD9C";
-      codeFeedback.textContent = `A(z) "${code}" kód rögzítve!`;
+
+      if (code === "freEruhA1") {
+        accessoryShop.forEach(item => {
+          ownedAccessories.add(item.id);
+        });
+
+        saveProgress();
+        renderShop();
+        if (typeof buildAccessorySelectors === "function") buildAccessorySelectors();
+        updateAllPreviews();
+
+        codeFeedback.style.color = "#1BFD9C";
+        codeFeedback.textContent = "🎉 Siker! Az összes ruha és kiegészítő feloldva!";
+        if (typeof playSound === "function") playSound("win");
+      } else {
+        codeFeedback.style.color = "#ff6b6b";
+        codeFeedback.textContent = "❌ Érvénytelen kód!";
+      }
     });
 
     // Automatikusan elrejti a gombot, ha elhagyod a főmenüt, és visszahozza a menüben
