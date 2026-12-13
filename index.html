@@ -223,38 +223,42 @@
 
     #start-area {
       position: absolute;
-      top: 46%;
+      top: 50%;
+      left: 0;
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 30px;
-      padding: 20px;
+      gap: 36px;
+      padding: 12px 20px;
       transform: translateY(-50%);
       z-index: 999;
+      box-sizing: border-box;
     }
 
-    .loader-wrapper { display: flex; align-items: center; }
+    .loader-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
     .start-menu {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
     }
 
     .menu-buttons {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       width: 100%;
     }
 
     .menu-buttons button {
-      width: 100%;
-      min-height: 42px;
+      padding: 9px 16px;
       font-size: 16px;
-      font-weight: bold;
     }
 
     #startButton {
@@ -871,6 +875,7 @@
       z-index: 20;
       text-align: center;
       border-radius: 12px;
+      pointer-events: auto;
     }
 
     #extra-icons {
@@ -1251,6 +1256,26 @@
       margin: 10px 0 0 !important;
       font-weight: bold;
     }
+    #settings-screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: rgba(0, 15, 35, 0.55);
+      z-index: 30;
+      pointer-events: auto;
+    }
+
+    #settings-screen[hidden] {
+      display: none !important;
+    }
+
+    #settings-screen input[type="range"] {
+      pointer-events: auto;
+      touch-action: auto;
+      accent-color: #20639b;
+    }
   </style>
 </head>
 
@@ -1294,13 +1319,16 @@
         <button type="button" id="achievementsButton">Achievements</button>
         <button type="button" id="levelsButton">Pályák</button>
         <button type="button" id="shopButton">Shop</button>
-        <button type="button" id="leaderboardButton" disabled title="Hamarosan elérhető!">🔒 Rangsor (Zárolva)</button>      </div>
+        <button type="button" id="settingsButton">⚙️ Settings</button>
+        <button type="button" id="leaderboardButton" disabled title="Hamarosan elérhető!">🔒 Rangsor (Zárolva)</button>
+      </div>
     </div>
 
     <button id="startButton">Start</button>
   </div>
-    <button type="button" class="button pro-floating-btn" id="openCodeModal">
-    <svg xmlns="http://w3.org" viewBox="0 0 36 24">
+
+  <button type="button" class="button pro-floating-btn" id="openCodeModal">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 24">
       <path d="m18 0 8 12 10-8-4 20H4L0 4l10 8 8-12z"></path>
     </svg>
     Unlock Pro
@@ -1308,7 +1336,7 @@
 
   <div class="code-modal-overlay" id="codeModal">
     <div class="code-modal-box">
-      <button type="button" class="close-modal-btn" id="closeCodeModal">&times;</button>
+      <button type="button" class="close-modal-btn" id="closeCodeModal">×</button>
       <h3>Kód beváltása</h3>
       <p>Írd be a kódodat az extra tartalmak feloldásához:</p>
       <input type="text" id="promoCodeInput" placeholder="Írd be a kódot..." />
@@ -1367,6 +1395,7 @@
       <div class="panel-actions"><button id="achievementBackButton" style="background-color:#16324f;">Vissza</button></div>
     </div>
   </section>
+
   <section id="leaderboard-screen" hidden>
     <div class="shop-card" style="max-width: 600px;">
       <h1>Rangsor 🏆</h1>
@@ -1385,6 +1414,33 @@
 
       <div class="panel-actions">
         <button type="button" id="leaderboardBackButton" style="background-color:#16324f;">Vissza</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="settings-screen" hidden>
+    <div class="shop-card" style="max-width: 440px;">
+      <h1>⚙️ Beállítások</h1>
+      <p style="margin-bottom: 18px;">Állítsd be a zene és a hangeffektek hangerejét!</p>
+
+      <div style="text-align:left; background:#fff; border:2px solid #777; border-radius:10px; padding:16px; margin-bottom:16px;">
+        <label for="musicVolumeSlider" style="display:flex; justify-content:space-between; font-weight:bold; margin-bottom:6px; color:#111;">
+          <span>🎵 Zene hangereje</span>
+          <span id="musicVolumeValue">100%</span>
+        </label>
+        <input type="range" id="musicVolumeSlider" min="0" max="100" value="100" style="width:100%; margin-bottom:18px; cursor:pointer;">
+
+        <label for="sfxVolumeSlider" style="display:flex; justify-content:space-between; font-weight:bold; margin-bottom:6px; color:#111;">
+          <span>🔊 Hangeffektek (SFX)</span>
+          <span id="sfxVolumeValue">100%</span>
+        </label>
+        <input type="range" id="sfxVolumeSlider" min="0" max="100" value="100" style="width:100%; cursor:pointer;">
+      </div>
+
+      <button type="button" id="testSoundButton" style="background-color:#20639b; margin-bottom:8px;">🔔 Teszt hang</button>
+
+      <div class="panel-actions">
+        <button type="button" id="settingsBackButton" style="background-color:#16324f;">Vissza</button>
       </div>
     </div>
   </section>
@@ -1574,6 +1630,7 @@
     let pauseStartedAt = 0;
     let gameOver = false;
     let animationFrameId = null;
+    let gameRunId = 0;
     let startTime = 0;
     let elapsedTimeMs = 0;
     let timerId = null;
@@ -1597,15 +1654,17 @@
     let powerUpSpawnTimeout = null;
     let powerUpNoticeTimeout = null;
     let goldenFishTimeout = null;
+    let endGameTimeout = null;
     let goldenFish = null;
     const sizeEffectTimeouts = [null, null];
 
     const music = document.getElementById("backgroundMusic");
     let musicEnabled = true;
-
+    let musicVolume = 1;
+    let sfxVolume = 1;
     let audioCtx = null;
     function playSound(type) {
-      if (!musicEnabled) return;
+      if (!musicEnabled || sfxVolume <= 0) return;
       try {
         if (!audioCtx) {
           audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1614,8 +1673,12 @@
 
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
+        const masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(sfxVolume, audioCtx.currentTime);
+
         osc.connect(gain);
-        gain.connect(audioCtx.destination);
+        gain.connect(masterGain);
+        masterGain.connect(audioCtx.destination);
         const now = audioCtx.currentTime;
 
         if (type === "catch") {
@@ -4460,8 +4523,8 @@
       }, 12000 + Math.random() * 8000);
     }
 
-    function gameLoop() {
-      if (!gameStarted || paused || gameOver) return;
+    function gameLoop(expectedRunId = gameRunId) {
+      if (!gameStarted || paused || gameOver || expectedRunId !== gameRunId) return;
 
       ctx.clearRect(0, 0, width, height);
       const biome = levels[currentLevel].biome;
@@ -4501,18 +4564,18 @@
       updateAndDrawBonusSwampHazards();
       updateAndDrawIcicles();
       updateAndDrawPredatorFishes();
-      updateAndDrawSharks();
       drawBombs();
       drawJellyfish();
       updateAndDrawAnglerFishes();
       updateAndDrawElectricEels();
       updateAndDrawInkOctopuses();
+      updateAndDrawSharks();
       drawPlayers();
       updateAndDrawEffects();
       checkCollision();
 
-      if (!gameOver) {
-        animationFrameId = requestAnimationFrame(gameLoop);
+      if (!gameOver && expectedRunId === gameRunId) {
+        animationFrameId = requestAnimationFrame(() => gameLoop(expectedRunId));
       }
     }
 
@@ -4683,12 +4746,14 @@
 
       updateScoreboard();
 
-      setTimeout(() => {
+      clearTimeout(endGameTimeout);
+      endGameTimeout = setTimeout(() => {
         if (gameOver) showLevelScreen();
       }, 1800);
     }
 
     function startSelectedLevel(levelIndex) {
+      gameRunId++;
       if (!unlockedLevels.has(levelIndex)) return;
 
       currentLevel = levelIndex;
@@ -4724,12 +4789,20 @@
     }
 
     function resetGame() {
-      if (!gameStarted) return;
+      if (!gameStarted && !gameOver) return;
+
+      gameRunId++;
+      clearTimeout(endGameTimeout);
+      endGameTimeout = null;
 
       if (animationFrameId !== null) {
         cancelAnimationFrame(animationFrameId);
       }
       animationFrameId = null;
+
+      document.getElementById("start-area").style.display = "none";
+      hidePanels();
+      setThemeForLevel(currentLevel);
 
       clearPowerUpEffects();
       score = 0;
@@ -4754,13 +4827,18 @@
 
       resetRareFishes();
       document.getElementById("pauseResume").textContent = "⏸️";
-      gameLoop();
+      if (musicEnabled) music.play().catch(() => {});
+      gameLoop(gameRunId);
       startTimer();
       schedulePowerUp();
       scheduleGoldenFish();
     }
 
     function stopCurrentGame() {
+      gameRunId++;
+      clearTimeout(endGameTimeout);
+      endGameTimeout = null;
+
       if (animationFrameId !== null) {
         cancelAnimationFrame(animationFrameId);
       }
@@ -4776,7 +4854,7 @@
     }
 
     function hidePanels() {
-      ["skin-screen", "level-screen", "shop-screen", "achievement-screen"]
+      ["skin-screen", "level-screen", "shop-screen", "achievement-screen", "settings-screen"]
         .forEach(id => {
           document.getElementById(id).hidden = true;
         });
@@ -5272,6 +5350,42 @@
 
     document.getElementById("achievementBackButton")
       .addEventListener("click", showMenu);
+    const musicVolumeSlider = document.getElementById("musicVolumeSlider");
+    const sfxVolumeSlider = document.getElementById("sfxVolumeSlider");
+    const musicVolumeValue = document.getElementById("musicVolumeValue");
+    const sfxVolumeValue = document.getElementById("sfxVolumeValue");
+
+    function applyAudioSettings() {
+      music.volume = musicVolume;
+      if (musicVolumeSlider) musicVolumeSlider.value = Math.round(musicVolume * 100);
+      if (sfxVolumeSlider) sfxVolumeSlider.value = Math.round(sfxVolume * 100);
+      if (musicVolumeValue) musicVolumeValue.textContent = `${Math.round(musicVolume * 100)}%`;
+      if (sfxVolumeValue) sfxVolumeValue.textContent = `${Math.round(sfxVolume * 100)}%`;
+    }
+
+    document.getElementById("settingsButton").addEventListener("click", () => {
+      document.getElementById("start-area").style.display = "none";
+      hidePanels();
+      applyAudioSettings();
+      document.getElementById("settings-screen").hidden = false;
+    });
+
+    document.getElementById("settingsBackButton").addEventListener("click", showMenu);
+
+    musicVolumeSlider.addEventListener("input", () => {
+      musicVolume = Number(musicVolumeSlider.value) / 100;
+      music.volume = musicVolume;
+      musicVolumeValue.textContent = `${musicVolumeSlider.value}%`;
+    });
+
+    sfxVolumeSlider.addEventListener("input", () => {
+      sfxVolume = Number(sfxVolumeSlider.value) / 100;
+      sfxVolumeValue.textContent = `${sfxVolumeSlider.value}%`;
+    });
+
+    document.getElementById("testSoundButton").addEventListener("click", () => {
+      playSound("rare");
+    });
 
     document.querySelectorAll(".color-arrow").forEach(button => {
       button.addEventListener("click", () => {
@@ -5387,7 +5501,7 @@
 
         document.getElementById("pauseResume").textContent = "⏸️";
         startTimer();
-        gameLoop();
+        gameLoop(gameRunId);
         schedulePowerUp();
         scheduleGoldenFish();
 
