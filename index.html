@@ -1760,6 +1760,7 @@
     let powerUpNoticeTimeout = null;
     let goldenFishTimeout = null;
     let endGameTimeout = null;
+    let countdownTimeout = null;
     let goldenFish = null;
     const sizeEffectTimeouts = [null, null];
 
@@ -4953,6 +4954,72 @@
       }, 1800);
     }
 
+    function startCountdown(expectedRunId) {
+      clearTimeout(countdownTimeout);
+      const steps = ["Készülj! 3...", "2...", "1...", "Hajrá! 🐟"];
+      let stepIndex = 0;
+
+      // Már a "3..." előtt kirajzoljuk a teljes pályát, a halakat, a karaktereket és az ÖSSZES ellenséget
+      ctx.clearRect(0, 0, width, height);
+      const biome = levels[currentLevel].biome;
+      const overlayColors = {
+        water: "rgba(0, 31, 63, .18)",
+        swamp: "rgba(25, 45, 25, .22)",
+        ice: "rgba(180, 235, 255, .14)",
+        ocean: "rgba(3, 7, 30, .28)"
+      };
+      ctx.fillStyle = overlayColors[biome] || overlayColors.water;
+      ctx.fillRect(0, 0, width, height);
+
+      fishes.forEach(fish => fish.draw());
+      rareFishes.forEach(fish => fish.draw());
+      updateAndDrawBubbleColumns();
+      updateAndDrawCrabs();
+      updateAndDrawPufferFishes();
+      updateAndDrawPelicans();
+      updateAndDrawSeaweedFields();
+      updateAndDrawAlligators();
+      updateAndDrawBonusSwampHazards();
+      updateAndDrawIcicles();
+      updateAndDrawPredatorFishes();
+      drawBombs();
+      drawJellyfish();
+      updateAndDrawAnglerFishes();
+      updateAndDrawElectricEels();
+      updateAndDrawInkOctopuses();
+      updateAndDrawSharks();
+      drawPlayers();
+
+      function nextStep() {
+        if (expectedRunId !== gameRunId || gameOver) return;
+
+        if (stepIndex < 3) {
+          showMessage(`<span style="font-size: 42px; font-weight: bold; color: #1BFD9C;">${steps[stepIndex]}</span>`);
+          if (typeof playSound === "function") playSound("catch");
+          stepIndex++;
+          countdownTimeout = setTimeout(nextStep, 800);
+        } else {
+          showMessage(`<span style="font-size: 44px; font-weight: bold; color: #ffe66d;">${steps[3]}</span>`);
+          if (typeof playSound === "function") playSound("rare");
+
+          gameStarted = true;
+          levelStartedAt = performance.now();
+          gameLoop(expectedRunId);
+          startTimer();
+          schedulePowerUp();
+          scheduleGoldenFish();
+
+          countdownTimeout = setTimeout(() => {
+            if (expectedRunId === gameRunId && !gameOver) {
+              showMessage("");
+            }
+          }, 500);
+        }
+      }
+
+      nextStep();
+    }
+
     function startSelectedLevel(levelIndex) {
       gameRunId++;
       if (!unlockedLevels.has(levelIndex)) return;
@@ -4961,7 +5028,7 @@
       selectedLevel = levelIndex;
       setThemeForLevel(currentLevel);
 
-      gameStarted = true;
+      gameStarted = false;
       gameOver = false;
       paused = false;
       score = 0;
@@ -4975,7 +5042,6 @@
       initializePlayers();
       setupLevelHazards();
       updateScoreboard();
-      showMessage("");
       resetTimer();
 
       document.getElementById("start-area").style.display = "none";
@@ -4983,10 +5049,7 @@
       document.getElementById("pauseResume").textContent = "⏸️";
 
       if (musicEnabled) music.play().catch(() => {});
-      gameLoop();
-      startTimer();
-      schedulePowerUp();
-      scheduleGoldenFish();
+      startCountdown(gameRunId);
     }
 
     function resetGame() {
@@ -5027,18 +5090,18 @@
       });
 
       resetRareFishes();
+      gameStarted = false;
       document.getElementById("pauseResume").textContent = "⏸️";
       if (musicEnabled) music.play().catch(() => {});
-      gameLoop(gameRunId);
-      startTimer();
-      schedulePowerUp();
-      scheduleGoldenFish();
+      startCountdown(gameRunId);
     }
 
     function stopCurrentGame() {
       gameRunId++;
       clearTimeout(endGameTimeout);
       endGameTimeout = null;
+      clearTimeout(countdownTimeout);
+      countdownTimeout = null;
 
       if (animationFrameId !== null) {
         cancelAnimationFrame(animationFrameId);
