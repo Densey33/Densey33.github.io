@@ -1108,7 +1108,7 @@
 
     #touchControls {
       position: fixed;
-      inset: auto 24px 24px 24px;
+      inset: auto 28px 28px 28px;
       display: none;
       justify-content: space-between;
       align-items: flex-end;
@@ -1122,36 +1122,41 @@
       }
     }
 
-    .touch-player {
-      display: grid;
-      grid-template-columns: repeat(3, 54px);
-      grid-template-rows: repeat(2, 54px);
-      gap: 6px;
+    .joystick-zone {
+      width: 130px;
+      height: 130px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       pointer-events: auto;
-    }
-
-    .touch-button {
-      border: 2px solid rgba(255, 255, 255, 0.8);
-      border-radius: 12px;
-      background: rgba(0, 20, 40, 0.55);
-      color: white;
-      font-size: 22px;
       touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
-      padding: 0;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
     }
 
-    .touch-button:active {
-      background: rgba(27, 253, 156, 0.45);
-      transform: scale(0.94);
+    .joystick-base {
+      position: relative;
+      width: 114px;
+      height: 114px;
+      border-radius: 50%;
+      background: rgba(0, 20, 40, 0.42);
+      border: 2.5px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 0 12px rgba(27, 253, 156, 0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .touch-button.up { grid-column: 2; grid-row: 1; }
-    .touch-button.left { grid-column: 1; grid-row: 2; }
-    .touch-button.down { grid-column: 2; grid-row: 2; }
-    .touch-button.right { grid-column: 3; grid-row: 2; }
+    .joystick-stick {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #82ffc9, #1BFD9C);
+      border: 2px solid #ffffff;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+      transform: translate(0px, 0px);
+      transition: transform 0.06s ease-out;
+      pointer-events: none;
+    }
 
     @media (max-width: 800px) {
       #start-area { top: 46%; gap: 15px; flex-wrap: wrap; }
@@ -1567,17 +1572,15 @@
   <div id="message"></div>
 
   <div id="touchControls">
-    <div class="touch-player">
-      <button class="touch-button up" data-player="0" data-key="w">▲</button>
-      <button class="touch-button left" data-player="0" data-key="a">◀</button>
-      <button class="touch-button down" data-player="0" data-key="s">▼</button>
-      <button class="touch-button right" data-player="0" data-key="d">▶</button>
+    <div class="joystick-zone" data-joystick-player="0">
+      <div class="joystick-base">
+        <div class="joystick-stick"></div>
+      </div>
     </div>
-    <div class="touch-player">
-      <button class="touch-button up" data-player="1" data-key="ArrowUp">▲</button>
-      <button class="touch-button left" data-player="1" data-key="ArrowLeft">◀</button>
-      <button class="touch-button down" data-player="1" data-key="ArrowDown">▼</button>
-      <button class="touch-button right" data-player="1" data-key="ArrowRight">▶</button>
+    <div class="joystick-zone" data-joystick-player="1">
+      <div class="joystick-base">
+        <div class="joystick-stick"></div>
+      </div>
     </div>
   </div>
 
@@ -5542,9 +5545,9 @@
       };
 
       document.getElementById(ids[mode]).classList.add("selected");
-      const touchPlayers = document.querySelectorAll("#touchControls .touch-player");
-    if (touchPlayers[1]) {
-      touchPlayers[1].style.display = mode === "single" ? "none" : "grid";
+      const joystickZones = document.querySelectorAll("#touchControls .joystick-zone");
+    if (joystickZones[1]) {
+      joystickZones[1].style.display = mode === "single" ? "none" : "flex";
     }
       updateScoreboard();
     }
@@ -5803,24 +5806,83 @@
     canvas.addEventListener("touchend", resetCanvasTouch);
     canvas.addEventListener("touchcancel", resetCanvasTouch);
 
-    document.querySelectorAll(".touch-button").forEach(button => {
-      const playerIndex = Number(button.dataset.player);
-      const key = button.dataset.key;
+    document.querySelectorAll(".joystick-zone").forEach(zone => {
+      const playerIndex = Number(zone.dataset.joystickPlayer);
+      const base = zone.querySelector(".joystick-base");
+      const stick = zone.querySelector(".joystick-stick");
+      const maxRadius = 36;
+      let activeTouchId = null;
 
-      button.addEventListener("pointerdown", event => {
-        event.preventDefault();
-        players[playerIndex].keys[key] = true;
-        button.setPointerCapture(event.pointerId);
+      function setPlayerDirection(dx, dy) {
+        const deadzone = 10;
+        if (playerIndex === 0) {
+          players[0].keys.a = dx < -deadzone;
+          players[0].keys.d = dx > deadzone;
+          players[0].keys.w = dy < -deadzone;
+          players[0].keys.s = dy > deadzone;
+        } else {
+          players[1].keys.ArrowLeft = dx < -deadzone;
+          players[1].keys.ArrowRight = dx > deadzone;
+          players[1].keys.ArrowUp = dy < -deadzone;
+          players[1].keys.ArrowDown = dy > deadzone;
+        }
+      }
+
+      function updateStick(clientX, clientY) {
+        const rect = base.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        let dx = clientX - centerX;
+        let dy = clientY - centerY;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist > maxRadius) {
+          dx = (dx / dist) * maxRadius;
+          dy = (dy / dist) * maxRadius;
+        }
+
+        stick.style.transition = "none";
+        stick.style.transform = `translate(${dx}px, ${dy}px)`;
+        setPlayerDirection(dx, dy);
+      }
+
+      function resetStick() {
+        activeTouchId = null;
+        stick.style.transition = "transform 0.12s ease-out";
+        stick.style.transform = "translate(0px, 0px)";
+        setPlayerDirection(0, 0);
+      }
+
+      zone.addEventListener("touchstart", e => {
+        e.preventDefault();
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        if (activeTouchId === null && e.changedTouches.length > 0) {
+          const touch = e.changedTouches[0];
+          activeTouchId = touch.identifier;
+          updateStick(touch.clientX, touch.clientY);
+        }
+      }, { passive: false });
+
+      zone.addEventListener("touchmove", e => {
+        e.preventDefault();
+        for (const touch of e.changedTouches) {
+          if (touch.identifier === activeTouchId) {
+            updateStick(touch.clientX, touch.clientY);
+          }
+        }
+      }, { passive: false });
+
+      zone.addEventListener("touchend", e => {
+        for (const touch of e.changedTouches) {
+          if (touch.identifier === activeTouchId) resetStick();
+        }
       });
 
-      const release = event => {
-        event.preventDefault();
-        players[playerIndex].keys[key] = false;
-      };
-
-      button.addEventListener("pointerup", release);
-      button.addEventListener("pointercancel", release);
-      button.addEventListener("lostpointercapture", release);
+      zone.addEventListener("touchcancel", e => {
+        for (const touch of e.changedTouches) {
+          if (touch.identifier === activeTouchId) resetStick();
+        }
+      });
     });
 
     document.getElementById("musicToggle").addEventListener("click", () => {
