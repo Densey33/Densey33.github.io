@@ -2,7 +2,8 @@
 <html lang="hu">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Underwater Fishy Game</title>
   <style>
     * { box-sizing: border-box; }
@@ -1098,35 +1099,53 @@
     .achievement-item .preview { font-size: 32px; margin: 6px; }
     .shop-item button { padding: 8px 12px; background-color: #16324f; }
 
+    html, body, canvas {
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
     #touchControls {
-      position: absolute;
-      bottom: 12px;
-      left: 50%;
-      transform: translateX(-50%);
+      position: fixed;
+      inset: auto 24px 24px 24px;
       display: none;
-      gap: 18px;
+      justify-content: space-between;
+      align-items: flex-end;
       z-index: 15;
       pointer-events: none;
     }
 
+    @media (pointer: coarse), (hover: none), (max-width: 1024px) {
+      #touchControls {
+        display: flex;
+      }
+    }
+
     .touch-player {
       display: grid;
-      grid-template-columns: repeat(3, 38px);
-      grid-template-rows: repeat(2, 38px);
-      gap: 3px;
+      grid-template-columns: repeat(3, 54px);
+      grid-template-rows: repeat(2, 54px);
+      gap: 6px;
       pointer-events: auto;
     }
 
     .touch-button {
-      border: 1px solid rgba(255,255,255,.7);
-      border-radius: 8px;
-      background: rgba(0,0,0,.4);
+      border: 2px solid rgba(255, 255, 255, 0.8);
+      border-radius: 12px;
+      background: rgba(0, 20, 40, 0.55);
       color: white;
-      font-size: 17px;
+      font-size: 22px;
       touch-action: none;
       user-select: none;
+      -webkit-user-select: none;
       padding: 0;
-      box-shadow: none;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .touch-button:active {
+      background: rgba(27, 253, 156, 0.45);
+      transform: scale(0.94);
     }
 
     .touch-button.up { grid-column: 2; grid-row: 1; }
@@ -1149,12 +1168,7 @@
       #scoreboard, #timer { font-size: 14px; }
       #powerupNotice { top: 68px; font-size: 12px; max-width: 70%; }
       #message { width: calc(100% - 30px); font-size: 20px; }
-      #touchControls { display: flex; }
-      .touch-player {
-        grid-template-columns: repeat(3, 34px);
-        grid-template-rows: repeat(2, 34px);
-      }
-      .touch-button { font-size: 15px; }
+
       #skin-screen, #level-screen, #shop-screen, #achievement-screen { padding: 7px; }
       .skin-card, .level-card, .shop-card {
         width: 100%;
@@ -1726,8 +1740,7 @@
     const particles = [];
     const floatingTexts = [];
     const maxPowerUps = 5;
-    const isMobile = () => window.matchMedia("(max-width: 800px)").matches;
-
+    const isMobile = () => window.matchMedia("(max-width: 650px)").matches;
     let score = 0;
     let playerScores = [0, 0];
     let gameStarted = false;
@@ -4955,6 +4968,7 @@
     }
 
     function startCountdown(expectedRunId) {
+      document.getElementById("touchControls").style.visibility = "visible";
       clearTimeout(countdownTimeout);
       const steps = ["Készülj! 3...", "2...", "1...", "Hajrá! 🐟"];
       let stepIndex = 0;
@@ -5126,6 +5140,7 @@
 
     function showMenu() {
       stopCurrentGame();
+      document.getElementById("touchControls").style.visibility = "hidden";
       document.body.classList.remove("swamp-theme", "ice-theme", "ocean-theme");
       document.getElementById("start-area").style.display = "flex";
       hidePanels();
@@ -5527,6 +5542,10 @@
       };
 
       document.getElementById(ids[mode]).classList.add("selected");
+      const touchPlayers = document.querySelectorAll("#touchControls .touch-player");
+    if (touchPlayers[1]) {
+      touchPlayers[1].style.display = mode === "single" ? "none" : "grid";
+    }
       updateScoreboard();
     }
 
@@ -5738,6 +5757,51 @@
         players[1].keys[event.key] = false;
       }
     });
+    // iPad / érintőképernyős ujjhúzás (virtuális joystick) a vásznon
+    let canvasTouchId = null;
+    let touchOriginX = 0;
+    let touchOriginY = 0;
+
+    canvas.addEventListener("touchstart", e => {
+      e.preventDefault();
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      if (canvasTouchId === null && e.changedTouches.length > 0) {
+        const t = e.changedTouches[0];
+        canvasTouchId = t.identifier;
+        touchOriginX = t.clientX;
+        touchOriginY = t.clientY;
+      }
+    }, { passive: false });
+
+    canvas.addEventListener("touchmove", e => {
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        if (t.identifier === canvasTouchId) {
+          const dx = t.clientX - touchOriginX;
+          const dy = t.clientY - touchOriginY;
+          const deadzone = 14;
+          players[0].keys.a = dx < -deadzone;
+          players[0].keys.d = dx > deadzone;
+          players[0].keys.w = dy < -deadzone;
+          players[0].keys.s = dy > deadzone;
+        }
+      }
+    }, { passive: false });
+
+    function resetCanvasTouch(e) {
+      for (const t of e.changedTouches) {
+        if (t.identifier === canvasTouchId) {
+          canvasTouchId = null;
+          players[0].keys.w = false;
+          players[0].keys.a = false;
+          players[0].keys.s = false;
+          players[0].keys.d = false;
+        }
+      }
+    }
+
+    canvas.addEventListener("touchend", resetCanvasTouch);
+    canvas.addEventListener("touchcancel", resetCanvasTouch);
 
     document.querySelectorAll(".touch-button").forEach(button => {
       const playerIndex = Number(button.dataset.player);
@@ -5840,6 +5904,8 @@
     renderLevels();
     checkBonusUnlock();
     renderShop();
+    selectMode("single");
+    document.getElementById("touchControls").style.visibility = "hidden";
   </script>
 </body>
 </html>
