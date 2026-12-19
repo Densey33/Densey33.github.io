@@ -1414,10 +1414,142 @@
       touch-action: auto;
       accent-color: #20639b;
     }
+     /* === KEZDŐ START-OLDAL + FELÉPÜLŐ KÉPREGÉNY OVERLAY === */
+    body.intro-start-mode #start-area > :not(#startButton),
+    body.intro-start-mode .pro-floating-btn,
+    body.intro-start-mode #extra-icons,
+    body.intro-start-mode #scoreboard,
+    body.intro-start-mode #timer,
+    body.intro-start-mode #powerupNotice,
+    body.intro-start-mode #touchControls {
+      display: none !important;
+    }
+
+    body.intro-start-mode #start-area {
+      top: 50%;
+      transform: translateY(-50%);
+      gap: 0;
+    }
+
+    #story-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      background: #050608;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 24px 78px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    #story-overlay[hidden] {
+      display: none !important;
+    }
+
+    #story-stage {
+      width: min(1040px, 94vw);
+      height: min(84vh, 780px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    #story-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+    }
+
+    #story-grid.layout-2x3 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+    }
+
+    #story-grid.layout-2x2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+    }
+
+    #story-grid.layout-1x2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    .jelly-panel {
+      position: relative;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      border-radius: 6px;
+      background: #0b0e14;
+      opacity: 0;
+      transform: translateY(10px) scale(0.96);
+      transition: opacity 0.24s ease-out, transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+    }
+
+    .jelly-panel.is-shown {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .jelly-panel img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: #0b0e14;
+    }
+
+    #story-caption {
+      min-height: 44px;
+      text-align: center;
+      color: #ffffff;
+      font-size: clamp(17px, 2.2vw, 26px);
+      font-weight: 700;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #storySkipBtn {
+      position: fixed;
+      right: 24px;
+      bottom: 20px;
+      z-index: 3001;
+      padding: 11px 26px;
+      font-size: 17px;
+      font-weight: bold;
+      color: #fff;
+      background: rgba(18, 22, 30, 0.94);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-radius: 10px;
+    }
+
+    #storySkipBtn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    #storySkipBtn[hidden] {
+      display: none !important;
+    }
+
   </style>
 </head>
 
 <body>
+    <div id="story-overlay" hidden>
+    <div id="story-stage">
+      <div id="story-grid" class="layout-2x3"></div>
+      <div id="story-caption"></div>
+    </div>
+    <button type="button" id="storySkipBtn" disabled>Next</button>
+  </div>
   <div class="plants">
     <div class="plant" style="left:10%;height:150px"></div>
     <div class="plant" style="left:25%;height:100px"></div>
@@ -6017,6 +6149,154 @@
 
     window.addEventListener("resize", resizeCanvas);
 
+      // === KEZDŐ START -> 4 OLDALAS FELÉPÜLŐ KÉPREGÉNY -> NEXT -> START ===
+    (() => {
+      const STORY_CHAPTERS = [
+        {
+          caption: "1. oldal — Meglódult a kar!",
+          layout: "layout-2x3",
+          panels: [
+            "1.1es.png",
+            "1.2es.png",
+            "1.3as.png",
+            "1.4es.png",
+            "1.5os.png",
+            "1.6os.png"
+          ]
+        },
+        {
+          caption: "2. oldal — A király halat akar!",
+          layout: "layout-2x2",
+          panels: [
+            "2.1es.png",
+            "2.2es.png",
+            "2.3as.png",
+            "2.4es.png"
+          ]
+        },
+        {
+          caption: "3. oldal — A varázsló műhelye",
+          layout: "layout-2x2",
+          panels: [
+            "3.1es.png",
+            "3.2es.png",
+            "3.3as.png",
+            "3.4es.png"
+          ]
+        },
+        {
+          caption: "4. oldal — Irány a mélység!",
+          layout: "layout-1x2",
+          panels: [
+            "4.1es.png",
+            "4.2es.png"
+          ]
+        }
+      ];
+
+      const startButtonEl = document.getElementById("startButton");
+      const storyOverlayEl = document.getElementById("story-overlay");
+      const storyGridEl = document.getElementById("story-grid");
+      const storyCaptionEl = document.getElementById("story-caption");
+      const storyNextBtnEl = document.getElementById("storySkipBtn");
+
+      if (!startButtonEl || !storyOverlayEl || !storyGridEl || !storyNextBtnEl) return;
+
+      let chapterIdx = 0;
+      let shownCount = 0;
+      let storyDone = false;
+
+      STORY_CHAPTERS.forEach(ch => ch.panels.forEach(src => {
+        const pre = new Image();
+        pre.src = src;
+      }));
+
+      document.body.classList.add("intro-start-mode");
+
+      function syncButton() {
+        const chapter = STORY_CHAPTERS[chapterIdx];
+        const allShown = chapter && shownCount >= chapter.panels.length;
+        const isLastChapter = chapterIdx >= STORY_CHAPTERS.length - 1;
+        storyNextBtnEl.hidden = false;
+        storyNextBtnEl.disabled = !allShown;
+        storyNextBtnEl.textContent = isLastChapter ? "Start" : "Next";
+      }
+
+      function buildChapter(index) {
+        chapterIdx = index;
+        shownCount = 0;
+        const chapter = STORY_CHAPTERS[chapterIdx];
+
+        storyGridEl.innerHTML = "";
+        storyGridEl.className = chapter.layout || "layout-2x2";
+
+        if (storyCaptionEl) storyCaptionEl.textContent = chapter.caption || "";
+
+        chapter.panels.forEach((src, i) => {
+          const cell = document.createElement("div");
+          cell.className = "jelly-panel";
+
+          const img = document.createElement("img");
+          img.src = src;
+          img.alt = `${chapter.caption} — ${i + 1}. kocka`;
+
+          cell.appendChild(img);
+          storyGridEl.appendChild(cell);
+        });
+
+        revealNext();
+      }
+
+      function revealNext() {
+        const cells = storyGridEl.querySelectorAll(".jelly-panel");
+        if (shownCount < cells.length) {
+          const el = cells[shownCount];
+          shownCount += 1;
+          requestAnimationFrame(() => el.classList.add("is-shown"));
+        }
+        syncButton();
+      }
+
+      function finishToStart() {
+        storyDone = true;
+        storyOverlayEl.hidden = true;
+        storyNextBtnEl.hidden = true;
+        document.body.classList.remove("intro-start-mode");
+
+        const startArea = document.getElementById("start-area");
+        if (startArea) startArea.style.display = "flex";
+        startButtonEl.style.display = "";
+      }
+
+      startButtonEl.addEventListener("click", e => {
+        if (storyDone) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+
+        storyOverlayEl.hidden = false;
+        buildChapter(0);
+      }, true);
+
+      // Kattintásra/érintésre egymás után épülnek fel az adott oldal kockái
+      storyOverlayEl.addEventListener("click", e => {
+        if (e.target === storyNextBtnEl) return;
+        revealNext();
+      });
+
+      // Next gomb: csak ha az oldal összes kockája megjelent, lép a következő oldalra (a végén Start)
+      storyNextBtnEl.addEventListener("click", e => {
+        e.stopPropagation();
+        const chapter = STORY_CHAPTERS[chapterIdx];
+        if (!chapter || shownCount < chapter.panels.length) return;
+
+        if (chapterIdx < STORY_CHAPTERS.length - 1) {
+          buildChapter(chapterIdx + 1);
+        } else {
+          finishToStart();
+        }
+      });
+    })();
+
     buildAccessorySelectors();
     loadProgress();
     resizeCanvas();
@@ -6029,6 +6309,7 @@
     renderShop();
     selectMode("single");
     document.getElementById("touchControls").style.visibility = "hidden";
+
   </script>
 </body>
 </html>
