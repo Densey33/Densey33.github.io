@@ -1185,75 +1185,79 @@
     }
 
     @media (max-width: 800px) {
-      #start-area { top: 46%; gap: 15px; flex-wrap: wrap; }
-      .loader-wrapper { display: none; }
-      .container { max-width: 100%; }
-      .start-menu { gap: 8px; }
-      .menu-buttons { gap: 6px; }
-      .menu-buttons button { min-height: 36px; font-size: 14px; }
-      .choice { width: 105px; padding: 11px 6px; font-size: 14px; }
-      #startButton { font-size: 1.5rem; padding: 12px 24px; }
-      #extra-icons { gap: 4px; }
-      .icon-button { font-size: 1.2rem; padding: 5px; }
-      #menuButton { font-size: 13px; padding: 8px; }
-      #scoreboard, #timer { font-size: 14px; }
-      #powerupNotice { top: 68px; font-size: 12px; max-width: 70%; }
-      #message { width: calc(100% - 30px); font-size: 20px; }
+      .character-select-layout {
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
 
-      #skin-screen, #level-screen, #shop-screen, #achievement-screen { padding: 7px; }
-      .skin-card, .level-card, .shop-card {
+      .player-select {
         width: 100%;
-        max-height: calc(100vh - 14px);
-        padding: 11px 7px;
+        max-width: 420px;
+        padding: 10px 8px;
       }
-      .skin-card h1, .level-card h1, .shop-card h1 { font-size: 20px; }
-      .skin-instructions { font-size: 10px; margin-bottom: 7px; }
-      .character-select-layout { gap: 6px; }
-      .player-select { padding: 6px 3px; }
-      .player-select h2 { font-size: 13px; }
-      .preview-and-colors { flex-direction: column; gap: 4px; }
+
+      .preview-and-colors {
+        flex-direction: column;
+        gap: 8px;
+        width: 100%;
+      }
+
       .character-preview-area {
-        width: 112px;
-        height: 145px;
-        flex-basis: 145px;
+        width: 120px;
+        height: 156px;
+        flex: 0 0 156px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
-      .character-preview { transform: scale(.64); }
-      .color-selectors { width: 100%; gap: 4px; }
+
+      .character-preview {
+        transform: scale(0.72);
+        transform-origin: center center;
+      }
+
+      .color-selectors {
+        width: 100%;
+        max-width: 340px;
+        gap: 6px;
+      }
+
       .color-row {
-        grid-template-columns: 55px 23px 1fr 23px;
-        min-height: 27px;
-        gap: 2px;
+        grid-template-columns: 78px 28px 1fr 28px;
+        min-height: 32px;
+        gap: 4px;
       }
-      .color-label { font-size: 9px; }
-      .color-arrow { width: 22px; height: 22px; font-size: 14px; }
-      .color-swatch { height: 17px; }
-      .skin-name { font-size: 8px; margin-top: 3px; }
+
+      .color-label { font-size: 11px; }
+      .color-arrow { width: 26px; height: 26px; font-size: 15px; }
+      .color-swatch { height: 20px; }
+
       .accessory-row {
-        grid-template-columns: 34px 21px 1fr 21px;
-        min-height: 23px;
-        gap: 2px;
+        grid-template-columns: 52px 26px 1fr 26px;
+        min-height: 28px;
+        gap: 4px;
       }
-      .accessory-label, .accessory-name { font-size: 8px; }
-      .accessory-arrow { width: 20px; height: 20px; font-size: 13px; }
-      .control-hint { font-size: 9px; margin-top: 5px; padding: 4px; }
-      .next-button { right: 9px; bottom: 9px; }
+
+      .accessory-label, .accessory-name { font-size: 11px; }
+      .accessory-arrow { width: 24px; height: 24px; font-size: 14px; }
+      .control-hint { font-size: 11px; margin-top: 8px; padding: 6px; }
+      .next-button { right: 12px; bottom: 12px; }
       .level-stop { width: 31px; height: 31px; font-size: 11px; }
     }
 
     @media (max-width: 430px) {
-      .character-select-layout { gap: 3px; }
-      .player-select { padding: 5px 2px; }
-      .player-select h2 { font-size: 11px; }
       .character-preview-area {
-        width: 96px;
-        height: 125px;
-        flex-basis: 125px;
+        width: 108px;
+        height: 142px;
+        flex: 0 0 142px;
       }
-      .character-preview { transform: scale(.54); }
-      .accessory-label,
-      .accessory-name,
-      .color-label,
-      .skin-name { font-size: 7px; }
+
+      .character-preview {
+        transform: scale(0.64);
+        transform-origin: center center;
+      }
+
       .level-stop { width: 26px; height: 26px; font-size: 10px; }
     }
     /* Unlock Pro gomb és kódbeváltó ablak */
@@ -1539,6 +1543,280 @@
       display: none !important;
     }
 
+    #collection-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 2500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(3, 12, 24, 0.82);
+      backdrop-filter: blur(4px);
+    }
+
+    #collection-screen[hidden] {
+      display: none !important;
+    }
+
+    .book-shell {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 0;
+      max-width: 1020px;
+      width: 100%;
+    }
+
+    .book-cover {
+      flex: 1;
+      background: linear-gradient(145deg, #4b2a16, #2c170b);
+      border: 3px solid #c99b52;
+      border-radius: 16px;
+      padding: 18px 18px 14px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
+      color: #2b1d12;
+      perspective: 1600px;
+    }
+
+    .book-spread {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 440px;
+      background: #f5ebd6;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: inset 0 0 28px rgba(92, 61, 30, 0.28);
+      transform-style: preserve-3d;
+    }
+
+    .book-spread::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 24px;
+      transform: translateX(-50%);
+      background: linear-gradient(
+        90deg,
+        rgba(40, 22, 10, 0.02),
+        rgba(40, 22, 10, 0.28) 48%,
+        rgba(255, 250, 235, 0.35) 52%,
+        rgba(40, 22, 10, 0.02)
+      );
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    /* Lapozás animáció */
+    .book-spread.flip-next {
+      animation: bookFlipNext 0.36s cubic-bezier(0.22, 0.8, 0.36, 1);
+    }
+
+    .book-spread.flip-prev {
+      animation: bookFlipPrev 0.36s cubic-bezier(0.22, 0.8, 0.36, 1);
+    }
+
+    @keyframes bookFlipNext {
+      0%   { transform: rotateY(0deg) scale(1); }
+      45%  { transform: rotateY(-14deg) scale(0.985); filter: brightness(0.92); }
+      100% { transform: rotateY(0deg) scale(1); filter: brightness(1); }
+    }
+
+    @keyframes bookFlipPrev {
+      0%   { transform: rotateY(0deg) scale(1); }
+      45%  { transform: rotateY(14deg) scale(0.985); filter: brightness(0.92); }
+      100% { transform: rotateY(0deg) scale(1); filter: brightness(1); }
+    }
+
+    .book-page {
+      padding: 24px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      position: relative;
+    }
+
+    .book-page.left-page {
+      border-right: 1px solid rgba(110, 76, 40, 0.2);
+    }
+
+    .book-page.empty-page {
+      opacity: 0.45;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 34px,
+        rgba(110, 76, 40, 0.08) 35px
+      );
+    }
+
+    .book-canvas-wrap {
+      width: 148px;
+      height: 104px;
+      border-radius: 14px;
+      background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.75), rgba(25, 118, 168, 0.22));
+      border: 2px solid rgba(92, 61, 30, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .book-entry-canvas {
+      width: 140px;
+      height: 96px;
+      display: block;
+    }
+
+    .book-entry-emoji {
+      font-size: 56px;
+      line-height: 1;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.14));
+    }
+
+    .book-entry-title {
+      font-size: 21px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .book-entry-meta {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(58, 38, 20, 0.1);
+    }
+
+    .book-entry-desc {
+      font-size: 14px;
+      line-height: 1.45;
+      max-width: 310px;
+      margin: 0;
+    }
+
+    .book-page.is-locked .book-canvas-wrap,
+    .book-page.is-locked .book-entry-emoji,
+    .book-page.is-locked .book-entry-title,
+    .book-page.is-locked .book-entry-desc {
+      filter: grayscale(1) blur(1.5px);
+      opacity: 0.55;
+    }
+
+    .book-bookmarks {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 32px;
+      margin-left: -2px;
+      z-index: 2;
+    }
+
+    .book-bookmark {
+      border: 2px solid #c99b52;
+      border-left: none;
+      border-radius: 0 12px 12px 0;
+      padding: 11px 13px;
+      font-weight: 800;
+      font-size: 13px;
+      color: #fff8e7;
+      cursor: pointer;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      letter-spacing: 0.5px;
+      box-shadow: 4px 4px 12px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .book-bookmark[data-section="fish"]      { background: #1d6fa5; }
+    .book-bookmark[data-section="hazards"]   { background: #9e2a2b; }
+    .book-bookmark[data-section="obstacles"] { background: #7b4b1d; }
+    .book-bookmark[data-section="powerups"]  { background: #2a7f62; }
+
+    .book-bookmark.is-active {
+      transform: translateX(6px);
+      filter: brightness(1.15);
+      outline: 2px solid #ffe66d;
+    }
+
+    .book-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+      color: #f5ebd6;
+    }
+
+    .book-nav-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .book-nav-btn,
+    #collectionBackButton {
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 2px solid #e0be7b;
+      background: #3a2112;
+      color: #fff6df;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .book-nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    #collectionBackButton {
+      background: #1BFD9C;
+      border-color: #1BFD9C;
+      color: #07222b;
+    }
+
+    .book-page-counter {
+      font-weight: 800;
+      font-size: 14px;
+      min-width: 90px;
+      text-align: center;
+    }
+
+    @media (max-width: 760px) {
+      .book-shell { flex-direction: column; align-items: stretch; }
+      .book-bookmarks {
+        flex-direction: row;
+        margin: 0 0 10px 0;
+        flex-wrap: wrap;
+      }
+      .book-bookmark {
+        writing-mode: horizontal-tb;
+        border: 2px solid #c99b52;
+        border-radius: 10px;
+        flex: 1 1 45%;
+        text-align: center;
+      }
+      .book-spread { grid-template-columns: 1fr; min-height: 360px; }
+      .book-spread::after { display: none; }
+      .book-page.left-page { border-right: none; border-bottom: 1px solid rgba(110, 76, 40, 0.2); }
+    }
+    .book-entry-quote {
+      margin: 0;
+      font-style: italic;
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: #4a321e;
+      max-width: 310px;
+    }
+
   </style>
 </head>
 
@@ -1589,6 +1867,7 @@
         <button type="button" id="achievementsButton">Achievements</button>
         <button type="button" id="levelsButton">Pályák</button>
         <button type="button" id="shopButton">Shop</button>
+        <button type="button" id="collectionButton">Gyűjtemény</button>
         <button type="button" id="settingsButton">⚙️ Settings</button>
         <button type="button" id="leaderboardButton" disabled title="Hamarosan elérhető!">🔒 Rangsor (Zárolva)</button>
       </div>
@@ -1665,6 +1944,29 @@
       <div class="panel-actions"><button id="achievementBackButton" style="background-color:#16324f;">Vissza</button></div>
     </div>
   </section>
+
+   <div id="collection-screen" hidden>
+    <div class="book-shell">
+      <div class="book-cover">
+        <div id="bookSpread" class="book-spread"></div>
+        <div class="book-footer">
+          <button type="button" id="collectionBackButton">Vissza</button>
+          <div class="book-nav-group">
+            <button type="button" class="book-nav-btn" id="bookPrevBtn">← Előző</button>
+            <span id="bookPageCounter" class="book-page-counter">1 / 2</span>
+            <button type="button" class="book-nav-btn" id="bookNextBtn">Következő →</button>
+          </div>
+        </div>
+      </div>
+
+       <div class="book-bookmarks" role="tablist" aria-label="Gyűjtemény könyvjelzők">
+        <button type="button" class="book-bookmark is-active" data-section="fish">Halak</button>
+        <button type="button" class="book-bookmark" data-section="hazards">Veszélyek</button>
+        <button type="button" class="book-bookmark" data-section="obstacles">Nehezítések</button>
+        <button type="button" class="book-bookmark" data-section="powerups">Segítségek</button>
+      </div>
+    </div>
+  </div>
 
   <section id="leaderboard-screen" hidden>
     <div class="shop-card" style="max-width: 600px;">
@@ -2118,10 +2420,9 @@
           </div>
           <div class="skin-name" id="skin-name-${index}"></div>
           <div class="accessory-selectors" data-accessory-player="${index}"></div>
-          <div class="single-player-hint" id="single-player-hint">Irányítás: WASD</div>
+          <div class="single-player-hint" id="single-player-hint">Irányítás: <span style="color: red;">WASD </span></div>
           <div class="control-hint multiplayer-hint">
-            ${index === 0 ? "WASD irányítja az 1. játékost" : "A nyilak irányítják a 2. játékost"}
-          </div>
+            ${index === 0 ? '<span style="color: red;">WASD irányítja</span> az 1. játékost' : 'A <span style="color: red;">nyilak irányítják</span> a 2. játékost'}          </div>
         </div>`;
     }
 
@@ -5328,9 +5629,9 @@
     }
 
     function hidePanels() {
-      ["skin-screen", "level-screen", "shop-screen", "achievement-screen", "settings-screen"]
-        .forEach(id => {
-          document.getElementById(id).hidden = true;
+      ["skin-screen", "level-screen", "shop-screen", "achievement-screen", "collection-screen","leaderboard-screen", "settings-screen"]        .forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.hidden = true;
         });
     }
 
@@ -5579,6 +5880,489 @@
       `).join("");
     }
 
+    let bookSection = "fish";
+    let bookPageIndex = 0;
+
+    function getHighestSeenLevelIndex() {
+      const seen = [...unlockedLevels, ...completedLevels];
+      return seen.length ? Math.max(...seen) : 0;
+    }
+
+    function buildHazardBookEntries() {
+      const maxLevel = getHighestSeenLevelIndex();
+
+      const orderedHazards = [
+        {
+          minLevel: 0,
+          art: "crab",
+          badge: "1. pályától",
+          title: "Rák",
+          quote: "Oldalazva jön, de nem szórakozik – egy rossz ütemű csípés könnyen megtöri a lendületed.",
+          meta: "Oldalazó csípés és lassítás."
+        },
+        {
+          minLevel: 0,
+          art: "puffer",
+          badge: "1. pályától",
+          title: "Gömbhal",
+          quote: "Ártatlannak tűnik, aztán egy lépésen belül felfújja magát, és már nincs hová bújni.",
+          meta: "Közelre felfújódik és szúr."
+        },
+        {
+          minLevel: 2,
+          art: "pelican",
+          badge: "3. pályától",
+          title: "Pelikán",
+          quote: "Égből jövő meglepetés: akkor csap le, amikor épp a pontszámodat számolgatod.",
+          meta: "Fentről lecsap a vízre."
+        },
+        {
+          minLevel: 4,
+          art: "alligator",
+          badge: "5. pályától",
+          title: "Aligátor",
+          quote: "A mocsár türelmes ura – nem rohan, csak kivárja a hibádat.",
+          meta: "Mocsári ragadozó, harap."
+        },
+        {
+          minLevel: 5,
+          art: "piranha",
+          badge: "6. pályától",
+          title: "Piranha",
+          quote: "Nem kérdez, csak jön – ha egyszer rákattan a nyomodra, muszáj résen lenned.",
+          meta: "Gyorsan üldöz és harap."
+        },
+        {
+          minLevel: 8,
+          art: "angler",
+          badge: "9. pályától",
+          title: "Horgászhal",
+          quote: "A sötétben mindig van egy túl szép fény – pont az, amiért nem szabadna nyúlni.",
+          meta: "Fénycsalival húz maga felé."
+        },
+        {
+          minLevel: 8,
+          art: "octopus",
+          badge: "9. pályától",
+          title: "Tintás polip",
+          quote: "Egy füst alatt eltűnik a látótér, és marad a káosz a nyomában.",
+          meta: "Tintafelhőt hagy maga után."
+        },
+        {
+          minLevel: 8,
+          art: "eel",
+          badge: "9. pályától",
+          title: "Elektromos angolna",
+          quote: "Egyetlen rossz érintés, és lefagy a terved – szó szerint.",
+          meta: "Sokkol és bénít."
+        },
+        {
+          minLevel: 9,
+          art: "shark",
+          badge: "10. pályától",
+          title: "Cápa",
+          quote: "Amikor beindul, vége a nézelődésnek: tiszta, kíméletlen üldözés.",
+          meta: "Dühroham alatt üldöz."
+        }
+      ];
+
+      return orderedHazards.map(h => {
+        const unlocked = maxLevel >= h.minLevel;
+        return {
+          locked: !unlocked,
+          art: unlocked ? h.art : null,
+          badge: unlocked ? h.badge : `🔒 ${h.minLevel + 1}. pályán nyílik`,
+          icon: "🔒",
+          title: unlocked ? h.title : "Zárolt veszély",
+          quote: unlocked ? `„${h.quote}”` : "",
+          desc: unlocked ? h.meta : `Még nem jutottál el a(z) ${h.minLevel + 1}. pályáig.`
+        };
+      });
+    }
+
+    function buildObstacleBookEntries() {
+      const maxLevel = getHighestSeenLevelIndex();
+
+      const orderedObstacles = [
+        {
+          minLevel: 0,
+          art: "bubbles",
+          badge: "1. pályától",
+          title: "Buborékoszlop",
+          quote: "Felfelé sodró áramlat: ha jól időzítasz, gyorsabban váltasz sávot.",
+          meta: "Függőleges sodrás."
+        },
+        {
+          minLevel: 1,
+          art: "bomb",
+          badge: "2. pályától",
+          title: "Bomba",
+          quote: "Egyetlen rossz kanyar, és a biztos kör is bűzleni kezd a lőportól.",
+          meta: "Érintéskor -1 élet és 2 mp lassítás."
+        },
+        {
+          minLevel: 2,
+          art: "jelly",
+          badge: "3. pályától",
+          title: "Medúza",
+          quote: "Lágyan sodródik, mégis kellemetlenül tud beleakadni az ember útjába.",
+          meta: "Hullámzó csapda, 2 mp lassítással."
+        },
+        {
+          minLevel: 4,
+          art: "seaweed",
+          badge: "5. pályától",
+          title: "Hínár",
+          quote: "Zöld csapda, ami észrevétlenül lassít le, amikor a legjobban kéne a tempó.",
+          meta: "Lassít és balra sodor a mocsárban."
+        },
+        {
+          minLevel: 5,
+          art: "icicle",
+          badge: "6. pályától",
+          title: "Jégcsap eső",
+          quote: "Előbb csak remeg a fejed felett, aztán úgy érkezik, mint egy kéretlen számla.",
+          meta: "Fentről lezuhanó fagyos csapda."
+        },
+        {
+          minLevel: 10,
+          art: "methane",
+          badge: "11. bónusz pályán",
+          title: "Gázbuborékok",
+          quote: "A mocsár utolsó poénja: felszáll, kipukkad, és hirtelen fordítva látod a világot.",
+          meta: "Megfordítja az irányítást."
+        },
+        {
+          minLevel: 10,
+          art: "vortex",
+          badge: "11. bónusz pályán",
+          title: "Örvény",
+          quote: "A pálya saját lefolyója – ha túl közel mész, elkezdi húzni a talajt a lábad alól.",
+          meta: "Lehúz az iszap felé."
+        }
+      ];
+
+      return orderedObstacles.map(o => {
+        const unlocked = maxLevel >= o.minLevel;
+        return {
+          locked: !unlocked,
+          art: unlocked ? o.art : null,
+          badge: unlocked ? o.badge : `🔒 ${o.minLevel + 1}. pályán nyílik`,
+          icon: "🔒",
+          title: unlocked ? o.title : "Zárolt nehezítés",
+          quote: unlocked ? `„${o.quote}”` : "",
+          desc: unlocked ? o.meta : `Még nem jutottál el a(z) ${o.minLevel + 1}. pályáig.`
+        };
+      });
+    }
+
+    function buildPowerUpBookEntries() {
+      const catchyMeta = {
+        "Gem stone":      { hu: "Gyémánt-turbó",   quote: "Csillog, csörög, és azonnal +5-tel gazdagabb a kassza.", desc: "Azonnali +5 pont." },
+        "Snowflake":      { hu: "Jégkorszak-pakk", quote: "Három másodperc szünet a káoszból – mindenki fagy.",     desc: "3 mp-re fagyaszt (1v1-ben ellenfelet is)." },
+        "Snail":          { hu: "Csigafék",        quote: "Nem gyorsít, csak elveszi a többiek pofátlan tempóját.", desc: "5 mp-re lassít." },
+        "Lightning mood": { hu: "Villámláb",       quote: "Ha sietni kell, ez adja a legélesebb kanyarokat.",        desc: "4 mp-re gyorsít." },
+        "Magnet":         { hu: "Hal-porszívó",    quote: "Minek kergetni, ha házhoz is jön?",                       desc: "6 mp-re magához húzza a halakat." },
+        "Elephant":       { hu: "Mammut-forma",    quote: "Egy pillanatra te vagy a legnehezebb érv a vízben.",     desc: "1v1: 4 mp-re megnövel." },
+        "Mouse":          { hu: "Zseb-egér",       quote: "Apró trükk, nagy bosszúság a másik oldalon.",             desc: "1v1: 4 mp-re összenyomja az ellenfelet." },
+        "Beer mugs":      { hu: "Korsó-kavarodás", quote: "A bal már nem bal, a jobb meg hirtelen kaland.",          desc: "1v1: 3,5 mp-re fordított irányítás." },
+        "Shield":         { hu: "Buborék-páncél",  quote: "Kényelmes védőburok a legforróbb pillanatokra.",          desc: "1v1: 5 mp-re pajzs." },
+        "No pickup":      { hu: "Zsákmány-lakat",  quote: "Csak nézni szabad, fogni most nem.",                       desc: "1v1: 5 mp-re blokkolja a felvételt." }
+      };
+
+      const list = Array.isArray(powerUpTypes) ? powerUpTypes : [];
+      return list.map(p => {
+        const meta = catchyMeta[p.name] || { hu: p.name, quote: "", desc: "Különleges segítség." };
+        return {
+          locked: false,
+          art: null,
+          badge: p.versusOnly ? "Csak 1v1" : "Minden mód",
+          icon: p.emoji,
+          title: meta.hu,
+          quote: meta.quote ? `„${meta.quote}”` : "",
+          desc: meta.desc
+        };
+      });
+    }
+
+    function getBookSpreads() {
+      if (bookSection === "fish") {
+        return [
+          [
+            {
+              locked: false,
+              art: "blueFish",
+              badge: "Alap hal · +1 pont",
+              icon: "🐟",
+              title: "Kék sima hal",
+              quote: "„A tengeri étlap legstabilabb fogása: lassú, kiszámítható, de ha nem szeded össze, más lenyúlja előled.”",
+              desc: "Folyamatosan újratermelődő alap zsákmány."
+            },
+            {
+              locked: false,
+              art: "yellowFish",
+              badge: "Ritka hal · +2 pont",
+              icon: "🐠",
+              title: "Sárga hal",
+              quote: "„Fürgébb, mint amilyennek látszik – pont elég, hogy egy pillanatra kizökkentsen a ritmusból.”",
+              desc: "Gyorsabb, befogás után rövid szünetet tart."
+            }
+          ],
+          [
+            {
+              locked: false,
+              art: "goldFish",
+              badge: "Bónusz · +10 pont",
+              icon: "🌟",
+              title: "Aranyhal",
+              quote: "„Ha felbukkan, minden más háttérbe szorul: a kör legédesebb, legváratlanabb jackpótja.”",
+              desc: "Ritka vendég, hatalmas pontlöket."
+            },
+            null
+          ]
+        ];
+      }
+
+      const entries =
+        bookSection === "hazards"   ? buildHazardBookEntries() :
+        bookSection === "obstacles" ? buildObstacleBookEntries() :
+        buildPowerUpBookEntries();
+
+      const spreads = [];
+      for (let i = 0; i < entries.length; i += 2) {
+        spreads.push([entries[i], entries[i + 1] || null]);
+      }
+      return spreads;
+    }
+
+    function drawBookEntryCanvas(canvasEl, artKey) {
+      if (!canvasEl || !artKey) return;
+      const c = canvasEl.getContext("2d");
+      c.clearRect(0, 0, canvasEl.width, canvasEl.height);
+      c.save();
+      c.translate(canvasEl.width / 2, canvasEl.height / 2);
+
+      const drawFish = (bodyColor, finColor, glow = null) => {
+        if (glow) { c.shadowColor = glow; c.shadowBlur = 16; }
+        c.fillStyle = finColor;
+        c.beginPath(); c.moveTo(-22, 0); c.lineTo(-44, -15); c.lineTo(-44, 15); c.closePath(); c.fill();
+        c.fillStyle = bodyColor;
+        c.beginPath(); c.ellipse(0, 0, 29, 16, 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = "#fff"; c.beginPath(); c.arc(15, -4, 4.5, 0, Math.PI * 2); c.fill();
+        c.fillStyle = "#111"; c.beginPath(); c.arc(16.5, -4, 2.2, 0, Math.PI * 2); c.fill();
+      };
+
+      switch (artKey) {
+        case "blueFish":   drawFish("#0099ff", "#0066cc"); break;
+        case "yellowFish": drawFish("#ffd700", "#f0a500"); break;
+        case "goldFish":   drawFish("#ffe600", "#ffb703", "#ffd700"); break;
+
+        case "crab": {
+          c.fillStyle = "#e63946";
+          c.beginPath(); c.ellipse(0, 4, 24, 15, 0, 0, Math.PI * 2); c.fill();
+          [-26, 26].forEach(cx => {
+            c.beginPath(); c.arc(cx, -12, 9, 0.3, Math.PI * 1.7); c.fill();
+          });
+          [-16, -6, 6, 16].forEach(lx => {
+            c.strokeStyle = "#b51724"; c.lineWidth = 3;
+            c.beginPath(); c.moveTo(lx, 15); c.lineTo(lx * 1.25, 28); c.stroke();
+          });
+          break;
+        }
+        case "puffer": {
+          c.fillStyle = "#f4a261";
+          c.beginPath(); c.arc(0, 0, 22, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = "#e76f51"; c.lineWidth = 3;
+          for (let a = 0; a < Math.PI * 2; a += Math.PI / 4) {
+            c.beginPath();
+            c.moveTo(Math.cos(a) * 22, Math.sin(a) * 22);
+            c.lineTo(Math.cos(a) * 32, Math.sin(a) * 32);
+            c.stroke();
+          }
+          break;
+        }
+        case "pelican": {
+          c.fillStyle = "#f8f9fa";
+          c.beginPath(); c.ellipse(-4, 0, 22, 15, -0.15, 0, Math.PI * 2); c.fill();
+          c.fillStyle = "#ffb703";
+          c.beginPath(); c.moveTo(14, -4); c.lineTo(42, 4); c.lineTo(14, 12); c.closePath(); c.fill();
+          break;
+        }
+        case "alligator": {
+          c.fillStyle = "#385e2a";
+          c.beginPath(); c.ellipse(-4, 4, 34, 12, 0, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.roundRect(14, -4, 28, 12, 5); c.fill();
+          c.fillStyle = "#fff";
+          [22, 30, 38].forEach(tx => { c.fillRect(tx, 6, 3, 5); });
+          break;
+        }
+        case "piranha": {
+          drawFish("#457b9d", "#1d3557");
+          c.fillStyle = "#fff";
+          [18, 23, 28].forEach(tx => {
+            c.beginPath(); c.moveTo(tx, 5); c.lineTo(tx + 2.5, 12); c.lineTo(tx + 5, 5); c.fill();
+          });
+          break;
+        }
+        case "angler": {
+          c.fillStyle = "#2b2d42";
+          c.beginPath(); c.ellipse(-4, 4, 26, 18, 0, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = "#adb5bd"; c.lineWidth = 2.5;
+          c.beginPath(); c.moveTo(12, -12); c.quadraticCurveTo(34, -34, 34, -12); c.stroke();
+          c.fillStyle = "#fff3b0"; c.shadowColor = "#ffe66d"; c.shadowBlur = 12;
+          c.beginPath(); c.arc(34, -10, 5.5, 0, Math.PI * 2); c.fill();
+          break;
+        }
+        case "octopus": {
+          c.fillStyle = "#9d4edd";
+          c.beginPath(); c.arc(0, -6, 19, 0, Math.PI * 2); c.fill();
+          [-16, -6, 6, 16].forEach(tx => {
+            c.strokeStyle = "#7b2cbf"; c.lineWidth = 5;
+            c.beginPath(); c.moveTo(tx, 8); c.quadraticCurveTo(tx * 1.3, 22, tx * 0.8, 32); c.stroke();
+          });
+          break;
+        }
+        case "eel": {
+          c.strokeStyle = "#ffe600"; c.lineWidth = 7; c.lineCap = "round";
+          c.beginPath();
+          c.moveTo(-36, 4); c.quadraticCurveTo(-12, -22, 8, 2); c.quadraticCurveTo(24, 20, 38, -2);
+          c.stroke();
+          break;
+        }
+        case "shark": {
+          drawFish("#5c7a99", "#344e68");
+          c.fillStyle = "#344e68";
+          c.beginPath(); c.moveTo(-6, -14); c.lineTo(-16, -34); c.lineTo(8, -14); c.closePath(); c.fill();
+          c.fillStyle = "#ff2a2a"; c.beginPath(); c.arc(17, -4, 3.2, 0, Math.PI * 2); c.fill();
+          break;
+        }
+        case "bomb": {
+          c.shadowColor = "#ff5b36"; c.shadowBlur = 12;
+          c.fillStyle = "#202020"; c.strokeStyle = "#ff5b36"; c.lineWidth = 3;
+          c.beginPath(); c.arc(0, 5, 21, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.shadowBlur = 0; c.strokeStyle = "#f6bd60"; c.lineWidth = 4;
+          c.beginPath(); c.moveTo(8, -14); c.quadraticCurveTo(18, -27, 28, -23); c.stroke();
+          break;
+        }
+        case "jelly": {
+          c.shadowColor = "#e88bff"; c.shadowBlur = 12;
+          c.fillStyle = "rgba(218,112,255,.9)";
+          c.beginPath(); c.arc(0, -4, 22, Math.PI, 0); c.lineTo(22, 8); c.lineTo(-22, 8); c.closePath(); c.fill();
+          c.strokeStyle = "#efb6ff"; c.lineWidth = 3;
+          [-12, 0, 12].forEach(lx => {
+            c.beginPath(); c.moveTo(lx, 8); c.lineTo(lx, 28); c.stroke();
+          });
+          break;
+        }
+        case "vortex": {
+          c.strokeStyle = "#3b2c1e"; c.lineWidth = 4;
+          [32, 22, 13, 6].forEach(r => {
+            c.beginPath(); c.ellipse(0, 2, r, r * 0.45, 0, 0, Math.PI * 1.75); c.stroke();
+          });
+          break;
+        }
+        case "seaweed": {
+          c.strokeStyle = "#2d6a4f"; c.lineWidth = 6; c.lineCap = "round";
+          [-18, 0, 18].forEach((sx, i) => {
+            c.beginPath();
+            c.moveTo(sx, 32);
+            c.quadraticCurveTo(sx + (i % 2 ? 12 : -12), 0, sx + (i % 2 ? -8 : 8), -30);
+            c.stroke();
+          });
+          break;
+        }
+        case "bubbles": {
+          c.fillStyle = "rgba(144,224,239,0.55)"; c.strokeStyle = "#caf0f8"; c.lineWidth = 2;
+          [[-14, 18, 9], [12, 6, 12], [-6, -16, 7], [16, -24, 5]].forEach(([bx, by, br]) => {
+            c.beginPath(); c.arc(bx, by, br, 0, Math.PI * 2); c.fill(); c.stroke();
+          });
+          break;
+        }
+        case "icicle": {
+          c.fillStyle = "#90e0ef"; c.strokeStyle = "#caf0f8"; c.lineWidth = 2;
+          [[-18, -24, 10, 32], [0, -30, 14, 56], [18, -20, 9, 28]].forEach(([ix, iy, w, h]) => {
+            c.beginPath(); c.moveTo(ix - w / 2, iy); c.lineTo(ix + w / 2, iy); c.lineTo(ix, iy + h); c.closePath();
+            c.fill(); c.stroke();
+          });
+          break;
+        }
+        case "methane": {
+          c.fillStyle = "#343a40"; c.strokeStyle = "#74c69d"; c.lineWidth = 2.5;
+          c.beginPath(); c.arc(0, 0, 20, 0, Math.PI * 2); c.fill(); c.stroke();
+          break;
+        }
+      }
+      c.restore();
+    }
+
+    function renderBookPageHtml(entry, sideClass, idx) {
+      if (!entry) {
+        return `<section class="book-page ${sideClass} empty-page"></section>`;
+      }
+
+      const visualHtml = entry.art && !entry.locked
+        ? `<div class="book-canvas-wrap"><canvas class="book-entry-canvas" data-book-art="${entry.art}" id="bookArt_${sideClass}_${idx}" width="140" height="96"></canvas></div>`
+        : `<div class="book-entry-emoji">${entry.icon}</div>`;
+
+      const quoteHtml = entry.quote
+        ? `<blockquote class="book-entry-quote">${entry.quote}</blockquote>`
+        : "";
+
+      return `
+        <section class="book-page ${sideClass} ${entry.locked ? "is-locked" : ""}">
+          <div class="book-entry-meta">${entry.badge}</div>
+          ${visualHtml}
+          <h3 class="book-entry-title">${entry.title}</h3>
+          ${quoteHtml}
+          <p class="book-entry-desc">${entry.desc}</p>
+        </section>
+      `;
+    
+    }function renderCollectionBook(flipDir = "") {
+      const spreads = getBookSpreads();
+      if (!spreads.length) return;
+
+      if (bookPageIndex >= spreads.length) {
+        bookPageIndex = Math.max(0, spreads.length - 1);
+      }
+
+      const [leftEntry, rightEntry] = spreads[bookPageIndex] || [null, null];
+      const spreadEl = document.getElementById("bookSpread");
+      if (spreadEl) {
+        spreadEl.innerHTML =
+          renderBookPageHtml(leftEntry, "left-page", bookPageIndex) +
+          renderBookPageHtml(rightEntry, "right-page", bookPageIndex);
+
+        spreadEl.classList.remove("flip-next", "flip-prev");
+        if (flipDir === "next" || flipDir === "prev") {
+          void spreadEl.offsetWidth;
+          spreadEl.classList.add(flipDir === "next" ? "flip-next" : "flip-prev");
+        }
+
+        spreadEl.querySelectorAll("canvas[data-book-art]").forEach(c => {
+          drawBookEntryCanvas(c, c.dataset.bookArt);
+        });
+      }
+
+      const counterEl = document.getElementById("bookPageCounter");
+      if (counterEl) {
+        counterEl.textContent = `${bookPageIndex + 1} / ${spreads.length}`;
+      }
+
+      const prevBtn = document.getElementById("bookPrevBtn");
+      const nextBtn = document.getElementById("bookNextBtn");
+      if (prevBtn) prevBtn.disabled = bookPageIndex <= 0;
+      if (nextBtn) nextBtn.disabled = bookPageIndex >= spreads.length - 1;
+
+      document.querySelectorAll(".book-bookmark").forEach(btn => {
+        btn.classList.toggle("is-active", btn.dataset.section === bookSection);
+      });
+    }
+
+    function renderCollection() {
+      renderCollectionBook();
+    }
+
     function buildAccessorySelectors() {
       document.querySelectorAll(".accessory-selectors").forEach(container => {
         const playerIndex = Number(container.dataset.accessoryPlayer);
@@ -5798,8 +6582,15 @@
       }
     });
 
-    submitCodeBtn.addEventListener("click", () => {
+     submitCodeBtn.addEventListener("click", () => {
       const code = promoCodeInput.value.trim();
+
+      if (!code) {
+        codeFeedback.style.color = "#ff6b6b";
+        codeFeedback.textContent = "Kérlek, írj be egy kódot!";
+        return;
+      }
+
       if (code === "freEruhA1") {
         accessoryShop.forEach(item => {
           ownedAccessories.add(item.id);
@@ -5817,31 +6608,42 @@
           ? "🎉 Siker! Az összes ruha és a 11. Bónusz pálya is feloldva!"
           : "🎉 Siker! Az összes ruha és kiegészítő feloldva!";
         if (typeof playSound === "function") playSound("win");
-      }
-
-      if (!code) {
-        codeFeedback.style.color = "#ff6b6b";
-        codeFeedback.textContent = "Kérlek, írj be egy kódot!";
         return;
       }
 
-      if (code === "freEruhA1") {
-        accessoryShop.forEach(item => {
-          ownedAccessories.add(item.id);
-        });
+      if (code === "maSniS") {
+        const bowId = "bow";
 
+        // 1. Feloldás a meglévő bolt-rendszerben (ez mentődik az underwaterFishyProgress kulcsba)
+        ownedAccessories.add(bowId);
+
+        // 2. Kiválasztás a fejkiegészítők (head) között, ha létezik a tömbben
+        const bowIndex = accessoryOptions.head.findIndex(opt => opt.id === bowId);
+        if (bowIndex !== -1) {
+          const activePlayers = gameMode === "single" ? [0] : [0, 1];
+          activePlayers.forEach(pIdx => {
+            playerAccessoryIndexes[pIdx].head = bowIndex;
+          });
+        }
+
+        // 3. Mentés és UI/játékos-megjelenés frissítése
+        checkBonusUnlock();
         saveProgress();
+        applySelectedAppearance();
         renderShop();
+        renderLevels();
         if (typeof buildAccessorySelectors === "function") buildAccessorySelectors();
         updateAllPreviews();
 
         codeFeedback.style.color = "#1BFD9C";
-        codeFeedback.textContent = "🎉 Siker! Az összes ruha és kiegészítő feloldva!";
+        codeFeedback.textContent = "🎀 Siker! A Masni feloldva és kiválasztva!";
         if (typeof playSound === "function") playSound("win");
-      } else {
-        codeFeedback.style.color = "#ff6b6b";
-        codeFeedback.textContent = "❌ Érvénytelen kód!";
+        promoCodeInput.value = "";
+        return;
       }
+
+      codeFeedback.style.color = "#ff6b6b";
+      codeFeedback.textContent = "❌ Érvénytelen kód!";
     });
 
     // Automatikusan elrejti a gombot, ha elhagyod a főmenüt, és visszahozza a menüben
@@ -5864,12 +6666,65 @@
       renderAchievements();
     });
 
+    
+
     document.getElementById("achievementBackButton")
       .addEventListener("click", showMenu);
     const musicVolumeSlider = document.getElementById("musicVolumeSlider");
     const sfxVolumeSlider = document.getElementById("sfxVolumeSlider");
     const musicVolumeValue = document.getElementById("musicVolumeValue");
     const sfxVolumeValue = document.getElementById("sfxVolumeValue");
+
+    document.getElementById("collectionButton")?.addEventListener("click", () => {
+  const startArea = document.getElementById("start-area");
+  if (startArea) startArea.style.display = "none";
+  hidePanels();
+  bookSection = "fish";
+  bookPageIndex = 0;
+  const screen = document.getElementById("collection-screen");
+  if (screen) screen.hidden = false;
+  renderCollectionBook();
+});
+
+document.addEventListener("click", (e) => {
+  const screen = document.getElementById("collection-screen");
+  if (!screen || screen.hidden) return;
+
+  const bookmark = e.target.closest(".book-bookmark");
+  if (bookmark) {
+    e.preventDefault();
+    bookSection = bookmark.dataset.section || "fish";
+    bookPageIndex = 0;
+    renderCollectionBook();
+    return;
+  }
+
+  if (e.target.closest("#bookPrevBtn")) {
+      e.preventDefault();
+      if (bookPageIndex > 0) {
+        bookPageIndex--;
+        renderCollectionBook("prev");
+      }
+      return;
+    }
+
+    if (e.target.closest("#bookNextBtn")) {
+      e.preventDefault();
+      const spreads = getBookSpreads();
+      if (bookPageIndex < spreads.length - 1) {
+        bookPageIndex++;
+        renderCollectionBook("next");
+      }
+      return;
+    }
+
+  if (e.target.closest("#collectionBackButton")) {
+    e.preventDefault();
+    showMenu();
+  }
+});
+
+    
 
     function applyAudioSettings() {
       music.volume = musicVolume;
