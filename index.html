@@ -5633,6 +5633,7 @@
           const el = document.getElementById(id);
           if (el) el.hidden = true;
         });
+      stopCollectionBookAnimations();
     }
 
     function showMenu() {
@@ -6135,7 +6136,7 @@
       return spreads;
     }
 
-    function drawBookEntryCanvas(canvasEl, artKey) {
+     function drawBookEntryCanvas(canvasEl, artKey) {
       if (!canvasEl || !artKey) return;
       const c = canvasEl.getContext("2d");
       c.clearRect(0, 0, canvasEl.width, canvasEl.height);
@@ -6150,6 +6151,7 @@
         c.beginPath(); c.ellipse(0, 0, 29, 16, 0, 0, Math.PI * 2); c.fill();
         c.fillStyle = "#fff"; c.beginPath(); c.arc(15, -4, 4.5, 0, Math.PI * 2); c.fill();
         c.fillStyle = "#111"; c.beginPath(); c.arc(16.5, -4, 2.2, 0, Math.PI * 2); c.fill();
+        c.shadowBlur = 0;
       };
 
       switch (artKey) {
@@ -6157,138 +6159,481 @@
         case "yellowFish": drawFish("#ffd700", "#f0a500"); break;
         case "goldFish":   drawFish("#ffe600", "#ffb703", "#ffd700"); break;
 
+        // 1. Rák (játékbeli alak, kicsinyítve)
         case "crab": {
+          c.scale(1.05, 1.05);
+          c.translate(0, 6);
+          c.strokeStyle = "#c1121f";
+          c.lineWidth = 3;
+          for (const side of [-1, 1]) {
+            for (let i = -1; i <= 1; i++) {
+              c.beginPath();
+              c.moveTo(side * 12, i * 4);
+              c.lineTo(side * 24, i * 6 + 6);
+              c.stroke();
+            }
+          }
           c.fillStyle = "#e63946";
-          c.beginPath(); c.ellipse(0, 4, 24, 15, 0, 0, Math.PI * 2); c.fill();
-          [-26, 26].forEach(cx => {
-            c.beginPath(); c.arc(cx, -12, 9, 0.3, Math.PI * 1.7); c.fill();
-          });
-          [-16, -6, 6, 16].forEach(lx => {
-            c.strokeStyle = "#b51724"; c.lineWidth = 3;
-            c.beginPath(); c.moveTo(lx, 15); c.lineTo(lx * 1.25, 28); c.stroke();
-          });
+          c.beginPath();
+          c.arc(-20, -12, 7, 0, Math.PI * 2);
+          c.arc(20, -12, 7, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#d62828";
+          c.beginPath();
+          c.ellipse(0, 0, 18, 12, 0, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#fff";
+          c.beginPath();
+          c.arc(-6, -10, 3.5, 0, Math.PI * 2);
+          c.arc(6, -10, 3.5, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#111";
+          c.beginPath();
+          c.arc(-6, -10, 1.5, 0, Math.PI * 2);
+          c.arc(6, -10, 1.5, 0, Math.PI * 2);
+          c.fill();
           break;
         }
+
+        // 2. Gömbhal (felfújt, tüskés játékbeli alak)
         case "puffer": {
-          c.fillStyle = "#f4a261";
-          c.beginPath(); c.arc(0, 0, 22, 0, Math.PI * 2); c.fill();
-          c.strokeStyle = "#e76f51"; c.lineWidth = 3;
-          for (let a = 0; a < Math.PI * 2; a += Math.PI / 4) {
+          const r = 20;
+          c.scale(0.95, 0.95);
+          c.strokeStyle = "#7f4f24";
+          c.lineWidth = 2.5;
+          for (let i = 0; i < 12; i++) {
+            const ang = (Math.PI * 2 / 12) * i;
             c.beginPath();
-            c.moveTo(Math.cos(a) * 22, Math.sin(a) * 22);
-            c.lineTo(Math.cos(a) * 32, Math.sin(a) * 32);
+            c.moveTo(Math.cos(ang) * (r - 2), Math.sin(ang) * (r - 2));
+            c.lineTo(Math.cos(ang) * (r + 8), Math.sin(ang) * (r + 8));
+            c.stroke();
+          }
+          c.fillStyle = "#d4a373";
+          c.beginPath();
+          c.moveTo(-r * 0.85, 0);
+          c.lineTo(-r - 10, -7);
+          c.lineTo(-r - 10, 7);
+          c.closePath();
+          c.fill();
+          c.fillStyle = "#f4a261";
+          c.beginPath();
+          c.arc(0, 0, r, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#fefae0";
+          c.beginPath();
+          c.arc(0, r * 0.25, r * 0.72, 0, Math.PI);
+          c.fill();
+          c.fillStyle = "#fff";
+          c.beginPath();
+          c.arc(r * 0.42, -r * 0.22, 4, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#111";
+          c.beginPath();
+          c.arc(r * 0.46, -r * 0.22, 2, 0, Math.PI * 2);
+          c.fill();
+          break;
+        }
+
+        // 3. Pelikán (játékbeli alak)
+        case "pelican": {
+          c.scale(1.05, 1.05);
+          c.translate(-12, 6);
+          c.fillStyle = "#d9d9d9";
+          c.beginPath();
+          c.moveTo(-8, -4);
+          c.lineTo(-22, -16);
+          c.lineTo(6, -6);
+          c.closePath();
+          c.fill();
+
+          c.fillStyle = "#ffffff";
+          c.beginPath();
+          c.ellipse(0, 0, 22, 13, 0, 0, Math.PI * 2);
+          c.arc(18, -10, 8, 0, Math.PI * 2);
+          c.fill();
+
+          c.fillStyle = "#fb8500";
+          c.beginPath();
+          c.moveTo(24, -12);
+          c.lineTo(48, -7);
+          c.lineTo(24, -4);
+          c.closePath();
+          c.fill();
+
+          c.fillStyle = "#ffb703";
+          c.beginPath();
+          c.moveTo(24, -5);
+          c.quadraticCurveTo(36, 6, 46, -7);
+          c.closePath();
+          c.fill();
+
+          c.fillStyle = "#111";
+          c.beginPath();
+          c.arc(20, -11, 2, 0, Math.PI * 2);
+          c.fill();
+          break;
+        }
+
+        // 4. Aligátor (játékbeli alak, kicsinyítve)
+        case "alligator": {
+          c.scale(1.1, 1.1);
+          c.translate(-2, 0);
+          c.fillStyle = "#2d4a22";
+          c.beginPath();
+          c.moveTo(-22, 0);
+          c.lineTo(-46, -7);
+          c.lineTo(-46, 7);
+          c.closePath();
+          c.fill();
+
+          c.fillStyle = "#385e2a";
+          c.beginPath();
+          c.ellipse(-4, 0, 22, 11, 0, 0, Math.PI * 2);
+          c.fill();
+
+          c.fillStyle = "#1f3617";
+          for (let sx = -18; sx <= 6; sx += 8) {
+            c.beginPath();
+            c.arc(sx, -9, 3, Math.PI, 0);
+            c.fill();
+          }
+
+          c.save();
+          c.translate(14, 2);
+          c.rotate(0.08);
+          c.fillStyle = "#487536";
+          c.fillRect(0, -2, 22, 5);
+          c.restore();
+
+          c.save();
+          c.translate(14, -2);
+          c.rotate(-0.08);
+          c.fillStyle = "#385e2a";
+          c.fillRect(0, -4, 24, 6);
+          c.fillStyle = "#fff";
+          c.fillRect(6, 2, 2, 3);
+          c.fillRect(14, 2, 2, 3);
+          c.fillRect(20, 2, 2, 3);
+          c.restore();
+
+          c.fillStyle = "#ffd166";
+          c.beginPath();
+          c.arc(14, -7, 3.5, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#111";
+          c.fillRect(13.5, -9, 1.5, 4);
+          break;
+        }
+
+        // 5. Piranha / Ragadozó hal (játékbeli alak)
+        case "piranha": {
+          c.scale(1.25, 1.25);
+          c.translate(4, 2);
+          c.fillStyle = "#1d3557";
+          c.beginPath();
+          c.moveTo(-22, 0);
+          c.lineTo(-38, -12);
+          c.lineTo(-32, 0);
+          c.lineTo(-38, 12);
+          c.closePath();
+          c.fill();
+          c.beginPath();
+          c.moveTo(-6, -12);
+          c.lineTo(-14, -23);
+          c.lineTo(4, -12);
+          c.closePath();
+          c.fill();
+
+          c.fillStyle = "#457b9d";
+          c.beginPath();
+          c.ellipse(0, 0, 24, 12, 0, 0, Math.PI * 2);
+          c.fill();
+
+          c.fillStyle = "#a8dadc";
+          c.beginPath();
+          c.ellipse(2, 5, 19, 6, 0, 0, Math.PI);
+          c.fill();
+
+          c.fillStyle = "#ffffff";
+          c.beginPath();
+          c.moveTo(12, 3);
+          c.lineTo(15, 8);
+          c.lineTo(18, 3);
+          c.lineTo(21, 8);
+          c.lineTo(23, 3);
+          c.closePath();
+          c.fill();
+
+          c.fillStyle = "#ff4d4d";
+          c.beginPath();
+          c.arc(13, -4, 3.5, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#111";
+          c.beginPath();
+          c.arc(14, -4, 1.5, 0, Math.PI * 2);
+          c.fill();
+          break;
+        }
+
+        // 6. Horgászhal (játékbeli alak, kicsinyítve)
+        case "angler": {
+          c.scale(0.95, 0.95);
+          c.translate(-8, 6);
+          const glow = c.createRadialGradient(32, -14, 2, 32, -14, 26);
+          glow.addColorStop(0, "rgba(255, 243, 176, 0.55)");
+          glow.addColorStop(1, "rgba(255, 243, 176, 0)");
+          c.fillStyle = glow;
+          c.beginPath();
+          c.arc(32, -14, 26, 0, Math.PI * 2);
+          c.fill();
+
+          c.fillStyle = "#2b2d42";
+          c.beginPath();
+          c.moveTo(-22, 0);
+          c.lineTo(-36, -11);
+          c.lineTo(-36, 11);
+          c.closePath();
+          c.fill();
+
+          c.fillStyle = "#3d405b";
+          c.beginPath();
+          c.ellipse(0, 0, 24, 17, 0, 0, Math.PI * 2);
+          c.fill();
+
+          c.strokeStyle = "#8d99ae";
+          c.lineWidth = 2.5;
+          c.beginPath();
+          c.moveTo(10, -14);
+          c.quadraticCurveTo(24, -28, 32, -14);
+          c.stroke();
+
+          c.fillStyle = "#fff3b0";
+          c.beginPath();
+          c.arc(32, -14, 5, 0, Math.PI * 2);
+          c.fill();
+
+          c.fillStyle = "#fff";
+          for (let tx = 10; tx <= 20; tx += 5) {
+            c.beginPath();
+            c.moveTo(tx, 3);
+            c.lineTo(tx + 2, 9);
+            c.lineTo(tx + 4, 3);
+            c.fill();
+          }
+
+          c.fillStyle = "#ffd166";
+          c.beginPath();
+          c.arc(11, -5, 3.5, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#111";
+          c.beginPath();
+          c.arc(12, -5, 1.5, 0, Math.PI * 2);
+          c.fill();
+          break;
+        }
+
+        // 7. Tintás polip (játékbeli alak)
+        case "octopus": {
+          c.scale(1.15, 1.15);
+          c.translate(0, -3);
+          c.strokeStyle = "#7209b7";
+          c.lineWidth = 4;
+          c.lineCap = "round";
+          for (let i = -2; i <= 2; i++) {
+            c.beginPath();
+            c.moveTo(i * 6, 8);
+            c.quadraticCurveTo(i * 9, 18, i * 11, 26);
+            c.stroke();
+          }
+          c.fillStyle = "#9d4edd";
+          c.beginPath();
+          c.arc(0, -2, 16, Math.PI, 0);
+          c.lineTo(16, 8);
+          c.lineTo(-16, 8);
+          c.closePath();
+          c.fill();
+          c.fillStyle = "#fff";
+          c.beginPath();
+          c.arc(-6, 1, 3.5, 0, Math.PI * 2);
+          c.arc(6, 1, 3.5, 0, Math.PI * 2);
+          c.fill();
+          c.fillStyle = "#111";
+          c.beginPath();
+          c.arc(-6, 1, 1.5, 0, Math.PI * 2);
+          c.arc(6, 1, 1.5, 0, Math.PI * 2);
+          c.fill();
+          break;
+        }
+
+        // 8. Elektromos angolna (játékbeli alak)
+        case "eel": {
+          c.scale(1.15, 1.15);
+          c.strokeStyle = "#2a9d8f";
+          c.lineWidth = 11;
+          c.lineCap = "round";
+          c.beginPath();
+          for (let sx = -32; sx <= 26; sx += 6) {
+            const sy = Math.sin(sx * 0.15) * 5;
+            if (sx === -32) c.moveTo(sx, sy);
+            else c.lineTo(sx, sy);
+          }
+          c.stroke();
+
+          c.strokeStyle = "#e9c46a";
+          c.lineWidth = 3;
+          c.beginPath();
+          for (let sx = -26; sx <= 22; sx += 6) {
+            const sy = Math.sin(sx * 0.15) * 5;
+            if (sx === -26) c.moveTo(sx, sy);
+            else c.lineTo(sx, sy);
+          }
+          c.stroke();
+
+          c.fillStyle = "#111";
+          c.beginPath();
+          c.arc(22, -2, 2.5, 0, Math.PI * 2);
+          c.fill();
+          break;
+        }
+
+        // 9. Cápa (játékbeli alak, kicsinyítve)
+        case "shark": {
+          c.scale(0.95, 0.95);
+          c.translate(4, 5);
+          c.fillStyle = "#344e68";
+          c.beginPath();
+          c.moveTo(-34, 0);
+          c.lineTo(-56, -18);
+          c.lineTo(-46, 0);
+          c.lineTo(-56, 18);
+          c.closePath();
+          c.fill();
+          c.beginPath();
+          c.moveTo(-6, -16);
+          c.lineTo(-16, -36);
+          c.lineTo(8, -16);
+          c.closePath();
+          c.fill();
+          c.beginPath();
+          c.moveTo(2, 12);
+          c.lineTo(-10, 26);
+          c.lineTo(12, 12);
+          c.closePath();
+          c.fill();
+
+          c.fillStyle = "#5c7a99";
+          c.beginPath();
+          c.ellipse(0, 0, 38, 17, 0, 0, Math.PI * 2);
+          c.fill();
+
+          c.fillStyle = "#e8f1f5";
+          c.beginPath();
+          c.ellipse(4, 7, 30, 8, 0, 0, Math.PI);
+          c.fill();
+
+          c.strokeStyle = "#1d3557";
+          c.lineWidth = 2;
+          for (let gx = 6; gx <= 12; gx += 3) {
+            c.beginPath();
+            c.moveTo(gx, -4);
+            c.lineTo(gx, 4);
+            c.stroke();
+          }
+
+          c.fillStyle = "#ffffff";
+          c.beginPath();
+          c.moveTo(20, 5);
+          c.lineTo(24, 11);
+          c.lineTo(28, 5);
+          c.lineTo(32, 11);
+          c.lineTo(35, 5);
+          c.closePath();
+          c.fill();
+
+          c.fillStyle = "#ff2a2a";
+          c.beginPath();
+          c.arc(24, -5, 3.5, 0, Math.PI * 2);
+          c.fill();
+          break;
+        }
+
+        // Nehezítések: Bomba, Medúza, Örvény, Hínár, Buborékoszlop, Jégcsap, Metánbuborék
+        case "bomb": {
+          c.translate(-4, 6);
+          c.shadowColor = "#ff5b36"; c.shadowBlur = 12;
+          c.fillStyle = "#202020"; c.strokeStyle = "#ff5b36"; c.lineWidth = 3;
+          c.beginPath(); c.arc(0, 0, 19, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.shadowBlur = 0; c.strokeStyle = "#f6bd60"; c.lineWidth = 4;
+          c.beginPath(); c.moveTo(7, -14); c.quadraticCurveTo(13, -25, 20, -23); c.stroke();
+          c.fillStyle = "#ffea00"; c.beginPath(); c.arc(20, -23, 3.5, 0, Math.PI * 2); c.fill();
+          break;
+        }
+        case "jelly": {
+          c.translate(0, -8);
+          c.shadowColor = "#e88bff"; c.shadowBlur = 14;
+          c.fillStyle = "rgba(218,112,255,.88)";
+          c.beginPath(); c.arc(0, 0, 22, Math.PI, 0); c.lineTo(22, 9); c.lineTo(-22, 9); c.closePath(); c.fill();
+          c.shadowBlur = 0; c.strokeStyle = "#efb6ff"; c.lineWidth = 4;
+          for (let i = -2; i <= 2; i++) {
+            const lx = i * 8;
+            c.beginPath(); c.moveTo(lx, 8); c.quadraticCurveTo(lx, 20, lx, 30); c.stroke();
+          }
+          break;
+        }
+        case "vortex": {
+          for (let ring = 3; ring >= 1; ring--) {
+            c.strokeStyle = ring === 1 ? "#1b140e" : "#4a3b2c";
+            c.lineWidth = 4;
+            c.beginPath();
+            c.ellipse(0, 2, 34 * (ring / 3), 14 * (ring / 3), 0, 0, Math.PI * 1.65);
             c.stroke();
           }
           break;
         }
-        case "pelican": {
-          c.fillStyle = "#f8f9fa";
-          c.beginPath(); c.ellipse(-4, 0, 22, 15, -0.15, 0, Math.PI * 2); c.fill();
-          c.fillStyle = "#ffb703";
-          c.beginPath(); c.moveTo(14, -4); c.lineTo(42, 4); c.lineTo(14, 12); c.closePath(); c.fill();
-          break;
-        }
-        case "alligator": {
-          c.fillStyle = "#385e2a";
-          c.beginPath(); c.ellipse(-4, 4, 34, 12, 0, 0, Math.PI * 2); c.fill();
-          c.beginPath(); c.roundRect(14, -4, 28, 12, 5); c.fill();
-          c.fillStyle = "#fff";
-          [22, 30, 38].forEach(tx => { c.fillRect(tx, 6, 3, 5); });
-          break;
-        }
-        case "piranha": {
-          drawFish("#457b9d", "#1d3557");
-          c.fillStyle = "#fff";
-          [18, 23, 28].forEach(tx => {
-            c.beginPath(); c.moveTo(tx, 5); c.lineTo(tx + 2.5, 12); c.lineTo(tx + 5, 5); c.fill();
-          });
-          break;
-        }
-        case "angler": {
-          c.fillStyle = "#2b2d42";
-          c.beginPath(); c.ellipse(-4, 4, 26, 18, 0, 0, Math.PI * 2); c.fill();
-          c.strokeStyle = "#adb5bd"; c.lineWidth = 2.5;
-          c.beginPath(); c.moveTo(12, -12); c.quadraticCurveTo(34, -34, 34, -12); c.stroke();
-          c.fillStyle = "#fff3b0"; c.shadowColor = "#ffe66d"; c.shadowBlur = 12;
-          c.beginPath(); c.arc(34, -10, 5.5, 0, Math.PI * 2); c.fill();
-          break;
-        }
-        case "octopus": {
-          c.fillStyle = "#9d4edd";
-          c.beginPath(); c.arc(0, -6, 19, 0, Math.PI * 2); c.fill();
-          [-16, -6, 6, 16].forEach(tx => {
-            c.strokeStyle = "#7b2cbf"; c.lineWidth = 5;
-            c.beginPath(); c.moveTo(tx, 8); c.quadraticCurveTo(tx * 1.3, 22, tx * 0.8, 32); c.stroke();
-          });
-          break;
-        }
-        case "eel": {
-          c.strokeStyle = "#ffe600"; c.lineWidth = 7; c.lineCap = "round";
-          c.beginPath();
-          c.moveTo(-36, 4); c.quadraticCurveTo(-12, -22, 8, 2); c.quadraticCurveTo(24, 20, 38, -2);
-          c.stroke();
-          break;
-        }
-        case "shark": {
-          drawFish("#5c7a99", "#344e68");
-          c.fillStyle = "#344e68";
-          c.beginPath(); c.moveTo(-6, -14); c.lineTo(-16, -34); c.lineTo(8, -14); c.closePath(); c.fill();
-          c.fillStyle = "#ff2a2a"; c.beginPath(); c.arc(17, -4, 3.2, 0, Math.PI * 2); c.fill();
-          break;
-        }
-        case "bomb": {
-          c.shadowColor = "#ff5b36"; c.shadowBlur = 12;
-          c.fillStyle = "#202020"; c.strokeStyle = "#ff5b36"; c.lineWidth = 3;
-          c.beginPath(); c.arc(0, 5, 21, 0, Math.PI * 2); c.fill(); c.stroke();
-          c.shadowBlur = 0; c.strokeStyle = "#f6bd60"; c.lineWidth = 4;
-          c.beginPath(); c.moveTo(8, -14); c.quadraticCurveTo(18, -27, 28, -23); c.stroke();
-          break;
-        }
-        case "jelly": {
-          c.shadowColor = "#e88bff"; c.shadowBlur = 12;
-          c.fillStyle = "rgba(218,112,255,.9)";
-          c.beginPath(); c.arc(0, -4, 22, Math.PI, 0); c.lineTo(22, 8); c.lineTo(-22, 8); c.closePath(); c.fill();
-          c.strokeStyle = "#efb6ff"; c.lineWidth = 3;
-          [-12, 0, 12].forEach(lx => {
-            c.beginPath(); c.moveTo(lx, 8); c.lineTo(lx, 28); c.stroke();
-          });
-          break;
-        }
-        case "vortex": {
-          c.strokeStyle = "#3b2c1e"; c.lineWidth = 4;
-          [32, 22, 13, 6].forEach(r => {
-            c.beginPath(); c.ellipse(0, 2, r, r * 0.45, 0, 0, Math.PI * 1.75); c.stroke();
-          });
-          break;
-        }
         case "seaweed": {
-          c.strokeStyle = "#2d6a4f"; c.lineWidth = 6; c.lineCap = "round";
-          [-18, 0, 18].forEach((sx, i) => {
+          c.strokeStyle = "#3a5a20"; c.lineWidth = 4; c.lineCap = "round";
+          for (let i = -3; i <= 3; i++) {
+            const ox = i * 11;
+            const sway = Math.sin(i) * 6 - 6;
             c.beginPath();
-            c.moveTo(sx, 32);
-            c.quadraticCurveTo(sx + (i % 2 ? 12 : -12), 0, sx + (i % 2 ? -8 : 8), -30);
+            c.moveTo(ox, 28);
+            c.quadraticCurveTo(ox + sway, 0, ox + sway * 1.2, -28);
             c.stroke();
-          });
+          }
           break;
         }
         case "bubbles": {
-          c.fillStyle = "rgba(144,224,239,0.55)"; c.strokeStyle = "#caf0f8"; c.lineWidth = 2;
-          [[-14, 18, 9], [12, 6, 12], [-6, -16, 7], [16, -24, 5]].forEach(([bx, by, br]) => {
-            c.beginPath(); c.arc(bx, by, br, 0, Math.PI * 2); c.fill(); c.stroke();
+          const grad = c.createLinearGradient(0, 44, 0, -44);
+          grad.addColorStop(0, "rgba(173, 232, 244, 0.35)");
+          grad.addColorStop(1, "rgba(173, 232, 244, 0.08)");
+          c.fillStyle = grad;
+          c.fillRect(-26, -44, 52, 88);
+          c.fillStyle = "rgba(255, 255, 255, 0.75)";
+          [[-12, 22, 4], [10, 10, 5], [-6, -6, 3.5], [12, -20, 4.5], [0, -32, 3]].forEach(([bx, by, br]) => {
+            c.beginPath(); c.arc(bx, by, br, 0, Math.PI * 2); c.fill();
           });
           break;
         }
         case "icicle": {
-          c.fillStyle = "#90e0ef"; c.strokeStyle = "#caf0f8"; c.lineWidth = 2;
-          [[-18, -24, 10, 32], [0, -30, 14, 56], [18, -20, 9, 28]].forEach(([ix, iy, w, h]) => {
-            c.beginPath(); c.moveTo(ix - w / 2, iy); c.lineTo(ix + w / 2, iy); c.lineTo(ix, iy + h); c.closePath();
-            c.fill(); c.stroke();
-          });
+          c.shadowColor = "#90e0ef"; c.shadowBlur = 10;
+          const grad = c.createLinearGradient(0, -34, 0, 34);
+          grad.addColorStop(0, "#ffffff");
+          grad.addColorStop(0.5, "#ade8f4");
+          grad.addColorStop(1, "#48cae4");
+          c.fillStyle = grad;
+          c.beginPath();
+          c.moveTo(-12, -34); c.lineTo(12, -34); c.lineTo(0, 34); c.closePath();
+          c.fill();
+          c.strokeStyle = "#caf0f8"; c.lineWidth = 1.5; c.stroke();
           break;
         }
         case "methane": {
-          c.fillStyle = "#343a40"; c.strokeStyle = "#74c69d"; c.lineWidth = 2.5;
+          c.fillStyle = "rgba(18, 18, 22, 0.88)";
+          c.strokeStyle = "#5c6b52";
+          c.lineWidth = 2.5;
           c.beginPath(); c.arc(0, 0, 20, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.fillStyle = "rgba(180, 210, 170, 0.45)";
+          c.beginPath(); c.arc(-6.5, -6.5, 5, 0, Math.PI * 2); c.fill();
           break;
         }
       }
@@ -6300,9 +6645,35 @@
         return `<section class="book-page ${sideClass} empty-page"></section>`;
       }
 
-      const visualHtml = entry.art && !entry.locked
-        ? `<div class="book-canvas-wrap"><canvas class="book-entry-canvas" data-book-art="${entry.art}" id="bookArt_${sideClass}_${idx}" width="140" height="96"></canvas></div>`
-        : `<div class="book-entry-emoji">${entry.icon}</div>`;
+      let visualHtml = `<div class="book-entry-emoji">${entry.icon}</div>`;
+
+      if (!entry.locked) {
+        if (entry.art === "bubbles") {
+          visualHtml = `
+            <div class="book-canvas-wrap">
+              <canvas class="book-entry-canvas book-anim-canvas" data-book-anim="bubbleStickman" id="bookAnim_${sideClass}_${idx}" width="160" height="128"></canvas>
+            </div>
+          `;
+        } else if (entry.art === "seaweed") {
+          visualHtml = `
+            <div class="book-canvas-wrap">
+              <canvas class="book-entry-canvas book-anim-canvas" data-book-anim="seaweedSlow" id="bookAnim_${sideClass}_${idx}" width="160" height="128"></canvas>
+            </div>
+          `;
+        } else if (entry.art === "bomb") {
+          visualHtml = `
+            <div class="book-canvas-wrap">
+              <canvas class="book-entry-canvas book-anim-canvas" data-book-anim="bombBlast" id="bookAnim_${sideClass}_${idx}" width="160" height="128"></canvas>
+            </div>
+          `;
+        } else if (entry.art) {
+          visualHtml = `
+            <div class="book-canvas-wrap">
+              <canvas class="book-entry-canvas" data-book-art="${entry.art}" id="bookArt_${sideClass}_${idx}" width="140" height="96"></canvas>
+            </div>
+          `;
+        }
+      }
 
       const quoteHtml = entry.quote
         ? `<blockquote class="book-entry-quote">${entry.quote}</blockquote>`
@@ -6317,8 +6688,410 @@
           <p class="book-entry-desc">${entry.desc}</p>
         </section>
       `;
-    
-    }function renderCollectionBook(flipDir = "") {
+    }
+    const bookSeaweedState = new WeakMap();
+
+    function getSeaweedSlowState(canvasEl) {
+      let state = bookSeaweedState.get(canvasEl);
+      if (!state) {
+        state = {
+          stickX: -24,
+          lastT: null
+        };
+        bookSeaweedState.set(canvasEl, state);
+      }
+      return state;
+    }
+    const bookBombState = new WeakMap();
+
+    function getBombBlastState(canvasEl) {
+      let state = bookBombState.get(canvasEl);
+      if (!state) {
+        state = {
+          stickX: -18,
+          lastT: null,
+          blastUntil: 0,
+          cooldownUntil: 0,
+          particles: []
+        };
+        bookBombState.set(canvasEl, state);
+      }
+      return state;
+    }
+
+    function drawBombBlastFrame(canvasEl, t) {
+      const c = canvasEl.getContext("2d");
+      const w = canvasEl.width;
+      const h = canvasEl.height;
+      const state = getBombBlastState(canvasEl);
+
+      if (state.lastT === null) state.lastT = t;
+      const dt = Math.min(40, Math.max(0, t - state.lastT));
+      state.lastT = t;
+
+      const bombX = w * 0.62;
+      const bombY = h * 0.62;
+      const bombR = 16;
+
+      state.stickX += (52 * dt) / 1000;
+      if (state.stickX > w + 22) state.stickX = -22;
+
+      if (Math.abs(state.stickX - bombX) < bombR + 12 && t > state.cooldownUntil) {
+        state.blastUntil = t + 650;
+        state.cooldownUntil = t + 1900;
+        const colors = ["#ff5b36", "#ff9f1c", "#ffe600", "#ff2a2a"];
+        for (let i = 0; i < 16; i++) {
+          const ang = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.3;
+          const spd = 1.1 + Math.random() * 2.2;
+          state.particles.push({
+            x: bombX,
+            y: bombY,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 1,
+            color: colors[i % colors.length]
+          });
+        }
+      }
+
+      const isBlasting = t < state.blastUntil;
+
+      c.clearRect(0, 0, w, h);
+
+      c.save();
+      const shake = isBlasting ? Math.sin(t * 0.08) * 2.5 : 0;
+      c.translate(bombX + shake, bombY);
+      c.shadowColor = "#ff5b36";
+      c.shadowBlur = isBlasting ? 18 : 10;
+      c.fillStyle = "#202020";
+      c.strokeStyle = "#ff5b36";
+      c.lineWidth = 2.5;
+      c.beginPath();
+      c.arc(0, 0, bombR, 0, Math.PI * 2);
+      c.fill();
+      c.stroke();
+
+      c.shadowBlur = 0;
+      c.strokeStyle = "#f6bd60";
+      c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(5, -10);
+      c.quadraticCurveTo(10, -19, 15, -17);
+      c.stroke();
+
+      c.fillStyle = Math.floor(t / 200) % 2 === 0 ? "#ffea00" : "#ff4500";
+      c.beginPath();
+      c.arc(15, -17, 3, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+
+      const bob = Math.sin(t * 0.008) * 2.5;
+      c.save();
+      c.translate(state.stickX, bombY + bob);
+      c.scale(0.62, 0.62);
+      c.lineCap = "round";
+      c.lineJoin = "round";
+      c.strokeStyle = isBlasting ? "#ff6b6b" : "#f59e0b";
+      c.lineWidth = 3;
+      c.beginPath();
+      c.arc(0, -16, 8, 0, Math.PI * 2);
+      c.moveTo(0, -8);
+      c.lineTo(0, 11);
+      c.moveTo(0, -2);
+      c.lineTo(-10, -9);
+      c.moveTo(0, -2);
+      c.lineTo(10, -9);
+      c.moveTo(0, 11);
+      c.lineTo(-8, 25);
+      c.moveTo(0, 11);
+      c.lineTo(8, 25);
+      c.stroke();
+      c.restore();
+
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 0.04;
+        if (p.life <= 0) {
+          state.particles.splice(i, 1);
+          continue;
+        }
+        c.globalAlpha = Math.max(0, p.life);
+        c.fillStyle = p.color;
+        c.beginPath();
+        c.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
+        c.fill();
+      }
+      c.globalAlpha = 1;
+
+      if (isBlasting) {
+        c.save();
+        c.fillStyle = "#ff4d4d";
+        c.font = "bold 13px Arial, sans-serif";
+        c.textAlign = "center";
+        c.fillText("-1 ❤️", bombX, bombY - 30);
+        c.restore();
+      }
+    }
+
+    function drawSeaweedSlowFrame(canvasEl, t) {
+      const c = canvasEl.getContext("2d");
+      const w = canvasEl.width;
+      const h = canvasEl.height;
+      const state = getSeaweedSlowState(canvasEl);
+
+      if (state.lastT === null) state.lastT = t;
+      const dt = Math.min(40, Math.max(0, t - state.lastT));
+      state.lastT = t;
+
+      const field = {
+        x: w * 0.54,
+        y: h * 0.62,
+        radius: Math.min(w, h) * 0.36
+      };
+
+      const dist = Math.hypot(state.stickX - field.x, field.y - field.y);
+      const inField = Math.abs(state.stickX - field.x) < field.radius * 0.92;
+      const speedPxPerSec = inField ? 20 : 88;
+
+      state.stickX += (speedPxPerSec * dt) / 1000;
+      if (state.stickX > w + 24) state.stickX = -24;
+
+      c.clearRect(0, 0, w, h);
+
+      // Játékbeli hínármező (aura + 7 hullámzó szál)
+      c.save();
+      c.translate(field.x, field.y);
+
+      const aura = c.createRadialGradient(0, 0, 5, 0, 0, field.radius);
+      aura.addColorStop(0, inField ? "rgba(62, 118, 38, 0.58)" : "rgba(45, 85, 30, 0.45)");
+      aura.addColorStop(1, "rgba(45, 85, 30, 0.05)");
+      c.fillStyle = aura;
+      c.beginPath();
+      c.arc(0, 0, field.radius, 0, Math.PI * 2);
+      c.fill();
+
+      const timeSec = t / 400;
+      c.strokeStyle = "#3a5a20";
+      c.lineWidth = 3.2;
+      c.lineCap = "round";
+      const strandH = field.radius * 0.75;
+      for (let i = -3; i <= 3; i++) {
+        const offsetX = i * (field.radius * 0.22);
+        const sway = Math.sin(timeSec + i) * 6 - 6;
+        c.beginPath();
+        c.moveTo(offsetX, strandH * 0.6);
+        c.quadraticCurveTo(offsetX + sway, 0, offsetX + sway * 1.2, -strandH * 0.6);
+        c.stroke();
+      }
+      c.restore();
+
+      // Stickman (szöveg nélkül, lassulási ívekkel a hínárban)
+      const legPhase = t * (inField ? 0.005 : 0.017);
+      const legSwing = Math.sin(legPhase) * (inField ? 2.5 : 7.5);
+      const bob = Math.sin(t * (inField ? 0.004 : 0.01)) * (inField ? 1.5 : 3);
+      const stickY = field.y + bob;
+
+      c.save();
+      c.translate(state.stickX, stickY);
+      c.scale(0.62, 0.62);
+      c.lineCap = "round";
+      c.lineJoin = "round";
+
+      if (inField) {
+        c.strokeStyle = "rgba(180, 225, 110, 0.65)";
+        c.lineWidth = 2.4;
+        for (const r of [18, 26]) {
+          c.beginPath();
+          c.arc(-3, 2, r, Math.PI * 0.72, Math.PI * 1.28);
+          c.stroke();
+        }
+      }
+
+      c.strokeStyle = inField ? "#b7e4c7" : "#f5f5f5";
+      c.lineWidth = 3.2;
+
+      c.beginPath();
+      c.arc(0, -18, 8.5, 0, Math.PI * 2);
+      c.moveTo(0, -9.5);
+      c.lineTo(0, 11);
+      c.moveTo(0, -3);
+      c.lineTo(-10, -10);
+      c.moveTo(0, -3);
+      c.lineTo(10, -10);
+      c.moveTo(0, 11);
+      c.lineTo(-9 - legSwing * 0.5, 25);
+      c.moveTo(0, 11);
+      c.lineTo(9 + legSwing * 0.5, 25);
+      c.stroke();
+
+      c.restore();
+    }
+
+    let bookAnimRafId = null;
+    const bookBubbleColumnState = new WeakMap();
+
+    function stopCollectionBookAnimations() {
+      if (bookAnimRafId !== null) {
+        cancelAnimationFrame(bookAnimRafId);
+        bookAnimRafId = null;
+      }
+    }
+
+    function getBubbleColumnState(canvasEl) {
+      let state = bookBubbleColumnState.get(canvasEl);
+      if (!state) {
+        const colW = 72;
+        state = {
+          colW,
+          bubbles: Array.from({ length: 16 }, (_, i) => ({
+            xOffset: (Math.random() - 0.5) * (colW - 14),
+            y: Math.random() * canvasEl.height,
+            r: 2 + Math.random() * 4,
+            speed: 0.8 + Math.random() * 1.2,
+            phase: i * 0.7
+          }))
+        };
+        bookBubbleColumnState.set(canvasEl, state);
+      }
+      return state;
+    }
+
+
+    function drawBubbleStickmanFrame(canvasEl, t) {
+      const c = canvasEl.getContext("2d");
+      const w = canvasEl.width;
+      const h = canvasEl.height;
+      const state = getBubbleColumnState(canvasEl);
+      const colX = w / 2;
+      const colW = state.colW;
+
+      c.clearRect(0, 0, w, h);
+
+      const grad = c.createLinearGradient(0, h, 0, 0);
+      grad.addColorStop(0, "rgba(144, 224, 239, 0.30)");
+      grad.addColorStop(0.5, "rgba(173, 232, 244, 0.14)");
+      grad.addColorStop(1, "rgba(202, 240, 248, 0.04)");
+      c.fillStyle = grad;
+      c.fillRect(colX - colW / 2, 0, colW, h);
+
+      c.strokeStyle = "rgba(202, 240, 248, 0.28)";
+      c.lineWidth = 1.2;
+      c.beginPath();
+      c.moveTo(colX - colW / 2, 0);
+      c.lineTo(colX - colW / 2, h);
+      c.moveTo(colX + colW / 2, 0);
+      c.lineTo(colX + colW / 2, h);
+      c.stroke();
+
+      for (const b of state.bubbles) {
+        b.y -= b.speed;
+        if (b.y < -10) {
+          b.y = h + 10;
+          b.xOffset = (Math.random() - 0.5) * (colW - 14);
+        }
+        const bx = colX + b.xOffset + Math.sin(t * 0.004 + b.phase) * 3.5;
+        c.fillStyle = "rgba(255, 255, 255, 0.68)";
+        c.beginPath();
+        c.arc(bx, b.y, b.r, 0, Math.PI * 2);
+        c.fill();
+      }
+
+      const sway = Math.sin(t * 0.005) * 3.5;
+      const kick = Math.sin(t * 0.01) * 4;
+      const cycle = ((t * 0.032) % (h + 64)) - 32;
+      const stickY = h - cycle;
+
+      c.save();
+      c.translate(colX + sway, stickY);
+      c.scale(0.72, 0.72);
+      c.lineCap = "round";
+      c.lineJoin = "round";
+
+      c.strokeStyle = "#22c55e";
+      c.lineWidth = 3;
+      c.beginPath();
+      c.arc(0, -18, 9, 0, Math.PI * 2);
+      c.stroke();
+
+      c.strokeStyle = "#fde047";
+      c.lineWidth = 2;
+      c.beginPath();
+      c.ellipse(0, -32, 9, 2.8, 0, 0, Math.PI * 2);
+      c.stroke();
+
+      c.strokeStyle = "#22c55e";
+      c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(0, -9);
+      c.lineTo(0, 12);
+      c.moveTo(0, -3);
+      c.lineTo(-11, -11);
+      c.moveTo(0, -3);
+      c.lineTo(12, -9);
+      c.stroke();
+
+      c.strokeStyle = "#d4a373";
+      c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(15, -21);
+      c.lineTo(15, -1);
+      c.moveTo(9, -15);
+      c.lineTo(21, -15);
+      c.stroke();
+
+      const leftFootY = 26 + kick * 0.4;
+      const rightFootY = 26 - kick * 0.4;
+
+      c.strokeStyle = "#22c55e";
+      c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(0, 12);
+      c.lineTo(-8, leftFootY);
+      c.moveTo(0, 12);
+      c.lineTo(8, rightFootY);
+      c.stroke();
+
+      c.fillStyle = "#e5e7eb";
+      c.strokeStyle = "#334155";
+      c.lineWidth = 1.2;
+      for (const [fx, fy] of [[-12, leftFootY], [5, rightFootY]]) {
+        c.beginPath();
+        c.roundRect(fx, fy - 3, 10, 6, 2);
+        c.fill();
+        c.stroke();
+      }
+
+      c.restore();
+    }
+
+   function startCollectionBookAnimations(spreadEl) {
+      stopCollectionBookAnimations();
+      if (!spreadEl) return;
+
+      const animCanvases = [...spreadEl.querySelectorAll("canvas[data-book-anim]")];
+      if (!animCanvases.length) return;
+
+      const tick = (t) => {
+        const screen = document.getElementById("collection-screen");
+        if (!screen || screen.hidden || !spreadEl.isConnected) {
+          stopCollectionBookAnimations();
+          return;
+        }
+        for (const c of animCanvases) {
+          const animType = c.dataset.bookAnim;
+          if (animType === "bubbleStickman") drawBubbleStickmanFrame(c, t);
+          else if (animType === "seaweedSlow") drawSeaweedSlowFrame(c, t);
+          else if (animType === "bombBlast") drawBombBlastFrame(c, t);
+        }
+        bookAnimRafId = requestAnimationFrame(tick);
+      };
+
+      bookAnimRafId = requestAnimationFrame(tick);
+    }
+
+    function renderCollectionBook(flipDir = "") {
       const spreads = getBookSpreads();
       if (!spreads.length) return;
 
@@ -6342,7 +7115,9 @@
         spreadEl.querySelectorAll("canvas[data-book-art]").forEach(c => {
           drawBookEntryCanvas(c, c.dataset.bookArt);
         });
+
       }
+      startCollectionBookAnimations(spreadEl);
 
       const counterEl = document.getElementById("bookPageCounter");
       if (counterEl) {
