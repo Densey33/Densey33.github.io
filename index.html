@@ -1975,6 +1975,20 @@
       transform: rotate(360deg);
       scale: 1;
     }
+    #leaderboard-screen[hidden] {
+      display: none !important;
+    }
+
+    #leaderboard-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.55);
+      pointer-events: auto;
+      }
 
 
   </style>
@@ -2029,7 +2043,7 @@
         <button type="button" id="shopButton">Shop</button>
         <button type="button" id="collectionButton">Gyűjtemény</button>
         <button type="button" id="settingsButton">⚙️ Settings</button>
-        <button type="button" id="leaderboardButton" disabled title="Hamarosan elérhető!">🔒 Rangsor (Zárolva)</button>
+        <button type="button" id="leaderboardButton" >🔒 Rangsor </button>
       </div>
     </div>
 
@@ -2630,9 +2644,11 @@
     }
 
     function resizeCanvas() {
+      
       width = window.innerWidth;
       height = window.innerHeight;
-      const ratio = window.devicePixelRatio || 1;
+      const maxDpr = isMobile() ? 1.5 : 2;
+      const ratio = Math.min(window.devicePixelRatio || 1, maxDpr);
 
       canvas.width = width * ratio;
       canvas.height = height * ratio;
@@ -2848,8 +2864,10 @@
           ctx.translate(this.x, this.y);
           if (this.velocityX < 0) ctx.scale(-1, 1);
 
-          ctx.shadowColor = "#ffd700";
-          ctx.shadowBlur = 18;
+         if (!isMobile()) {
+            ctx.shadowColor = "#ffd700";
+            ctx.shadowBlur = 18;
+          }
           ctx.fillStyle = "#ffd700";
 
           ctx.beginPath();
@@ -4244,7 +4262,102 @@
         const count = type === "mixed" ? 5 : 8;
         for (let i = 0; i < count; i++) jellyfish.push(createJellyfish(i));
       }
+      applySpawnSafetyForCurrentLevel();
     }
+
+    const SPAWN_SAFE_RADIUS = 170;      // px (1v1-ben mindkét játékoshoz mérjük)
+const SPAWN_GRACE_MS = 1600;        // kezdő sebzésvédelem (ms)
+let levelSpawnProtectedUntil = 0;
+
+function getSpawnAnchors() {
+  const activeCount = gameMode === "single" ? 1 : 2;
+  const anchors = [];
+  for (let i = 0; i < activeCount; i++) {
+    const p = players[i];
+    if (p && typeof p.x === "number" && typeof p.y === "number") {
+      anchors.push({ x: p.x, y: p.y });
+    }
+  }
+  if (!anchors.length) {
+    anchors.push({ x: width / 2, y: height / 2 });
+  }
+  return anchors;
+}
+
+function isFarFromPlayers(x, y, minDist = SPAWN_SAFE_RADIUS) {
+  const anchors = getSpawnAnchors();
+  return anchors.every(a => Math.hypot(x - a.x, y - a.y) >= minDist);
+}
+
+function pickSafeSpawnPosition(margin = 40, minDist = SPAWN_SAFE_RADIUS, maxTries = 40) {
+  const w = Math.max(1, width - margin * 2);
+  const h = Math.max(1, height - margin * 2);
+
+  for (let i = 0; i < maxTries; i++) {
+    const x = margin + Math.random() * w;
+    const y = margin + Math.random() * h;
+    if (isFarFromPlayers(x, y, minDist)) return { x, y };
+  }
+
+  // Fallback: a játékos(ok)tól legtávolabbi sarok/pont
+  const anchors = getSpawnAnchors();
+  const candidates = [
+    { x: margin, y: margin },
+    { x: width - margin, y: margin },
+    { x: margin, y: height - margin },
+    { x: width - margin, y: height - margin }
+  ];
+  candidates.sort((a, b) => {
+    const da = Math.min(...anchors.map(p => Math.hypot(a.x - p.x, a.y - p.y)));
+    const db = Math.min(...anchors.map(p => Math.hypot(b.x - p.x, b.y - p.y)));
+    return db - da;
+  });
+  return candidates[0];
+}
+
+function pushHazardsAwayFromPlayers(list, minDist = SPAWN_SAFE_RADIUS) {
+  if (!Array.isArray(list)) return;
+  const anchors = getSpawnAnchors();
+
+  for (const item of list) {
+    if (!item || typeof item.x !== "number" || typeof item.y !== "number") continue;
+
+    for (const a of anchors) {
+      const dx = item.x - a.x;
+      const dy = item.y - a.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < minDist) {
+        const angle = dist > 0.001 ? Math.atan2(dy, dx) : Math.random() * Math.PI * 2;
+        const nx = Math.min(Math.max(30, a.x + Math.cos(angle) * minDist), Math.max(30, width - 30));
+        const ny = Math.min(Math.max(30, a.y + Math.sin(angle) * minDist), Math.max(30, height - 30));
+        item.x = nx;
+        item.y = ny;
+      }
+    }
+  }
+}
+      function applySpawnSafetyForCurrentLevel() {
+      levelSpawnProtectedUntil = performance.now() + SPAWN_GRACE_MS;
+
+      const hazardLists = [
+      bombs,
+      jellyfish,
+      crabs,
+      pufferFishes,
+      pelicans,
+      alligators,
+      predatorFishes,
+      anglerFishes,
+      inkOctopuses,
+      electricEels,
+      sharks,
+      icicles,
+      mudVortexes
+      ];
+
+      hazardLists.forEach(list => pushHazardsAwayFromPlayers(list, SPAWN_SAFE_RADIUS));
+      }
+
 
     function resetRareFishes() {
       rareFishes.length = 0;
@@ -5020,6 +5133,7 @@
     }
     function checkHazardCollisions() {
       if (gameMode === "versus") return;
+       if (performance.now() < levelSpawnProtectedUntil) return;
 
       const now = performance.now();
       const type = levels[currentLevel].type;
@@ -5626,6 +5740,12 @@
         showMessage(`Pálya teljesítve! 🎉<br>${rewardText}`);
       } else if (!success && gameMode !== "versus") {
         saveProgress();
+        submitOnlineScore({
+        mode: gameMode,
+        levelIndex: currentLevel,
+        score: gameMode === "versus" ? Math.max(playerScores[0], playerScores[1]) : score,
+        timeMs: typeof levelElapsedMs === "number" ? levelElapsedMs : 0
+      });
         showMessage(reason || "Pálya sikertelen!");
       } else if (gameMode === "versus") {
         saveProgress();
@@ -5647,7 +5767,74 @@
         if (gameOver) showLevelScreen();
       }, 1800);
     }
+    async function renderLeaderboard() {
+  const listEl = document.getElementById("leaderboardList");
+  if (!listEl) return;
 
+  listEl.innerHTML = "<p>Ranglista betöltése...</p>";
+
+  try {
+    const res = await fetch(`${FIREBASE_DB_URL}/leaderboard.json`);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+
+    const raw = await res.json();
+    const rows = raw ? Object.values(raw) : [];
+
+    rows.sort((a, b) => (b.score - a.score) || (a.timeMs - b.timeMs));
+    const top = rows.slice(0, 15);
+
+    if (!top.length) {
+      listEl.innerHTML = "<p>Még nincs beküldött eredmény.</p>";
+      return;
+    }
+
+    listEl.innerHTML = top.map((r, i) => {
+      const name = String(r.playerName || "Névtelen").replace(/</g, "<");
+      const level = Number(r.level) || 1;
+      const score = Number(r.score) || 0;
+      const sec = ((Number(r.timeMs) || 0) / 1000).toFixed(1);
+
+      return `
+        <div class="leaderboard-row">
+          <strong>#${i + 1}</strong> ${name} —
+          <span>${level}. pálya</span> ·
+          <strong>${score} pont</strong> ·
+          <span>${sec} mp</span>
+        </div>
+      `;
+    }).join("");
+  } catch (_) {
+    listEl.innerHTML = "<p>Nem sikerült elérni az online ranglistát.</p>";
+  }
+}
+function getSavedPlayerName() {
+  try {
+    return (localStorage.getItem("underwaterFishyPlayerName") || "").trim() || "Névtelen";
+  } catch (_) {
+    return "Névtelen";
+  }
+}
+
+async function submitOnlineScore({ mode, levelIndex, score, timeMs }) {
+  if (!Number.isFinite(score) || score <= 0) return;
+
+  const entry = {
+    playerName: getSavedPlayerName().slice(0, 16),
+    mode,
+    level: levelIndex + 1,
+    score: Math.round(score),
+    timeMs: Math.max(0, Math.round(timeMs || 0)),
+    createdAt: Date.now()
+  };
+
+  try {
+    await fetch(`${FIREBASE_DB_URL}/leaderboard.json`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(entry)
+    });
+  } catch (_) {}
+}
         function startCountdown(expectedRunId) {
       document.getElementById("touchControls").style.visibility = "visible";
       clearTimeout(countdownTimeout);
@@ -5757,6 +5944,27 @@
 
       if (musicEnabled) music.play().catch(() => {});
       startCountdown(gameRunId);
+      function applySpawnSafetyForCurrentLevel() {
+  levelSpawnProtectedUntil = performance.now() + SPAWN_GRACE_MS;
+
+  // Ha külön tömbökben tárolod az elemeket, add hozzá a sajátjaidat:
+  const hazardLists = [
+    typeof bombs !== "undefined" ? bombs : null,
+    typeof jellyfish !== "undefined" ? jellyfish : null,
+    typeof piranhas !== "undefined" ? piranhas : null,
+    typeof sharks !== "undefined" ? sharks : null,
+    typeof alligators !== "undefined" ? alligators : null,
+    typeof crabs !== "undefined" ? crabs : null,
+    typeof puffers !== "undefined" ? puffers : null,
+    typeof eels !== "undefined" ? eels : null,
+    typeof octopuses !== "undefined" ? octopuses : null,
+    typeof icicles !== "undefined" ? icicles : null,
+    typeof whirlpools !== "undefined" ? whirlpools : null
+  ].filter(Boolean);
+
+  hazardLists.forEach(list => pushHazardsAwayFromPlayers(list, SPAWN_SAFE_RADIUS));
+}
+
     }
 
     function resetGame() {
@@ -5801,6 +6009,27 @@
       document.getElementById("pauseResume").textContent = "⏸️";
       if (musicEnabled) music.play().catch(() => {});
       startCountdown(gameRunId);
+      function applySpawnSafetyForCurrentLevel() {
+  levelSpawnProtectedUntil = performance.now() + SPAWN_GRACE_MS;
+
+  // Ha külön tömbökben tárolod az elemeket, add hozzá a sajátjaidat:
+  const hazardLists = [
+    typeof bombs !== "undefined" ? bombs : null,
+    typeof jellyfish !== "undefined" ? jellyfish : null,
+    typeof piranhas !== "undefined" ? piranhas : null,
+    typeof sharks !== "undefined" ? sharks : null,
+    typeof alligators !== "undefined" ? alligators : null,
+    typeof crabs !== "undefined" ? crabs : null,
+    typeof puffers !== "undefined" ? puffers : null,
+    typeof eels !== "undefined" ? eels : null,
+    typeof octopuses !== "undefined" ? octopuses : null,
+    typeof icicles !== "undefined" ? icicles : null,
+    typeof whirlpools !== "undefined" ? whirlpools : null
+  ].filter(Boolean);
+
+  hazardLists.forEach(list => pushHazardsAwayFromPlayers(list, SPAWN_SAFE_RADIUS));
+}
+
     }
 
     function stopCurrentGame() {
@@ -8988,6 +9217,43 @@ document.addEventListener("click", (e) => {
         }
       });
     })();
+    document.getElementById("touchControls").style.visibility = "hidden";
+    // ... többi gomb addEventListener-je ...
+
+    document.getElementById("saveNameButton")?.addEventListener("click", () => {
+      const input = document.getElementById("playerNameInput");
+      const clean = (input?.value || "").trim().slice(0, 16) || "Névtelen";
+      try { localStorage.setItem("underwaterFishyPlayerName", clean); } catch (_) {}
+      const info = document.getElementById("currentPlayerInfo");
+      if (info) info.textContent = `Jelenlegi név: ${clean}`;
+    });
+
+    document.getElementById("leaderboardButton")?.addEventListener("click", () => {
+      hidePanels();
+      document.getElementById("leaderboard-screen").hidden = false;
+      renderLeaderboard();
+    });
+      const leaderboardScreen = document.getElementById("leaderboard-screen");
+
+    document.getElementById("leaderboardButton")?.addEventListener("click", () => {
+      if (typeof hidePanels === "function") hidePanels();
+      if (leaderboardScreen) {
+        leaderboardScreen.hidden = false;
+        leaderboardScreen.style.display = "flex";
+      }
+      renderLeaderboard();
+    });
+
+    document.getElementById("leaderboardBackButton")?.addEventListener("click", () => {
+      if (leaderboardScreen) {
+        leaderboardScreen.hidden = true;
+        leaderboardScreen.style.display = "none";
+      }
+      if (typeof showMenu === "function") showMenu();
+    });
+
+
+
 
     buildAccessorySelectors();
     loadProgress();
@@ -9000,8 +9266,7 @@ document.addEventListener("click", (e) => {
     checkBonusUnlock();
     renderShop();
     selectMode("single");
-    document.getElementById("touchControls").style.visibility = "hidden";
-
+    
   </script>
 </body>
 </html>
