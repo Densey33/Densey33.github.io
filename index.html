@@ -2043,7 +2043,7 @@
         <button type="button" id="shopButton">Shop</button>
         <button type="button" id="collectionButton">Gyűjtemény</button>
         <button type="button" id="settingsButton">⚙️ Settings</button>
-        <button type="button" id="leaderboardButton" >🔒 Rangsor </button>
+        <button type="button" id="leaderboardButton" >🏆Rangsor🏆 </button>
       </div>
     </div>
 
@@ -5767,16 +5767,15 @@ function pushHazardsAwayFromPlayers(list, minDist = SPAWN_SAFE_RADIUS) {
         if (gameOver) showLevelScreen();
       }, 1800);
     }
-    const FIREBASE_DB_URL = "https://underwater-fishy-game-default-rtdb.europe-west1.firebasedatabase.app";
-    async function renderLeaderboard() {
+const FIREBASE_DB_URL = "https://underwater-fishy-game-default-rtdb.europe-west1.firebasedatabase.app";    async function renderLeaderboard() {
   const listEl = document.getElementById("leaderboardList");
   if (!listEl) return;
 
   listEl.innerHTML = "<p>Ranglista betöltése...</p>";
 
   try {
-    const res = await fetch(`${FIREBASE_DB_URL}leaderboard.json`);
-    if (!res.ok) throw new Error("HTTP " + res.status);
+const res = await fetch(`${FIREBASE_DB_URL}/leaderboard.json`);    
+if (!res.ok) throw new Error("HTTP " + res.status);
 
     const raw = await res.json();
     const rows = raw ? Object.values(raw) : [];
