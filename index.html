@@ -1817,6 +1817,166 @@
       max-width: 310px;
     }
 
+        .briefing-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2900;
+      display: grid;
+      place-items: center;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+    }
+
+    .briefing-backdrop[hidden] {
+      display: none;
+    }
+
+        .briefing-card {
+      position: relative;
+      width: min(620px, 94vw);
+      min-height: min(500px, 84vh);
+      aspect-ratio: auto;
+      padding: 22px 22px 72px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #0f172a 0%, #091326 100%);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .briefing-tag {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #7dd3fc;
+      text-transform: uppercase;
+    }
+
+    .briefing-title {
+      margin: 4px 0 8px;
+      font-size: 22px;
+    }
+
+    .briefing-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      align-content: start;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .briefing-item {
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(30, 41, 59, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+    }
+
+    .briefing-item .emoji {
+      font-size: 34px;
+      line-height: 1.1;
+    }
+
+    .briefing-item .briefing-item-title {
+      font-weight: 800;
+      font-size: 14px;
+      color: #f8fafc;
+    }
+
+    .briefing-item .briefing-item-quote {
+      font-style: italic;
+      font-size: 11.5px;
+      color: #bae6fd;
+      line-height: 1.3;
+    }
+
+    .briefing-item .briefing-item-desc {
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.35;
+    }
+
+    .briefing-footer {
+      position: absolute;
+      left: 22px;
+      right: 22px;
+      bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .briefing-go-btn {
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 0;
+      background: #38bdf8;
+      color: #061326;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+
+    /* 3-pöttyös rádióvezérlő a jobb alsó sarokban */
+    .radio-input {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .radio-input input {
+      appearance: none;
+      width: 2em;
+      height: 2em;
+      background-color: #171717;
+      box-shadow: inset 2px 5px 10px rgb(5, 5, 5);
+      border-radius: 50%;
+      transition: .4s ease-in-out;
+      margin: 0;
+    }
+
+    .radio-input input:hover {
+      scale: 1.2;
+      cursor: pointer;
+      box-shadow: none;
+    }
+
+    .radio-input .circle {
+      position: relative;
+      top: 0.01em;
+      left: -1.1em;
+      width: 0.6em;
+      height: 0.6em;
+      background-color: yellow;
+      scale: 0;
+      border-radius: 10px;
+      transition: .4s ease-in-out;
+      margin-right: -0.6em;
+      pointer-events: none;
+    }
+
+    .radio-input input:checked {
+      box-shadow: none;
+      border: 1px solid yellow;
+    }
+
+    .radio-input input:checked + .circle {
+      transform: rotate(360deg);
+      scale: 1;
+    }
+
+
   </style>
 </head>
 
@@ -2045,6 +2205,30 @@
   </div>
 
   <audio id="backgroundMusic" src="denes2(all credit mine).mp3" loop></audio>
+
+    <div id="levelBriefingModal" class="briefing-backdrop" hidden>
+    <div class="briefing-card" role="dialog" aria-modal="true">
+      <div>
+        <div id="briefingTag" class="briefing-tag">1. pálya</div>
+        <h2 id="briefingTitle" class="briefing-title"></h2>
+      </div>
+
+      <div id="briefingBody" class="briefing-body"></div>
+
+      <div class="briefing-footer">
+        <button id="briefingContinueBtn" class="briefing-go-btn" type="button">Indítás</button>
+
+        <div class="radio-input" aria-label="Magyarázat léptető">
+          <input type="radio" id="briefing-dot-0" name="briefing-radio" value="0" checked>
+          <div class="circle"></div>
+          <input type="radio" id="briefing-dot-1" name="briefing-radio" value="1">
+          <div class="circle"></div>
+          <input type="radio" id="briefing-dot-2" name="briefing-radio" value="2">
+          <div class="circle"></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script>
     const canvas = document.getElementById("gameCanvas");
@@ -5464,72 +5648,84 @@
       }, 1800);
     }
 
-    function startCountdown(expectedRunId) {
+        function startCountdown(expectedRunId) {
       document.getElementById("touchControls").style.visibility = "visible";
       clearTimeout(countdownTimeout);
-      const steps = ["Készülj! 3...", "2...", "1...", "Hajrá! 🐟"];
-      let stepIndex = 0;
 
-      // Már a "3..." előtt kirajzoljuk a teljes pályát, a halakat, a karaktereket és az ÖSSZES ellenséget
-      ctx.clearRect(0, 0, width, height);
-      const biome = levels[currentLevel].biome;
-      const overlayColors = {
-        water: "rgba(0, 31, 63, .18)",
-        swamp: "rgba(25, 45, 25, .22)",
-        ice: "rgba(180, 235, 255, .14)",
-        ocean: "rgba(3, 7, 30, .28)"
-      };
-      ctx.fillStyle = overlayColors[biome] || overlayColors.water;
-      ctx.fillRect(0, 0, width, height);
-
-      fishes.forEach(fish => fish.draw());
-      rareFishes.forEach(fish => fish.draw());
-      updateAndDrawBubbleColumns();
-      updateAndDrawCrabs();
-      updateAndDrawPufferFishes();
-      updateAndDrawPelicans();
-      updateAndDrawSeaweedFields();
-      updateAndDrawAlligators();
-      updateAndDrawBonusSwampHazards();
-      updateAndDrawIcicles();
-      updateAndDrawPredatorFishes();
-      drawBombs();
-      drawJellyfish();
-      updateAndDrawAnglerFishes();
-      updateAndDrawElectricEels();
-      updateAndDrawInkOctopuses();
-      updateAndDrawSharks();
-      drawPlayers();
-
-      function nextStep() {
+      const launchCountdown = () => {
         if (expectedRunId !== gameRunId || gameOver) return;
 
-        if (stepIndex < 3) {
-          showMessage(`<span style="font-size: 42px; font-weight: bold; color: #1BFD9C;">${steps[stepIndex]}</span>`);
-          if (typeof playSound === "function") playSound("catch");
-          stepIndex++;
-          countdownTimeout = setTimeout(nextStep, 800);
-        } else {
-          showMessage(`<span style="font-size: 44px; font-weight: bold; color: #ffe66d;">${steps[3]}</span>`);
-          if (typeof playSound === "function") playSound("rare");
+        const steps = ["Készülj! 3...", "2...", "1...", "Hajrá! 🐟"];
+        let stepIndex = 0;
 
-          gameStarted = true;
-          levelStartedAt = performance.now();
-          gameLoop(expectedRunId);
-          startTimer();
-          schedulePowerUp();
-          scheduleGoldenFish();
+        // Már a "3..." előtt kirajzoljuk a teljes pályát, a halakat, a karaktereket és az ÖSSZES ellenséget
+        ctx.clearRect(0, 0, width, height);
+        const biome = levels[currentLevel].biome;
+        const overlayColors = {
+          water: "rgba(0, 31, 63, .18)",
+          swamp: "rgba(25, 45, 25, .22)",
+          ice: "rgba(180, 235, 255, .14)",
+          ocean: "rgba(3, 7, 30, .28)"
+        };
+        ctx.fillStyle = overlayColors[biome] || overlayColors.water;
+        ctx.fillRect(0, 0, width, height);
 
-          countdownTimeout = setTimeout(() => {
-            if (expectedRunId === gameRunId && !gameOver) {
-              showMessage("");
-            }
-          }, 500);
+        fishes.forEach(fish => fish.draw());
+        rareFishes.forEach(fish => fish.draw());
+        updateAndDrawBubbleColumns();
+        updateAndDrawCrabs();
+        updateAndDrawPufferFishes();
+        updateAndDrawPelicans();
+        updateAndDrawSeaweedFields();
+        updateAndDrawAlligators();
+        updateAndDrawBonusSwampHazards();
+        updateAndDrawIcicles();
+        updateAndDrawPredatorFishes();
+        drawBombs();
+        drawJellyfish();
+        updateAndDrawAnglerFishes();
+        updateAndDrawElectricEels();
+        updateAndDrawInkOctopuses();
+        updateAndDrawSharks();
+        drawPlayers();
+
+        function nextStep() {
+          if (expectedRunId !== gameRunId || gameOver) return;
+
+          if (stepIndex < 3) {
+            showMessage(`<span style="font-size: 42px; font-weight: bold; color: #1BFD9C;">${steps[stepIndex]}</span>`);
+            if (typeof playSound === "function") playSound("catch");
+            stepIndex++;
+            countdownTimeout = setTimeout(nextStep, 800);
+          } else {
+            showMessage(`<span style="font-size: 44px; font-weight: bold; color: #ffe66d;">${steps[3]}</span>`);
+            if (typeof playSound === "function") playSound("rare");
+
+            gameStarted = true;
+            levelStartedAt = performance.now();
+            gameLoop(expectedRunId);
+            startTimer();
+            schedulePowerUp();
+            scheduleGoldenFish();
+
+            countdownTimeout = setTimeout(() => {
+              if (expectedRunId === gameRunId && !gameOver) {
+                showMessage("");
+              }
+            }, 500);
+          }
         }
-      }
 
-      nextStep();
+        nextStep();
+      };
+
+      if (typeof openLevelBriefing === "function") {
+        openLevelBriefing(currentLevel, launchCountdown);
+      } else {
+        launchCountdown();
+      }
     }
+
 
     function startSelectedLevel(levelIndex) {
       gameRunId++;
@@ -6681,6 +6877,269 @@
     </section>
   `;
 }
+
+          const SEEN_BRIEFING_KEY = "gyakorlo3_seen_briefing_v1";
+    const seenBriefingIds = new Set(
+      JSON.parse(localStorage.getItem(SEEN_BRIEFING_KEY) || "[]")
+    );
+
+    let briefingSlides = [];
+    let briefingIndex = 0;
+    let briefingOnComplete = null;
+
+       function getHazardCatalog() {
+      return [
+        { minLevel: 0, art: "crab", icon: "🦀", title: "Rák" },
+        { minLevel: 0, art: "puffer", icon: "🐡", title: "Gömbhal" },
+        { minLevel: 2, art: "pelican", icon: "🦤", title: "Pelikán" },
+        { minLevel: 4, art: "alligator", icon: "🐊", title: "Aligátor" },
+        { minLevel: 5, art: "piranha", icon: "🦈", title: "Ragadozó hal" },
+        { minLevel: 8, art: "angler", icon: "🎣", title: "Horgászhal" },
+        { minLevel: 8, art: "octopus", icon: "🐙", title: "Tintás polip" },
+        { minLevel: 8, art: "eel", icon: "⚡", title: "Elektromos angolna" },
+        { minLevel: 9, art: "shark", icon: "🦈", title: "Cápa" }
+      ];
+    }
+
+    function getObstacleCatalog() {
+      return [
+        { minLevel: 0, art: "bubbles", icon: "🫧", title: "Buborékoszlop" },
+        { minLevel: 1, art: "bomb", icon: "💣", title: "Bomba" },
+        { minLevel: 2, art: "jellyfish", icon: "🪼", title: "Medúza" },
+        { minLevel: 4, art: "seaweed", icon: "🌿", title: "Hínár" },
+        { minLevel: 5, art: "icicle", icon: "🧊", title: "Jégcsap eső" },
+        { minLevel: 10, art: "invertBubble", icon: "⚫", title: "Gázbuborékok" },
+        { minLevel: 10, art: "whirlpool", icon: "🌀", title: "Örvény" }
+      ];
+    }
+
+        const BOOK_ANIM_BY_ART = {
+      bubbles: "bubbleStickman",
+      seaweed: "seaweedSlow",
+      bomb: "bombBlast",
+      jellyfish: "jellyfishShock",
+      icicle: "icicleHit",
+      whirlpool: "whirlpoolPull",
+      invertBubble: "invertBubble"
+    };
+
+    function getAllBookEntriesFlat() {
+      const prevSection = bookSection;
+      bookSection = "fish";
+      const fishEntries = getBookSpreads().flat().filter(Boolean);
+      bookSection = prevSection;
+
+      return {
+        fish: fishEntries,
+        hazards: buildHazardBookEntries(),
+        obstacles: buildObstacleBookEntries(),
+        powerUps: buildPowerUpBookEntries()
+      };
+    }
+
+    function entryToBriefingItem(entry) {
+      return {
+        art: entry.art || null,
+        icon: entry.icon || "✨",
+        title: entry.title,
+        quote: entry.quote || "",
+        desc: entry.desc || ""
+      };
+    }
+
+    function buildLevel1BriefingSlides() {
+      const { fish, hazards, obstacles, powerUps } = getAllBookEntriesFlat();
+
+      const lvl1Hazards = hazards.filter(e => e.badge?.includes("1. pályától"));
+      const lvl1Obstacles = obstacles.filter(e => e.badge?.includes("1. pályától"));
+
+      return [
+        {
+          tag: "1. pálya · 1/4",
+          title: "Halak, amiket fel kell szedned",
+          items: fish.map(entryToBriefingItem)
+        },
+        {
+          tag: "1. pálya · 2/4",
+          title: "Veszélyek",
+          items: (lvl1Hazards.length ? lvl1Hazards : hazards.slice(0, 2)).map(entryToBriefingItem)
+        },
+        {
+          tag: "1. pálya · 3/4",
+          title: "Segítségek",
+          items: powerUps.slice(0, 4).map(entryToBriefingItem)
+        },
+        {
+          tag: "1. pálya · 4/4",
+          title: "Akadályok",
+          items: (lvl1Obstacles.length ? lvl1Obstacles : obstacles.slice(0, 2)).map(entryToBriefingItem)
+        }
+      ];
+    }
+
+    function buildNewForLevelSlides(levelIdx) {
+      const levelNum = levelIdx + 1;
+      const { hazards, obstacles } = getAllBookEntriesFlat();
+
+      const newHazards = hazards.filter(
+        e => e.badge?.startsWith(`${levelNum}. pályától`) && !seenBriefingIds.has(`h:${e.title}`)
+      );
+      const newObstacles = obstacles.filter(
+        e => e.badge?.startsWith(`${levelNum}. pályától`) && !seenBriefingIds.has(`o:${e.title}`)
+      );
+
+      const slides = [];
+      if (newHazards.length) {
+        slides.push({
+          tag: `${levelNum}. pálya · Új veszély`,
+          title: "Új veszélyek ezen a pályán",
+          items: newHazards.map(entryToBriefingItem)
+        });
+      }
+      if (newObstacles.length) {
+        slides.push({
+          tag: `${levelNum}. pálya · Új akadály`,
+          title: "Új akadályok ezen a pályán",
+          items: newObstacles.map(entryToBriefingItem)
+        });
+      }
+
+      newHazards.forEach(h => seenBriefingIds.add(`h:${h.title}`));
+      newObstacles.forEach(o => seenBriefingIds.add(`o:${o.title}`));
+      if (newHazards.length || newObstacles.length) {
+        localStorage.setItem(SEEN_BRIEFING_KEY, JSON.stringify([...seenBriefingIds]));
+      }
+
+      return slides;
+    }
+
+    function renderBriefingItemHtml(it, idx) {
+      const animType = it.art ? BOOK_ANIM_BY_ART[it.art] : null;
+      let visualHtml = `<div class="emoji">${it.icon}</div>`;
+
+      if (animType) {
+        visualHtml = `<canvas class="book-entry-canvas book-anim-canvas" data-book-anim="${animType}" id="briefingAnim_${idx}" width="160" height="118"></canvas>`;
+      } else if (it.art) {
+        visualHtml = `<canvas class="book-entry-canvas" data-book-art="${it.art}" id="briefingArt_${idx}" width="140" height="92"></canvas>`;
+      }
+
+      return `
+        <div class="briefing-item">
+          ${visualHtml}
+          <div class="briefing-item-title">${it.title}</div>
+          ${it.quote ? `<div class="briefing-item-quote">${it.quote}</div>` : ""}
+          <div class="briefing-item-desc">${it.desc}</div>
+        </div>
+      `;
+    }
+        let briefingAnimRafId = null;
+
+    function stopBriefingAnimations() {
+      if (briefingAnimRafId !== null) {
+        cancelAnimationFrame(briefingAnimRafId);
+        briefingAnimRafId = null;
+      }
+    }
+
+    function startBriefingAnimations(containerEl) {
+      stopBriefingAnimations();
+      if (!containerEl) return;
+
+      const animCanvases = [...containerEl.querySelectorAll("canvas[data-book-anim]")];
+      if (!animCanvases.length) return;
+
+      const tick = (t) => {
+        const modal = document.getElementById("levelBriefingModal");
+        if (!modal || modal.hidden || !containerEl.isConnected) {
+          stopBriefingAnimations();
+          return;
+        }
+        for (const c of animCanvases) {
+          const animType = c.dataset.bookAnim;
+          if (animType === "bubbleStickman") drawBubbleStickmanFrame(c, t);
+          else if (animType === "seaweedSlow") drawSeaweedSlowFrame(c, t);
+          else if (animType === "bombBlast") drawBombBlastFrame(c, t);
+          else if (animType === "jellyfishShock") drawJellyfishSlowFrame(c, t);
+          else if (animType === "icicleHit") drawIcicleHitFrame(c, t);
+          else if (animType === "whirlpoolPull") drawWhirlpoolPullFrame(c, t);
+          else if (animType === "invertBubble") drawInvertBubbleFrame(c, t);
+        }
+        briefingAnimRafId = requestAnimationFrame(tick);
+      };
+
+      briefingAnimRafId = requestAnimationFrame(tick);
+    }
+
+    function renderBriefingSlide() {
+      const slide = briefingSlides[briefingIndex];
+      if (!slide) return;
+
+      document.getElementById("briefingTag").textContent = slide.tag;
+      document.getElementById("briefingTitle").textContent = slide.title;
+
+      const bodyEl = document.getElementById("briefingBody");
+      bodyEl.innerHTML = slide.items.map((it, idx) => renderBriefingItemHtml(it, idx)).join("");
+
+      bodyEl.querySelectorAll("canvas[data-book-art]").forEach(c => {
+        drawBookEntryCanvas(c, c.dataset.bookArt);
+      });
+        if (typeof startBriefingAnimations === "function") {
+          startBriefingAnimations(bodyEl);
+          }
+      const dotIdx = Math.min(2, briefingIndex % 3);
+      const radio = document.getElementById(`briefing-dot-${dotIdx}`);
+      if (radio) radio.checked = true;
+
+      const btn = document.getElementById("briefingContinueBtn");
+      btn.textContent = briefingIndex < briefingSlides.length - 1 ? "Következő" : "Indítás";
+    }
+
+    function openLevelBriefing(levelIdx, onComplete) {
+      briefingSlides = levelIdx === 0
+        ? buildLevel1BriefingSlides()
+        : buildNewForLevelSlides(levelIdx);
+
+      if (!briefingSlides.length) {
+        onComplete?.();
+        return;
+      }
+
+      briefingIndex = 0;
+      briefingOnComplete = onComplete;
+      renderBriefingSlide();
+      document.getElementById("levelBriefingModal").hidden = false;
+    }
+
+    function closeLevelBriefingAndStart() {
+      stopBriefingAnimations();
+      document.getElementById("levelBriefingModal").hidden = true;
+      const cb = briefingOnComplete;
+      briefingOnComplete = null;
+      cb?.();
+    }
+
+
+    document.querySelectorAll('input[name="briefing-radio"]').forEach(input => {
+      input.addEventListener("change", () => {
+        const target = Number(input.value);
+        if (target < briefingSlides.length) {
+          briefingIndex = target;
+          renderBriefingSlide();
+        }
+      });
+    });
+
+    document.getElementById("briefingContinueBtn")?.addEventListener("click", () => {
+      if (briefingIndex < briefingSlides.length - 1) {
+        briefingIndex++;
+        renderBriefingSlide();
+      } else {
+        closeLevelBriefingAndStart();
+      }
+    });
+
+
+
       const bookWhirlpoolState = new WeakMap();
       function getWhirlpoolState(canvasEl) {
       let state = bookWhirlpoolState.get(canvasEl);
