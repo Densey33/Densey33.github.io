@@ -5800,19 +5800,6 @@ function setLeaderboardStatusMessage(listEl, message) {
 
 async function renderLeaderboard() {
   const listEl = document.getElementById("leaderboardList");
-  function formatDuration(ms) {
-  const totalSec = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
-  const mins = Math.floor(totalSec / 60);
-  const secs = totalSec % 60;
-  return `${mins}:${String(secs).padStart(2, "0")}`;
-}
-
-function setLeaderboardStatusMessage(listEl, message) {
-  listEl.replaceChildren();
-  const p = document.createElement("p");
-  p.textContent = message;
-  listEl.appendChild(p);
-}
   if (!listEl) return;
 
   setLeaderboardStatusMessage(listEl, "Ranglista betöltése...");
@@ -5860,7 +5847,9 @@ function setLeaderboardStatusMessage(listEl, message) {
       const sep2 = document.createTextNode(" · ");
 
       const secEl = document.createElement("span");
-    secEl.textContent = formatDuration(r?.timeMs);      row.append(rankEl, nameText, levelEl, sep1, scoreEl, sep2, secEl);
+      secEl.textContent = `${((Number(r?.timeMs) || 0) / 1000).toFixed(1)} mp`;
+
+      row.append(rankEl, nameText, levelEl, sep1, scoreEl, sep2, secEl);
       fragment.appendChild(row);
     });
 
