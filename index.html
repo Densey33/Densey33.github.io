@@ -5884,22 +5884,34 @@ function setLeaderboardStatusMessage(listEl, message) {
 
 function getSavedPlayerName() {
   try {
-    return (localStorage.getItem("underwaterFishyPlayerName") || "").trim() || "Névtelen";
+      return (localStorage.getItem("underwaterFishyPlayerName") || "").trim() || "Névtelen";
   } catch (_) {
     return "Névtelen";
   }
 }
 
+function formatFirebaseTimestamp(ms = Date.now()) {
+  const d = new Date(ms);
+  const yy = String(d.getFullYear()).slice(-2);
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  const hours = d.getHours();
+  const minutes = String(d.getMinutes()).padStart(2, "0");
+  return `${yy}-${mm}--${dd} ${hours}:${minutes}`;
+}
+
 async function submitOnlineScore({ mode, levelIndex, score, timeMs }) {
   if (!Number.isFinite(score) || score <= 0) return;
 
+  const now = Date.now();
   const entry = {
     playerName: getSavedPlayerName().slice(0, 16),
     mode,
     level: levelIndex + 1,
     score: Math.round(score),
     timeMs: Math.max(0, Math.round(timeMs || 0)),
-    createdAt: Date.now()
+    createdAt: formatFirebaseTimestamp(now),
+    createdAtMs: now
   };
 
   try {
@@ -5910,6 +5922,7 @@ async function submitOnlineScore({ mode, levelIndex, score, timeMs }) {
     });
   } catch (_) {}
 }
+
         function startCountdown(expectedRunId) {
       document.getElementById("touchControls").style.visibility = "visible";
       clearTimeout(countdownTimeout);
