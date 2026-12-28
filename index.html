@@ -5727,7 +5727,7 @@ function pushHazardsAwayFromPlayers(list, minDist = SPAWN_SAFE_RADIUS) {
       } catch (_) {}
     }
 
-    function endGame(success, reason = "") {
+        function endGame(success, reason = "") {
       if (gameOver) return;
 
       gameOver = true;
@@ -5735,6 +5735,11 @@ function pushHazardsAwayFromPlayers(list, minDist = SPAWN_SAFE_RADIUS) {
       clearTimeout(powerUpSpawnTimeout);
       clearTimeout(goldenFishTimeout);
       powerUps.length = 0;
+
+      const finalTimeMs =
+        typeof elapsedTimeMs === "number" && elapsedTimeMs > 0
+          ? Math.round(elapsedTimeMs)
+          : Math.max(0, Math.round(performance.now() - levelStartedAt));
 
       if (success) playSound("win");
 
@@ -5745,7 +5750,7 @@ function pushHazardsAwayFromPlayers(list, minDist = SPAWN_SAFE_RADIUS) {
         if (hasBombs(levels[currentLevel].type) && lives === 3) {
           achBombUntouched = true;
         }
-        if (elapsedTimeMs > 0 && elapsedTimeMs <= 25000) {
+        if (finalTimeMs > 0 && finalTimeMs <= 25000) {
           achSpeedrun = true;
         }
 
@@ -5753,6 +5758,12 @@ function pushHazardsAwayFromPlayers(list, minDist = SPAWN_SAFE_RADIUS) {
         if (currentLevel + 1 < levels.length) unlockedLevels.add(currentLevel + 1);
 
         saveProgress();
+        submitOnlineScore({
+          mode: gameMode,
+          levelIndex: currentLevel,
+          score,
+          timeMs: finalTimeMs
+        });
 
         const rewardText = firstCompletion
           ? `Jutalmad: ${levels[currentLevel].reward} arany 🪙`
@@ -5762,11 +5773,11 @@ function pushHazardsAwayFromPlayers(list, minDist = SPAWN_SAFE_RADIUS) {
       } else if (!success && gameMode !== "versus") {
         saveProgress();
         submitOnlineScore({
-        mode: gameMode,
-        levelIndex: currentLevel,
-        score: gameMode === "versus" ? Math.max(playerScores[0], playerScores[1]) : score,
-        timeMs: typeof levelElapsedMs === "number" ? levelElapsedMs : 0
-      });
+          mode: gameMode,
+          levelIndex: currentLevel,
+          score,
+          timeMs: finalTimeMs
+        });
         showMessage(reason || "Pálya sikertelen!");
       } else if (gameMode === "versus") {
         saveProgress();
@@ -5788,6 +5799,7 @@ function pushHazardsAwayFromPlayers(list, minDist = SPAWN_SAFE_RADIUS) {
         if (gameOver) showLevelScreen();
       }, 1800);
     }
+
 // --- INNEN CSERÉLD LE ---
 const FIREBASE_DB_URL = "https://underwater-fishy-game-default-rtdb.europe-west1.firebasedatabase.app";
 
@@ -5800,6 +5812,19 @@ function setLeaderboardStatusMessage(listEl, message) {
 
 async function renderLeaderboard() {
   const listEl = document.getElementById("leaderboardList");
+  function formatDuration(ms) {
+  const totalSec = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return `${mins}:${String(secs).padStart(2, "0")}`;
+}
+
+function setLeaderboardStatusMessage(listEl, message) {
+  listEl.replaceChildren();
+  const p = document.createElement("p");
+  p.textContent = message;
+  listEl.appendChild(p);
+}
   if (!listEl) return;
 
   setLeaderboardStatusMessage(listEl, "Ranglista betöltése...");
@@ -5847,9 +5872,7 @@ async function renderLeaderboard() {
       const sep2 = document.createTextNode(" · ");
 
       const secEl = document.createElement("span");
-      secEl.textContent = `${((Number(r?.timeMs) || 0) / 1000).toFixed(1)} mp`;
-
-      row.append(rankEl, nameText, levelEl, sep1, scoreEl, sep2, secEl);
+    secEl.textContent = formatDuration(r?.timeMs);      row.append(rankEl, nameText, levelEl, sep1, scoreEl, sep2, secEl);
       fragment.appendChild(row);
     });
 
