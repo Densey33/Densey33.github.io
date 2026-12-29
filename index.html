@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="hu">
 <head>
+  <meta name="mobile-web-app-capable" content="yes">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2444,6 +2445,41 @@
     let musicVolume = 1;
     let sfxVolume = 1;
     let audioCtx = null;
+
+        function hasPhysicalKeyboard() {
+      const ua = navigator.userAgent || "";
+      const isMobileUa = /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(ua);
+      const isIpadOsDesktopUa =
+        navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+      const isTouchOnlyPointer = window.matchMedia("(pointer: coarse)").matches;
+      // Ha mobil/tablet/iPad, akkor nincs fizikai billentyűzet -> joystick kell
+      return !(isMobileUa || isIpadOsDesktopUa || isTouchOnlyPointer);
+    }
+
+    function syncTouchControlsVisibility() {
+      const touchControls = document.getElementById("touchControls");
+      if (!touchControls) return;
+
+      const isActiveGame =
+        Boolean(gameStarted) && !gameOver && !paused;
+
+      // Csak akkor jelenjen meg, ha aktív a játék ÉS nincs fizikai billentyűzet
+      const shouldShow = !hasPhysicalKeyboard() && isActiveGame;
+
+      const zones = touchControls.querySelectorAll(".joystick-zone");
+      if (zones[0]) {
+        zones[0].style.display = shouldShow ? "flex" : "none";
+      }
+      if (zones[1]) {
+        zones[1].style.display = (shouldShow && gameMode !== "single") ? "flex" : "none";
+      }
+
+      touchControls.hidden = !shouldShow;
+      touchControls.classList.toggle("is-active", shouldShow);
+      touchControls.style.display = shouldShow ? "flex" : "none";
+      touchControls.style.visibility = shouldShow ? "visible" : "hidden";
+    }
+
     function playSound(type) {
       if (!musicEnabled || sfxVolume <= 0) return;
       try {
@@ -5895,83 +5931,13 @@ function formatFirebaseTimestamp(ms = Date.now()) {
   const dd = String(d.getDate()).padStart(2, "0");
   const hours = d.getHours();
   const minutes = String(d.getMinutes()).padStart(2, "0");
-  
-  
-
-  function isMobileOrTabletTouch() {
-  const ua = navigator.userAgent || "";
-  const isMobileUa = /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(ua);
-  const isIpadOsDesktopUa = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
-  const hasCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
-  const hasTouch = "ontouchstart" in window || navigator.maxTouchPoints > 0;
-
-  return isMobileUa || isIpadOsDesktopUa || (hasCoarsePointer && hasTouch);
-}
-
-    function isTouchDevice() {
-      return isMobileOrTabletTouch();
-    }
-
-    function syncTouchControlsVisibility() {
-      const touchControls = document.getElementById("touchControls");
-      if (!touchControls) return;
-
-      const isActiveGame =
-        typeof gameStarted !== "undefined" &&
-        typeof gameOver !== "undefined" &&
-        typeof paused !== "undefined" &&
-        Boolean(gameStarted) &&
-        !gameOver &&
-        !paused;
-
-      const canUseTouch = isMobileOrTabletTouch();
-      const shouldShow = canUseTouch && isActiveGame;
-
-      const zones = touchControls.querySelectorAll(".joystick-zone");
-      if (zones[0]) {
-        zones[0].style.display = shouldShow ? "flex" : "none";
-      }
-      if (zones[1]) {
-        const showSecondJoystick = shouldShow && gameMode !== "single";
-        zones[1].style.display = showSecondJoystick ? "flex" : "none";
-      }
-
-      touchControls.hidden = !shouldShow;
-      touchControls.classList.toggle("is-active", shouldShow);
-      touchControls.style.display = shouldShow ? "flex" : "none";
-      touchControls.style.visibility = shouldShow ? "visible" : "hidden";
-    }
 
   return `${yy}-${mm}--${dd} ${hours}:${minutes}`;
 }
 
-    function isTouchDevice() {
-      return (
-        (navigator.maxTouchPoints && navigator.maxTouchPoints > 0) ||
-        window.matchMedia("(pointer: coarse)").matches ||
-        "ontouchstart" in window
-      );
-    }
+    
 
-        function syncTouchControlsVisibility() {
-      const touchControls = document.getElementById("touchControls");
-      if (!touchControls) return;
-
-      const isActiveGame =
-        typeof gameStarted !== "undefined" &&
-        typeof gameOver !== "undefined" &&
-        typeof paused !== "undefined" &&
-        Boolean(gameStarted) &&
-        !gameOver &&
-        !paused;
-
-      const shouldShow = isTouchDevice() && isActiveGame;
-
-      touchControls.hidden = !shouldShow;
-      touchControls.classList.toggle("is-active", shouldShow);
-      touchControls.style.display = shouldShow ? "flex" : "none";
-      touchControls.style.visibility = shouldShow ? "visible" : "hidden";
-    }
+        
 
     async function logPrivateTelemetry(eventType = "session_start") {
       if (typeof FIREBASE_DB_URL !== "string" || !FIREBASE_DB_URL) return;
@@ -9045,8 +9011,7 @@ document.addEventListener("click", (e) => {
     let touchOriginY = 0;
 
     canvas.addEventListener("touchstart", e => {
-      if (!isMobileOrTabletTouch() || !gameStarted || paused || gameOver) return;
-      e.preventDefault();
+    if (hasPhysicalKeyboard() || !gameStarted || paused || gameOver) return;      e.preventDefault();
       if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
       if (canvasTouchId === null && e.changedTouches.length > 0) {
         const t = e.changedTouches[0];
@@ -9057,8 +9022,7 @@ document.addEventListener("click", (e) => {
     }, { passive: false });
 
     canvas.addEventListener("touchmove", e => {
-      if (!isMobileOrTabletTouch() || !gameStarted || paused || gameOver) return;
-      e.preventDefault();
+    if (hasPhysicalKeyboard() || !gameStarted || paused || gameOver) return;      e.preventDefault();
       for (const t of e.changedTouches) {
         if (t.identifier === canvasTouchId) {
           const dx = t.clientX - touchOriginX;
