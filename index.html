@@ -1142,10 +1142,8 @@
       pointer-events: none;
     }
 
-    @media (pointer: coarse), (hover: none), (max-width: 1024px) {
-      #touchControls {
-        display: flex;
-      }
+    #touchControls.is-active {
+      display: flex;
     }
 
     .joystick-zone {
@@ -5900,6 +5898,57 @@ function formatFirebaseTimestamp(ms = Date.now()) {
   return `${yy}-${mm}--${dd} ${hours}:${minutes}`;
 }
 
+    function isTouchDevice() {
+      return (
+        (navigator.maxTouchPoints && navigator.maxTouchPoints > 0) ||
+        window.matchMedia("(pointer: coarse)").matches ||
+        "ontouchstart" in window
+      );
+    }
+
+        function syncTouchControlsVisibility() {
+      const touchControls = document.getElementById("touchControls");
+      if (!touchControls) return;
+
+      const isActiveGame =
+        typeof gameStarted !== "undefined" &&
+        typeof gameOver !== "undefined" &&
+        typeof paused !== "undefined" &&
+        Boolean(gameStarted) &&
+        !gameOver &&
+        !paused;
+
+      const shouldShow = isTouchDevice() && isActiveGame;
+
+      touchControls.hidden = !shouldShow;
+      touchControls.classList.toggle("is-active", shouldShow);
+      touchControls.style.display = shouldShow ? "flex" : "none";
+      touchControls.style.visibility = shouldShow ? "visible" : "hidden";
+    }
+
+    async function logPrivateTelemetry(eventType = "session_start") {
+      if (typeof FIREBASE_DB_URL !== "string" || !FIREBASE_DB_URL) return;
+
+      const now = Date.now();
+      const payload = {
+        event: eventType,
+        playerName: getSavedPlayerName().slice(0, 16),
+        language: navigator.language || "unknown",
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "unknown",
+        createdAt: formatFirebaseTimestamp(now),
+        createdAtMs: now
+      };
+
+      try {
+        await fetch(`${FIREBASE_DB_URL}/privateTelemetry.json`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } catch (_) {}
+    }
+
+
 async function submitOnlineScore({ mode, levelIndex, score, timeMs }) {
   if (!Number.isFinite(score) || score <= 0) return;
 
@@ -9337,7 +9386,7 @@ document.addEventListener("click", (e) => {
         }
       });
     })();
-    document.getElementById("touchControls").style.visibility = "hidden";
+    syncTouchControlsVisibility();    
     // ... többi gomb addEventListener-je ...
 
         document.getElementById("saveNameButton")?.addEventListener("click", () => {
