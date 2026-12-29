@@ -5894,7 +5894,48 @@ function formatFirebaseTimestamp(ms = Date.now()) {
   const mm = String(d.getMonth() + 1).padStart(2, "0");
   const dd = String(d.getDate()).padStart(2, "0");
   const hours = d.getHours();
-  const minutes = String(d.getMinutes()).padStart(2, "0");
+  const minutes = String(d.getMinutes()).padStart(2, "0");    function isMobileOrTabletTouch() {
+      const ua = navigator.userAgent || "";
+      const isMobileUa = /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(ua);
+      const isIpadOsDesktopUa = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+      const hasCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
+      return (isMobileUa || isIpadOsDesktopUa) && hasCoarsePointer;
+    }
+
+    function isTouchDevice() {
+      return isMobileOrTabletTouch();
+    }
+
+    function syncTouchControlsVisibility() {
+      const touchControls = document.getElementById("touchControls");
+      if (!touchControls) return;
+
+      const isActiveGame =
+        typeof gameStarted !== "undefined" &&
+        typeof gameOver !== "undefined" &&
+        typeof paused !== "undefined" &&
+        Boolean(gameStarted) &&
+        !gameOver &&
+        !paused;
+
+      const canUseTouch = isMobileOrTabletTouch();
+      const shouldShow = canUseTouch && isActiveGame;
+
+      const zones = touchControls.querySelectorAll(".joystick-zone");
+      if (zones[0]) {
+        zones[0].style.display = shouldShow ? "flex" : "none";
+      }
+      if (zones[1]) {
+        const showSecondJoystick = shouldShow && gameMode !== "single";
+        zones[1].style.display = showSecondJoystick ? "flex" : "none";
+      }
+
+      touchControls.hidden = !shouldShow;
+      touchControls.classList.toggle("is-active", shouldShow);
+      touchControls.style.display = shouldShow ? "flex" : "none";
+      touchControls.style.visibility = shouldShow ? "visible" : "hidden";
+    }
+
   return `${yy}-${mm}--${dd} ${hours}:${minutes}`;
 }
 
@@ -5973,8 +6014,8 @@ async function submitOnlineScore({ mode, levelIndex, score, timeMs }) {
 }
 
         function startCountdown(expectedRunId) {
-      document.getElementById("touchControls").style.visibility = "visible";
-      clearTimeout(countdownTimeout);
+          syncTouchControlsVisibility();  
+          clearTimeout(countdownTimeout);
 
       const launchCountdown = () => {
         if (expectedRunId !== gameRunId || gameOver) return;
@@ -6129,7 +6170,7 @@ async function submitOnlineScore({ mode, levelIndex, score, timeMs }) {
     }
 
 
-            function stopCurrentGame() {
+      function stopCurrentGame() {
       gameRunId++;
       clearTimeout(endGameTimeout);
       endGameTimeout = null;
@@ -6166,7 +6207,7 @@ async function submitOnlineScore({ mode, levelIndex, score, timeMs }) {
         touchControls.style.visibility = "hidden";
         touchControls.style.display = "none";
       }
-
+      syncTouchControlsVisibility();
       if (music) music.pause();
     }
 
@@ -8694,7 +8735,7 @@ function drawInvertBubbleFrame(canvasEl, t) {
     document.getElementById("versusChoice")
       .addEventListener("click", () => selectMode("versus"));
 
-    function selectMode(mode) {
+        function selectMode(mode) {
       gameMode = mode;
 
       document.querySelectorAll(".choice").forEach(choice => {
@@ -8708,12 +8749,10 @@ function drawInvertBubbleFrame(canvasEl, t) {
       };
 
       document.getElementById(ids[mode]).classList.add("selected");
-      const joystickZones = document.querySelectorAll("#touchControls .joystick-zone");
-    if (joystickZones[1]) {
-      joystickZones[1].style.display = mode === "single" ? "none" : "flex";
-    }
       updateScoreboard();
+      syncTouchControlsVisibility();
     }
+
 
     document.getElementById("startButton")
       .addEventListener("click", showSkinScreen);
@@ -9000,6 +9039,7 @@ document.addEventListener("click", (e) => {
     let touchOriginY = 0;
 
     canvas.addEventListener("touchstart", e => {
+      if (!isMobileOrTabletTouch() || !gameStarted || paused || gameOver) return;
       e.preventDefault();
       if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
       if (canvasTouchId === null && e.changedTouches.length > 0) {
@@ -9011,6 +9051,7 @@ document.addEventListener("click", (e) => {
     }, { passive: false });
 
     canvas.addEventListener("touchmove", e => {
+      if (!isMobileOrTabletTouch() || !gameStarted || paused || gameOver) return;
       e.preventDefault();
       for (const t of e.changedTouches) {
         if (t.identifier === canvasTouchId) {
