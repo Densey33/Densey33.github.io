@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="hu">
 <head>
-  <meta name="mobile-web-app-capable" content="yes">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1143,8 +1142,10 @@
       pointer-events: none;
     }
 
-    #touchControls.is-active {
-      display: flex;
+    @media (pointer: coarse), (hover: none), (max-width: 1024px) {
+      #touchControls {
+        display: flex;
+      }
     }
 
     .joystick-zone {
@@ -2438,48 +2439,12 @@
     let goldenFish = null;
     const sizeEffectTimeouts = [null, null];
     const sizeEffectExpiresAt = [0, 0];
-    const sizeEffectRemainingMs = [0, 0];
     const rareFishRespawnTimers = new Set();
     const music = document.getElementById("backgroundMusic");
     let musicEnabled = true;
     let musicVolume = 1;
     let sfxVolume = 1;
     let audioCtx = null;
-
-        function hasPhysicalKeyboard() {
-      const ua = navigator.userAgent || "";
-      const isMobileUa = /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(ua);
-      const isIpadOsDesktopUa =
-        navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
-      const isTouchOnlyPointer = window.matchMedia("(pointer: coarse)").matches;
-      // Ha mobil/tablet/iPad, akkor nincs fizikai billentyűzet -> joystick kell
-      return !(isMobileUa || isIpadOsDesktopUa || isTouchOnlyPointer);
-    }
-
-    function syncTouchControlsVisibility() {
-      const touchControls = document.getElementById("touchControls");
-      if (!touchControls) return;
-
-      const isActiveGame =
-        Boolean(gameStarted) && !gameOver && !paused;
-
-      // Csak akkor jelenjen meg, ha aktív a játék ÉS nincs fizikai billentyűzet
-      const shouldShow = !hasPhysicalKeyboard() && isActiveGame;
-
-      const zones = touchControls.querySelectorAll(".joystick-zone");
-      if (zones[0]) {
-        zones[0].style.display = shouldShow ? "flex" : "none";
-      }
-      if (zones[1]) {
-        zones[1].style.display = (shouldShow && gameMode !== "single") ? "flex" : "none";
-      }
-
-      touchControls.hidden = !shouldShow;
-      touchControls.classList.toggle("is-active", shouldShow);
-      touchControls.style.display = shouldShow ? "flex" : "none";
-      touchControls.style.visibility = shouldShow ? "visible" : "hidden";
-    }
-
     function playSound(type) {
       if (!musicEnabled || sfxVolume <= 0) return;
       try {
@@ -5761,7 +5726,7 @@ function pushHazardsAwayFromPlayers(list, minDist = SPAWN_SAFE_RADIUS) {
       } catch (_) {}
     }
 
-        function endGame(success, reason = "") {
+    function endGame(success, reason = "") {
       if (gameOver) return;
 
       gameOver = true;
@@ -5769,11 +5734,6 @@ function pushHazardsAwayFromPlayers(list, minDist = SPAWN_SAFE_RADIUS) {
       clearTimeout(powerUpSpawnTimeout);
       clearTimeout(goldenFishTimeout);
       powerUps.length = 0;
-
-      const finalTimeMs =
-        typeof elapsedTimeMs === "number" && elapsedTimeMs > 0
-          ? Math.round(elapsedTimeMs)
-          : Math.max(0, Math.round(performance.now() - levelStartedAt));
 
       if (success) playSound("win");
 
@@ -5784,7 +5744,7 @@ function pushHazardsAwayFromPlayers(list, minDist = SPAWN_SAFE_RADIUS) {
         if (hasBombs(levels[currentLevel].type) && lives === 3) {
           achBombUntouched = true;
         }
-        if (finalTimeMs > 0 && finalTimeMs <= 25000) {
+        if (elapsedTimeMs > 0 && elapsedTimeMs <= 25000) {
           achSpeedrun = true;
         }
 
@@ -5792,12 +5752,6 @@ function pushHazardsAwayFromPlayers(list, minDist = SPAWN_SAFE_RADIUS) {
         if (currentLevel + 1 < levels.length) unlockedLevels.add(currentLevel + 1);
 
         saveProgress();
-        submitOnlineScore({
-          mode: gameMode,
-          levelIndex: currentLevel,
-          score,
-          timeMs: finalTimeMs
-        });
 
         const rewardText = firstCompletion
           ? `Jutalmad: ${levels[currentLevel].reward} arany 🪙`
@@ -5807,11 +5761,11 @@ function pushHazardsAwayFromPlayers(list, minDist = SPAWN_SAFE_RADIUS) {
       } else if (!success && gameMode !== "versus") {
         saveProgress();
         submitOnlineScore({
-          mode: gameMode,
-          levelIndex: currentLevel,
-          score,
-          timeMs: finalTimeMs
-        });
+        mode: gameMode,
+        levelIndex: currentLevel,
+        score: gameMode === "versus" ? Math.max(playerScores[0], playerScores[1]) : score,
+        timeMs: typeof levelElapsedMs === "number" ? levelElapsedMs : 0
+      });
         showMessage(reason || "Pálya sikertelen!");
       } else if (gameMode === "versus") {
         saveProgress();
@@ -5833,7 +5787,6 @@ function pushHazardsAwayFromPlayers(list, minDist = SPAWN_SAFE_RADIUS) {
         if (gameOver) showLevelScreen();
       }, 1800);
     }
-
 // --- INNEN CSERÉLD LE ---
 const FIREBASE_DB_URL = "https://underwater-fishy-game-default-rtdb.europe-west1.firebasedatabase.app";
 
@@ -5846,19 +5799,6 @@ function setLeaderboardStatusMessage(listEl, message) {
 
 async function renderLeaderboard() {
   const listEl = document.getElementById("leaderboardList");
-  function formatDuration(ms) {
-  const totalSec = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
-  const mins = Math.floor(totalSec / 60);
-  const secs = totalSec % 60;
-  return `${mins}:${String(secs).padStart(2, "0")}`;
-}
-
-function setLeaderboardStatusMessage(listEl, message) {
-  listEl.replaceChildren();
-  const p = document.createElement("p");
-  p.textContent = message;
-  listEl.appendChild(p);
-}
   if (!listEl) return;
 
   setLeaderboardStatusMessage(listEl, "Ranglista betöltése...");
@@ -5906,7 +5846,9 @@ function setLeaderboardStatusMessage(listEl, message) {
       const sep2 = document.createTextNode(" · ");
 
       const secEl = document.createElement("span");
-    secEl.textContent = formatDuration(r?.timeMs);      row.append(rankEl, nameText, levelEl, sep1, scoreEl, sep2, secEl);
+      secEl.textContent = `${((Number(r?.timeMs) || 0) / 1000).toFixed(1)} mp`;
+
+      row.append(rankEl, nameText, levelEl, sep1, scoreEl, sep2, secEl);
       fragment.appendChild(row);
     });
 
@@ -5918,62 +5860,22 @@ function setLeaderboardStatusMessage(listEl, message) {
 
 function getSavedPlayerName() {
   try {
-      return (localStorage.getItem("underwaterFishyPlayerName") || "").trim() || "Névtelen";
+    return (localStorage.getItem("underwaterFishyPlayerName") || "").trim() || "Névtelen";
   } catch (_) {
     return "Névtelen";
   }
 }
 
-function formatFirebaseTimestamp(ms = Date.now()) {
-  const d = new Date(ms);
-  const yy = String(d.getFullYear()).slice(-2);
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const dd = String(d.getDate()).padStart(2, "0");
-  const hours = d.getHours();
-  const minutes = String(d.getMinutes()).padStart(2, "0");
-
-  return `${yy}-${mm}--${dd} ${hours}:${minutes}`;
-}
-
-    
-
-        
-
-    async function logPrivateTelemetry(eventType = "session_start") {
-      if (typeof FIREBASE_DB_URL !== "string" || !FIREBASE_DB_URL) return;
-
-      const now = Date.now();
-      const payload = {
-        event: eventType,
-        playerName: getSavedPlayerName().slice(0, 16),
-        language: navigator.language || "unknown",
-        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "unknown",
-        createdAt: formatFirebaseTimestamp(now),
-        createdAtMs: now
-      };
-
-      try {
-        await fetch(`${FIREBASE_DB_URL}/privateTelemetry.json`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-      } catch (_) {}
-    }
-
-
 async function submitOnlineScore({ mode, levelIndex, score, timeMs }) {
   if (!Number.isFinite(score) || score <= 0) return;
 
-  const now = Date.now();
   const entry = {
     playerName: getSavedPlayerName().slice(0, 16),
     mode,
     level: levelIndex + 1,
     score: Math.round(score),
     timeMs: Math.max(0, Math.round(timeMs || 0)),
-    createdAt: formatFirebaseTimestamp(now),
-    createdAtMs: now
+    createdAt: Date.now()
   };
 
   try {
@@ -5984,10 +5886,9 @@ async function submitOnlineScore({ mode, levelIndex, score, timeMs }) {
     });
   } catch (_) {}
 }
-
         function startCountdown(expectedRunId) {
-          syncTouchControlsVisibility();  
-          clearTimeout(countdownTimeout);
+      document.getElementById("touchControls").style.visibility = "visible";
+      clearTimeout(countdownTimeout);
 
       const launchCountdown = () => {
         if (expectedRunId !== gameRunId || gameOver) return;
@@ -6142,7 +6043,7 @@ async function submitOnlineScore({ mode, levelIndex, score, timeMs }) {
     }
 
 
-      function stopCurrentGame() {
+            function stopCurrentGame() {
       gameRunId++;
       clearTimeout(endGameTimeout);
       endGameTimeout = null;
@@ -6179,7 +6080,7 @@ async function submitOnlineScore({ mode, levelIndex, score, timeMs }) {
         touchControls.style.visibility = "hidden";
         touchControls.style.display = "none";
       }
-      syncTouchControlsVisibility();
+
       if (music) music.pause();
     }
 
@@ -8707,7 +8608,7 @@ function drawInvertBubbleFrame(canvasEl, t) {
     document.getElementById("versusChoice")
       .addEventListener("click", () => selectMode("versus"));
 
-        function selectMode(mode) {
+    function selectMode(mode) {
       gameMode = mode;
 
       document.querySelectorAll(".choice").forEach(choice => {
@@ -8721,10 +8622,12 @@ function drawInvertBubbleFrame(canvasEl, t) {
       };
 
       document.getElementById(ids[mode]).classList.add("selected");
-      updateScoreboard();
-      syncTouchControlsVisibility();
+      const joystickZones = document.querySelectorAll("#touchControls .joystick-zone");
+    if (joystickZones[1]) {
+      joystickZones[1].style.display = mode === "single" ? "none" : "flex";
     }
-
+      updateScoreboard();
+    }
 
     document.getElementById("startButton")
       .addEventListener("click", showSkinScreen);
@@ -9011,7 +8914,7 @@ document.addEventListener("click", (e) => {
     let touchOriginY = 0;
 
     canvas.addEventListener("touchstart", e => {
-    if (hasPhysicalKeyboard() || !gameStarted || paused || gameOver) return;      e.preventDefault();
+      e.preventDefault();
       if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
       if (canvasTouchId === null && e.changedTouches.length > 0) {
         const t = e.changedTouches[0];
@@ -9022,7 +8925,7 @@ document.addEventListener("click", (e) => {
     }, { passive: false });
 
     canvas.addEventListener("touchmove", e => {
-    if (hasPhysicalKeyboard() || !gameStarted || paused || gameOver) return;      e.preventDefault();
+      e.preventDefault();
       for (const t of e.changedTouches) {
         if (t.identifier === canvasTouchId) {
           const dx = t.clientX - touchOriginX;
@@ -9142,7 +9045,7 @@ document.addEventListener("click", (e) => {
       }
     });
 
-        document.getElementById("pauseResume").addEventListener("click", () => {
+    document.getElementById("pauseResume").addEventListener("click", () => {
       if (!gameStarted || gameOver) return;
 
       paused = !paused;
@@ -9153,23 +9056,12 @@ document.addEventListener("click", (e) => {
         stopTimer();
         clearTimeout(powerUpSpawnTimeout);
         clearTimeout(goldenFishTimeout);
-
-        for (let i = 0; i < 2; i++) {
-          clearTimeout(sizeEffectTimeouts[i]);
-          sizeEffectTimeouts[i] = null;
-          sizeEffectRemainingMs[i] = sizeEffectExpiresAt[i] > pauseStartedAt
-            ? sizeEffectExpiresAt[i] - pauseStartedAt
-            : 0;
-        }
-
         music.pause();
       } else {
-        const now = performance.now();
-        const pauseDuration = now - pauseStartedAt;
+        const pauseDuration = performance.now() - pauseStartedAt;
         levelStartedAt += pauseDuration;
         fishFreezeUntil += pauseDuration;
         fishSlowUntil += pauseDuration;
-
         for (let i = 0; i < 2; i++) {
           freezeUntil[i] += pauseDuration;
           slowUntil[i] += pauseDuration;
@@ -9179,15 +9071,13 @@ document.addEventListener("click", (e) => {
           magnetUntil[i] += pauseDuration;
           pickupBlockedUntil[i] += pauseDuration;
         }
-
-        powerUps.forEach(p => { p.expiresAt += pauseDuration; });
+                powerUps.forEach(p => p.expiresAt += pauseDuration);
         if (goldenFish) goldenFish.expiresAt += pauseDuration;
 
         for (let i = 0; i < 2; i++) {
-          if (sizeEffectRemainingMs[i] > 0) {
-            sizeEffectExpiresAt[i] = now + sizeEffectRemainingMs[i];
-            scheduleSizeEffectReset(i, sizeEffectRemainingMs[i]);
-            sizeEffectRemainingMs[i] = 0;
+          if (sizeEffectExpiresAt[i] > 0) {
+            sizeEffectExpiresAt[i] += pauseDuration;
+            scheduleSizeEffectReset(i, sizeEffectExpiresAt[i] - performance.now());
           }
         }
 
@@ -9197,7 +9087,7 @@ document.addEventListener("click", (e) => {
               ? fish.respawnRemainingMs
               : Math.max(0, (fish.respawnAt || 0) - pauseStartedAt);
             if (remaining > 0) {
-              fish.respawnAt = now + remaining;
+              fish.respawnAt = performance.now() + remaining;
               fish.respawnRemainingMs = 0;
               const timer = setTimeout(() => {
                 rareFishRespawnTimers.delete(timer);
@@ -9223,7 +9113,6 @@ document.addEventListener("click", (e) => {
         if (musicEnabled) music.play().catch(() => {});
       }
     });
-
 
     document.getElementById("resetGame").addEventListener("click", resetGame);
     document.getElementById("menuButton").addEventListener("click", showMenu);
@@ -9397,7 +9286,7 @@ document.addEventListener("click", (e) => {
         }
       });
     })();
-    syncTouchControlsVisibility();    
+    document.getElementById("touchControls").style.visibility = "hidden";
     // ... többi gomb addEventListener-je ...
 
         document.getElementById("saveNameButton")?.addEventListener("click", () => {
