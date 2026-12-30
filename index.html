@@ -1564,7 +1564,7 @@
       display: flex;
       align-items: flex-start;
       gap: 0;
-      max-width: 1020px;
+      max-width: 980px;
       width: 100%;
     }
 
@@ -1576,19 +1576,17 @@
       padding: 18px 18px 14px;
       box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
       color: #2b1d12;
-      perspective: 1600px;
     }
 
     .book-spread {
       position: relative;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      min-height: 440px;
+      min-height: 430px;
       background: #f5ebd6;
       border-radius: 10px;
       overflow: hidden;
       box-shadow: inset 0 0 28px rgba(92, 61, 30, 0.28);
-      transform-style: preserve-3d;
     }
 
     .book-spread::after {
@@ -1607,39 +1605,16 @@
         rgba(40, 22, 10, 0.02)
       );
       pointer-events: none;
-      z-index: 4;
-    }
-
-    /* Lapozás animáció */
-    .book-spread.flip-next {
-      animation: bookFlipNext 0.36s cubic-bezier(0.22, 0.8, 0.36, 1);
-    }
-
-    .book-spread.flip-prev {
-      animation: bookFlipPrev 0.36s cubic-bezier(0.22, 0.8, 0.36, 1);
-    }
-
-    @keyframes bookFlipNext {
-      0%   { transform: rotateY(0deg) scale(1); }
-      45%  { transform: rotateY(-14deg) scale(0.985); filter: brightness(0.92); }
-      100% { transform: rotateY(0deg) scale(1); filter: brightness(1); }
-    }
-
-    @keyframes bookFlipPrev {
-      0%   { transform: rotateY(0deg) scale(1); }
-      45%  { transform: rotateY(14deg) scale(0.985); filter: brightness(0.92); }
-      100% { transform: rotateY(0deg) scale(1); filter: brightness(1); }
     }
 
     .book-page {
-      padding: 24px 26px;
+      padding: 28px 30px;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
-      gap: 10px;
-      position: relative;
+      gap: 12px;
     }
 
     .book-page.left-page {
@@ -1656,33 +1631,14 @@
       );
     }
 
-    .book-canvas-wrap {
-      width: 148px;
-      height: 104px;
-      border-radius: 14px;
-      background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.75), rgba(25, 118, 168, 0.22));
-      border: 2px solid rgba(92, 61, 30, 0.25);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.12);
-    }
-
-    .book-entry-canvas {
-      width: 140px;
-      height: 96px;
-      display: block;
-    }
-
     .book-entry-emoji {
-      font-size: 56px;
+      font-size: 64px;
       line-height: 1;
       filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.14));
     }
 
     .book-entry-title {
-      font-size: 21px;
+      font-size: 22px;
       font-weight: 800;
       margin: 0;
     }
@@ -1697,12 +1653,11 @@
 
     .book-entry-desc {
       font-size: 14px;
-      line-height: 1.45;
-      max-width: 310px;
+      line-height: 1.5;
+      max-width: 300px;
       margin: 0;
     }
 
-    .book-page.is-locked .book-canvas-wrap,
     .book-page.is-locked .book-entry-emoji,
     .book-page.is-locked .book-entry-title,
     .book-page.is-locked .book-entry-desc {
@@ -1713,8 +1668,8 @@
     .book-bookmarks {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      margin-top: 32px;
+      gap: 10px;
+      margin-top: 36px;
       margin-left: -2px;
       z-index: 2;
     }
@@ -1723,7 +1678,7 @@
       border: 2px solid #c99b52;
       border-left: none;
       border-radius: 0 12px 12px 0;
-      padding: 11px 13px;
+      padding: 12px 14px;
       font-weight: 800;
       font-size: 13px;
       color: #fff8e7;
@@ -1735,10 +1690,9 @@
       transition: transform 0.15s ease, filter 0.15s ease;
     }
 
-    .book-bookmark[data-section="fish"]      { background: #1d6fa5; }
-    .book-bookmark[data-section="hazards"]   { background: #9e2a2b; }
-    .book-bookmark[data-section="obstacles"] { background: #7b4b1d; }
-    .book-bookmark[data-section="powerups"]  { background: #2a7f62; }
+    .book-bookmark[data-section="fish"] { background: #1d6fa5; }
+    .book-bookmark[data-section="hazards"] { background: #9e2a2b; }
+    .book-bookmark[data-section="powerups"] { background: #2a7f62; }
 
     .book-bookmark.is-active {
       transform: translateX(6px);
@@ -1795,201 +1749,18 @@
       .book-bookmarks {
         flex-direction: row;
         margin: 0 0 10px 0;
-        flex-wrap: wrap;
       }
       .book-bookmark {
         writing-mode: horizontal-tb;
         border: 2px solid #c99b52;
         border-radius: 10px;
-        flex: 1 1 45%;
+        flex: 1;
         text-align: center;
       }
       .book-spread { grid-template-columns: 1fr; min-height: 360px; }
       .book-spread::after { display: none; }
       .book-page.left-page { border-right: none; border-bottom: 1px solid rgba(110, 76, 40, 0.2); }
     }
-    .book-entry-quote {
-      margin: 0;
-      font-style: italic;
-      font-size: 12.5px;
-      line-height: 1.4;
-      color: #4a321e;
-      max-width: 310px;
-    }
-
-        .briefing-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 2900;
-      display: grid;
-      place-items: center;
-      background: rgba(2, 6, 23, 0.78);
-      backdrop-filter: blur(4px);
-    }
-
-    .briefing-backdrop[hidden] {
-      display: none;
-    }
-
-        .briefing-card {
-      position: relative;
-      width: min(620px, 94vw);
-      min-height: min(500px, 84vh);
-      aspect-ratio: auto;
-      padding: 22px 22px 72px;
-      border-radius: 20px;
-      background: linear-gradient(180deg, #0f172a 0%, #091326 100%);
-      border: 1px solid rgba(125, 211, 252, 0.35);
-      color: #f8fafc;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-    }
-
-    .briefing-tag {
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      color: #7dd3fc;
-      text-transform: uppercase;
-    }
-
-    .briefing-title {
-      margin: 4px 0 8px;
-      font-size: 22px;
-    }
-
-    .briefing-body {
-      flex: 1;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 12px;
-      align-content: start;
-      overflow-y: auto;
-      padding-right: 4px;
-    }
-
-    .briefing-item {
-      padding: 12px;
-      border-radius: 14px;
-      background: rgba(30, 41, 59, 0.78);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 6px;
-    }
-
-    .briefing-item .emoji {
-      font-size: 34px;
-      line-height: 1.1;
-    }
-
-    .briefing-item .briefing-item-title {
-      font-weight: 800;
-      font-size: 14px;
-      color: #f8fafc;
-    }
-
-    .briefing-item .briefing-item-quote {
-      font-style: italic;
-      font-size: 11.5px;
-      color: #bae6fd;
-      line-height: 1.3;
-    }
-
-    .briefing-item .briefing-item-desc {
-      font-size: 12px;
-      color: #cbd5e1;
-      line-height: 1.35;
-    }
-
-    .briefing-footer {
-      position: absolute;
-      left: 22px;
-      right: 22px;
-      bottom: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .briefing-go-btn {
-      padding: 9px 16px;
-      border-radius: 10px;
-      border: 0;
-      background: #38bdf8;
-      color: #061326;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-
-    /* 3-pöttyös rádióvezérlő a jobb alsó sarokban */
-    .radio-input {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .radio-input input {
-      appearance: none;
-      width: 2em;
-      height: 2em;
-      background-color: #171717;
-      box-shadow: inset 2px 5px 10px rgb(5, 5, 5);
-      border-radius: 50%;
-      transition: .4s ease-in-out;
-      margin: 0;
-    }
-
-    .radio-input input:hover {
-      scale: 1.2;
-      cursor: pointer;
-      box-shadow: none;
-    }
-
-    .radio-input .circle {
-      position: relative;
-      top: 0.01em;
-      left: -1.1em;
-      width: 0.6em;
-      height: 0.6em;
-      background-color: yellow;
-      scale: 0;
-      border-radius: 10px;
-      transition: .4s ease-in-out;
-      margin-right: -0.6em;
-      pointer-events: none;
-    }
-
-    .radio-input input:checked {
-      box-shadow: none;
-      border: 1px solid yellow;
-    }
-
-    .radio-input input:checked + .circle {
-      transform: rotate(360deg);
-      scale: 1;
-    }
-    #leaderboard-screen[hidden] {
-      display: none !important;
-    }
-
-    #leaderboard-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(0, 0, 0, 0.55);
-      pointer-events: auto;
-      }
-
 
   </style>
 </head>
@@ -2043,7 +1814,7 @@
         <button type="button" id="shopButton">Shop</button>
         <button type="button" id="collectionButton">Gyűjtemény</button>
         <button type="button" id="settingsButton">⚙️ Settings</button>
-        <button type="button" id="leaderboardButton" >🏆Rangsor🏆 </button>
+        <button type="button" id="leaderboardButton" disabled title="Hamarosan elérhető!">🔒 Rangsor (Zárolva)</button>
       </div>
     </div>
 
@@ -2133,10 +1904,9 @@
         </div>
       </div>
 
-       <div class="book-bookmarks" role="tablist" aria-label="Gyűjtemény könyvjelzők">
+      <div class="book-bookmarks" role="tablist" aria-label="Gyűjtemény könyvjelzők">
         <button type="button" class="book-bookmark is-active" data-section="fish">Halak</button>
         <button type="button" class="book-bookmark" data-section="hazards">Veszélyek</button>
-        <button type="button" class="book-bookmark" data-section="obstacles">Nehezítések</button>
         <button type="button" class="book-bookmark" data-section="powerups">Segítségek</button>
       </div>
     </div>
@@ -2219,30 +1989,6 @@
   </div>
 
   <audio id="backgroundMusic" src="denes2(all credit mine).mp3" loop></audio>
-
-    <div id="levelBriefingModal" class="briefing-backdrop" hidden>
-    <div class="briefing-card" role="dialog" aria-modal="true">
-      <div>
-        <div id="briefingTag" class="briefing-tag">1. pálya</div>
-        <h2 id="briefingTitle" class="briefing-title"></h2>
-      </div>
-
-      <div id="briefingBody" class="briefing-body"></div>
-
-      <div class="briefing-footer">
-        <button id="briefingContinueBtn" class="briefing-go-btn" type="button">Indítás</button>
-
-        <div class="radio-input" aria-label="Magyarázat léptető">
-          <input type="radio" id="briefing-dot-0" name="briefing-radio" value="0" checked>
-          <div class="circle"></div>
-          <input type="radio" id="briefing-dot-1" name="briefing-radio" value="1">
-          <div class="circle"></div>
-          <input type="radio" id="briefing-dot-2" name="briefing-radio" value="2">
-          <div class="circle"></div>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <script>
     const canvas = document.getElementById("gameCanvas");
@@ -2383,8 +2129,8 @@
     const sharkCooldown = [];
     const bubbleColumns = [];
     const pufferFishes = [];
-    const crabCooldown = [];
-    const pufferCooldown = [];
+    const crabCooldown =[];
+    const pufferCooldown =[];
     const pelicans = [];
     const pelicanCooldown = [];
     const anglerCooldown = [];
@@ -2438,8 +2184,7 @@
     let countdownTimeout = null;
     let goldenFish = null;
     const sizeEffectTimeouts = [null, null];
-    const sizeEffectExpiresAt = [0, 0];
-    const rareFishRespawnTimers = new Set();
+
     const music = document.getElementById("backgroundMusic");
     let musicEnabled = true;
     let musicVolume = 1;
@@ -2645,11 +2390,9 @@
     }
 
     function resizeCanvas() {
-      
       width = window.innerWidth;
       height = window.innerHeight;
-      const maxDpr = isMobile() ? 1.5 : 2;
-      const ratio = Math.min(window.devicePixelRatio || 1, maxDpr);
+      const ratio = window.devicePixelRatio || 1;
 
       canvas.width = width * ratio;
       canvas.height = height * ratio;
@@ -2865,10 +2608,8 @@
           ctx.translate(this.x, this.y);
           if (this.velocityX < 0) ctx.scale(-1, 1);
 
-         if (!isMobile()) {
-            ctx.shadowColor = "#ffd700";
-            ctx.shadowBlur = 18;
-          }
+          ctx.shadowColor = "#ffd700";
+          ctx.shadowBlur = 18;
           ctx.fillStyle = "#ffd700";
 
           ctx.beginPath();
@@ -4263,103 +4004,7 @@
         const count = type === "mixed" ? 5 : 8;
         for (let i = 0; i < count; i++) jellyfish.push(createJellyfish(i));
       }
-      applySpawnSafetyForCurrentLevel();
     }
-
-    const SPAWN_SAFE_RADIUS = 170;      // px (1v1-ben mindkét játékoshoz mérjük)
-const SPAWN_GRACE_MS = 1600;        // kezdő sebzésvédelem (ms)
-let levelSpawnProtectedUntil = 0;
-
-function getSpawnAnchors() {
-  const activeCount = gameMode === "single" ? 1 : 2;
-  const anchors = [];
-  for (let i = 0; i < activeCount; i++) {
-    const p = players[i];
-    if (p && typeof p.x === "number" && typeof p.y === "number") {
-      anchors.push({ x: p.x, y: p.y });
-    }
-  }
-  if (!anchors.length) {
-    anchors.push({ x: width / 2, y: height / 2 });
-  }
-  return anchors;
-}
-
-function isFarFromPlayers(x, y, minDist = SPAWN_SAFE_RADIUS) {
-  const anchors = getSpawnAnchors();
-  return anchors.every(a => Math.hypot(x - a.x, y - a.y) >= minDist);
-}
-
-function pickSafeSpawnPosition(margin = 40, minDist = SPAWN_SAFE_RADIUS, maxTries = 40) {
-  const w = Math.max(1, width - margin * 2);
-  const h = Math.max(1, height - margin * 2);
-
-  for (let i = 0; i < maxTries; i++) {
-    const x = margin + Math.random() * w;
-    const y = margin + Math.random() * h;
-    if (isFarFromPlayers(x, y, minDist)) return { x, y };
-  }
-
-  // Fallback: a játékos(ok)tól legtávolabbi sarok/pont
-  const anchors = getSpawnAnchors();
-  const candidates = [
-    { x: margin, y: margin },
-    { x: width - margin, y: margin },
-    { x: margin, y: height - margin },
-    { x: width - margin, y: height - margin }
-  ];
-  candidates.sort((a, b) => {
-    const da = Math.min(...anchors.map(p => Math.hypot(a.x - p.x, a.y - p.y)));
-    const db = Math.min(...anchors.map(p => Math.hypot(b.x - p.x, b.y - p.y)));
-    return db - da;
-  });
-  return candidates[0];
-}
-
-function pushHazardsAwayFromPlayers(list, minDist = SPAWN_SAFE_RADIUS) {
-  if (!Array.isArray(list)) return;
-  const anchors = getSpawnAnchors();
-
-  for (const item of list) {
-    if (!item || typeof item.x !== "number" || typeof item.y !== "number") continue;
-
-    for (const a of anchors) {
-      const dx = item.x - a.x;
-      const dy = item.y - a.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist < minDist) {
-        const angle = dist > 0.001 ? Math.atan2(dy, dx) : Math.random() * Math.PI * 2;
-        const nx = Math.min(Math.max(30, a.x + Math.cos(angle) * minDist), Math.max(30, width - 30));
-        const ny = Math.min(Math.max(30, a.y + Math.sin(angle) * minDist), Math.max(30, height - 30));
-        item.x = nx;
-        item.y = ny;
-      }
-    }
-  }
-}
-          function applySpawnSafetyForCurrentLevel() {
-      levelSpawnProtectedUntil = performance.now() + SPAWN_GRACE_MS;
-
-      const hazardLists = [
-        typeof bombs !== "undefined" ? bombs : null,
-        typeof jellyfish !== "undefined" ? jellyfish : null,
-        typeof crabs !== "undefined" ? crabs : null,
-        typeof pufferFishes !== "undefined" ? pufferFishes : null,
-        typeof pelicans !== "undefined" ? pelicans : null,
-        typeof alligators !== "undefined" ? alligators : null,
-        typeof predatorFishes !== "undefined" ? predatorFishes : null,
-        typeof anglerFishes !== "undefined" ? anglerFishes : null,
-        typeof inkOctopuses !== "undefined" ? inkOctopuses : null,
-        typeof electricEels !== "undefined" ? electricEels : null,
-        typeof sharks !== "undefined" ? sharks : null,
-        typeof icicles !== "undefined" ? icicles : null,
-        typeof mudVortexes !== "undefined" ? mudVortexes : null
-      ].filter(Boolean);
-
-      hazardLists.forEach(list => pushHazardsAwayFromPlayers(list, SPAWN_SAFE_RADIUS));
-    }
-
-
 
     function resetRareFishes() {
       rareFishes.length = 0;
@@ -4986,19 +4631,14 @@ function pushHazardsAwayFromPlayers(list, minDist = SPAWN_SAFE_RADIUS) {
       }
     }
 
-    function scheduleSizeEffectReset(playerIndex, remainingMs) {
+    function applySizeEffect(playerIndex, multiplier, duration) {
       clearTimeout(sizeEffectTimeouts[playerIndex]);
+      players[playerIndex].sizeMultiplier = multiplier;
+
       sizeEffectTimeouts[playerIndex] = setTimeout(() => {
         players[playerIndex].sizeMultiplier = 1;
-        sizeEffectExpiresAt[playerIndex] = 0;
         sizeEffectTimeouts[playerIndex] = null;
-      }, Math.max(0, remainingMs));
-    }
-
-    function applySizeEffect(playerIndex, multiplier, duration) {
-      players[playerIndex].sizeMultiplier = multiplier;
-      sizeEffectExpiresAt[playerIndex] = performance.now() + duration;
-      scheduleSizeEffectReset(playerIndex, duration);
+      }, duration);
     }
 
     function trackPowerUpAchievement(powerUpName) {
@@ -5140,7 +4780,6 @@ function pushHazardsAwayFromPlayers(list, minDist = SPAWN_SAFE_RADIUS) {
     }
     function checkHazardCollisions() {
       if (gameMode === "versus") return;
-       if (performance.now() < levelSpawnProtectedUntil) return;
 
       const now = performance.now();
       const type = levels[currentLevel].type;
@@ -5460,23 +5099,15 @@ function pushHazardsAwayFromPlayers(list, minDist = SPAWN_SAFE_RADIUS) {
             totalCaughtFish++;
             addPoint(playerIndex, 2);
 
-            fish.respawnAt = performance.now() + 1500;
-            const respawnTimer = setTimeout(() => {
-              rareFishRespawnTimers.delete(respawnTimer);
+            setTimeout(() => {
               if (!gameStarted || gameOver) return;
-              if (paused) {
-                fish.respawnRemainingMs = Math.max(0, (fish.respawnAt || 0) - pauseStartedAt);
-                return;
-              }
+
               fish.x = Math.random() * Math.max(1, width - fish.size);
               fish.y = Math.random() * Math.max(1, height - fish.size);
               fish.directionX = Math.random() < .5 ? -1 : 1;
               fish.directionY = Math.random() < .5 ? -1 : 1;
               fish.visible = true;
-              fish.respawnAt = 0;
-              fish.respawnRemainingMs = 0;
             }, 1500);
-            rareFishRespawnTimers.add(respawnTimer);
 
             if (gameOver) return;
             break;
@@ -5648,11 +5279,6 @@ function pushHazardsAwayFromPlayers(list, minDist = SPAWN_SAFE_RADIUS) {
       sizeEffectTimeouts.forEach(timeout => clearTimeout(timeout));
       sizeEffectTimeouts[0] = null;
       sizeEffectTimeouts[1] = null;
-      sizeEffectExpiresAt[0] = 0;
-      sizeEffectExpiresAt[1] = 0;
-      rareFishRespawnTimers.forEach(timer => clearTimeout(timer));
-      rareFishRespawnTimers.clear();
-
 
       players.forEach(player => player.sizeMultiplier = 1);
       document.getElementById("powerupNotice").textContent = "";
@@ -5760,12 +5386,6 @@ function pushHazardsAwayFromPlayers(list, minDist = SPAWN_SAFE_RADIUS) {
         showMessage(`Pálya teljesítve! 🎉<br>${rewardText}`);
       } else if (!success && gameMode !== "versus") {
         saveProgress();
-        submitOnlineScore({
-        mode: gameMode,
-        levelIndex: currentLevel,
-        score: gameMode === "versus" ? Math.max(playerScores[0], playerScores[1]) : score,
-        timeMs: typeof levelElapsedMs === "number" ? levelElapsedMs : 0
-      });
         showMessage(reason || "Pálya sikertelen!");
       } else if (gameMode === "versus") {
         saveProgress();
@@ -5787,185 +5407,75 @@ function pushHazardsAwayFromPlayers(list, minDist = SPAWN_SAFE_RADIUS) {
         if (gameOver) showLevelScreen();
       }, 1800);
     }
-// --- INNEN CSERÉLD LE ---
-const FIREBASE_DB_URL = "https://underwater-fishy-game-default-rtdb.europe-west1.firebasedatabase.app";
 
-function setLeaderboardStatusMessage(listEl, message) {
-  listEl.replaceChildren();
-  const p = document.createElement("p");
-  p.textContent = message;
-  listEl.appendChild(p);
-}
-
-async function renderLeaderboard() {
-  const listEl = document.getElementById("leaderboardList");
-  if (!listEl) return;
-
-  setLeaderboardStatusMessage(listEl, "Ranglista betöltése...");
-
-  try {
-    const res = await fetch(`${FIREBASE_DB_URL}/leaderboard.json`);
-    if (!res.ok) throw new Error("HTTP " + res.status);
-
-    const raw = await res.json();
-    const rows = raw && typeof raw === "object" ? Object.values(raw) : [];
-
-    rows.sort((a, b) => {
-      const scoreDiff = (Number(b?.score) || 0) - (Number(a?.score) || 0);
-      if (scoreDiff !== 0) return scoreDiff;
-      return (Number(a?.timeMs) || 0) - (Number(b?.timeMs) || 0);
-    });
-
-    const top = rows.slice(0, 15);
-    if (!top.length) {
-      setLeaderboardStatusMessage(listEl, "Még nincs beküldött eredmény.");
-      return;
-    }
-
-    const fragment = document.createDocumentFragment();
-
-    top.forEach((r, i) => {
-      const row = document.createElement("div");
-      row.className = "leaderboard-row";
-
-      const rankEl = document.createElement("strong");
-      rankEl.textContent = `#${i + 1}`;
-
-      const nameText = document.createTextNode(
-        ` ${String(r?.playerName || "Névtelen").trim().slice(0, 16) || "Névtelen"} — `
-      );
-
-      const levelEl = document.createElement("span");
-      levelEl.textContent = `${Number(r?.level) || 1}. pálya`;
-
-      const sep1 = document.createTextNode(" · ");
-
-      const scoreEl = document.createElement("strong");
-      scoreEl.textContent = `${Number(r?.score) || 0} pont`;
-
-      const sep2 = document.createTextNode(" · ");
-
-      const secEl = document.createElement("span");
-      secEl.textContent = `${((Number(r?.timeMs) || 0) / 1000).toFixed(1)} mp`;
-
-      row.append(rankEl, nameText, levelEl, sep1, scoreEl, sep2, secEl);
-      fragment.appendChild(row);
-    });
-
-    listEl.replaceChildren(fragment);
-  } catch (_) {
-    setLeaderboardStatusMessage(listEl, "Nem sikerült elérni az online ranglistát.");
-  }
-}
-
-function getSavedPlayerName() {
-  try {
-    return (localStorage.getItem("underwaterFishyPlayerName") || "").trim() || "Névtelen";
-  } catch (_) {
-    return "Névtelen";
-  }
-}
-
-async function submitOnlineScore({ mode, levelIndex, score, timeMs }) {
-  if (!Number.isFinite(score) || score <= 0) return;
-
-  const entry = {
-    playerName: getSavedPlayerName().slice(0, 16),
-    mode,
-    level: levelIndex + 1,
-    score: Math.round(score),
-    timeMs: Math.max(0, Math.round(timeMs || 0)),
-    createdAt: Date.now()
-  };
-
-  try {
-    await fetch(`${FIREBASE_DB_URL}/leaderboard.json`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(entry)
-    });
-  } catch (_) {}
-}
-        function startCountdown(expectedRunId) {
+    function startCountdown(expectedRunId) {
       document.getElementById("touchControls").style.visibility = "visible";
       clearTimeout(countdownTimeout);
+      const steps = ["Készülj! 3...", "2...", "1...", "Hajrá! 🐟"];
+      let stepIndex = 0;
 
-      const launchCountdown = () => {
+      // Már a "3..." előtt kirajzoljuk a teljes pályát, a halakat, a karaktereket és az ÖSSZES ellenséget
+      ctx.clearRect(0, 0, width, height);
+      const biome = levels[currentLevel].biome;
+      const overlayColors = {
+        water: "rgba(0, 31, 63, .18)",
+        swamp: "rgba(25, 45, 25, .22)",
+        ice: "rgba(180, 235, 255, .14)",
+        ocean: "rgba(3, 7, 30, .28)"
+      };
+      ctx.fillStyle = overlayColors[biome] || overlayColors.water;
+      ctx.fillRect(0, 0, width, height);
+
+      fishes.forEach(fish => fish.draw());
+      rareFishes.forEach(fish => fish.draw());
+      updateAndDrawBubbleColumns();
+      updateAndDrawCrabs();
+      updateAndDrawPufferFishes();
+      updateAndDrawPelicans();
+      updateAndDrawSeaweedFields();
+      updateAndDrawAlligators();
+      updateAndDrawBonusSwampHazards();
+      updateAndDrawIcicles();
+      updateAndDrawPredatorFishes();
+      drawBombs();
+      drawJellyfish();
+      updateAndDrawAnglerFishes();
+      updateAndDrawElectricEels();
+      updateAndDrawInkOctopuses();
+      updateAndDrawSharks();
+      drawPlayers();
+
+      function nextStep() {
         if (expectedRunId !== gameRunId || gameOver) return;
 
-        const steps = ["Készülj! 3...", "2...", "1...", "Hajrá! 🐟"];
-        let stepIndex = 0;
+        if (stepIndex < 3) {
+          showMessage(`<span style="font-size: 42px; font-weight: bold; color: #1BFD9C;">${steps[stepIndex]}</span>`);
+          if (typeof playSound === "function") playSound("catch");
+          stepIndex++;
+          countdownTimeout = setTimeout(nextStep, 800);
+        } else {
+          showMessage(`<span style="font-size: 44px; font-weight: bold; color: #ffe66d;">${steps[3]}</span>`);
+          if (typeof playSound === "function") playSound("rare");
 
-        // Már a "3..." előtt kirajzoljuk a teljes pályát, a halakat, a karaktereket és az ÖSSZES ellenséget
-        ctx.clearRect(0, 0, width, height);
-        const biome = levels[currentLevel].biome;
-        const overlayColors = {
-          water: "rgba(0, 31, 63, .18)",
-          swamp: "rgba(25, 45, 25, .22)",
-          ice: "rgba(180, 235, 255, .14)",
-          ocean: "rgba(3, 7, 30, .28)"
-        };
-        ctx.fillStyle = overlayColors[biome] || overlayColors.water;
-        ctx.fillRect(0, 0, width, height);
+          gameStarted = true;
+          levelStartedAt = performance.now();
+          gameLoop(expectedRunId);
+          startTimer();
+          schedulePowerUp();
+          scheduleGoldenFish();
 
-        fishes.forEach(fish => fish.draw());
-        rareFishes.forEach(fish => fish.draw());
-        updateAndDrawBubbleColumns();
-        updateAndDrawCrabs();
-        updateAndDrawPufferFishes();
-        updateAndDrawPelicans();
-        updateAndDrawSeaweedFields();
-        updateAndDrawAlligators();
-        updateAndDrawBonusSwampHazards();
-        updateAndDrawIcicles();
-        updateAndDrawPredatorFishes();
-        drawBombs();
-        drawJellyfish();
-        updateAndDrawAnglerFishes();
-        updateAndDrawElectricEels();
-        updateAndDrawInkOctopuses();
-        updateAndDrawSharks();
-        drawPlayers();
-
-        function nextStep() {
-          if (expectedRunId !== gameRunId || gameOver) return;
-
-          if (stepIndex < 3) {
-            showMessage(`<span style="font-size: 42px; font-weight: bold; color: #1BFD9C;">${steps[stepIndex]}</span>`);
-            if (typeof playSound === "function") playSound("catch");
-            stepIndex++;
-            countdownTimeout = setTimeout(nextStep, 800);
-          } else {
-            showMessage(`<span style="font-size: 44px; font-weight: bold; color: #ffe66d;">${steps[3]}</span>`);
-            if (typeof playSound === "function") playSound("rare");
-
-            gameStarted = true;
-            levelStartedAt = performance.now();
-            gameLoop(expectedRunId);
-            startTimer();
-            schedulePowerUp();
-            scheduleGoldenFish();
-
-            countdownTimeout = setTimeout(() => {
-              if (expectedRunId === gameRunId && !gameOver) {
-                showMessage("");
-              }
-            }, 500);
-          }
+          countdownTimeout = setTimeout(() => {
+            if (expectedRunId === gameRunId && !gameOver) {
+              showMessage("");
+            }
+          }, 500);
         }
-
-        nextStep();
-      };
-
-      if (typeof openLevelBriefing === "function") {
-        openLevelBriefing(currentLevel, launchCountdown);
-      } else {
-        launchCountdown();
       }
+
+      nextStep();
     }
 
-
-        function startSelectedLevel(levelIndex) {
+    function startSelectedLevel(levelIndex) {
       gameRunId++;
       if (!unlockedLevels.has(levelIndex)) return;
 
@@ -5997,8 +5507,7 @@ async function submitOnlineScore({ mode, levelIndex, score, timeMs }) {
       startCountdown(gameRunId);
     }
 
-
-        function resetGame() {
+    function resetGame() {
       if (!gameStarted && !gameOver) return;
 
       gameRunId++;
@@ -6042,8 +5551,7 @@ async function submitOnlineScore({ mode, levelIndex, score, timeMs }) {
       startCountdown(gameRunId);
     }
 
-
-            function stopCurrentGame() {
+    function stopCurrentGame() {
       gameRunId++;
       clearTimeout(endGameTimeout);
       endGameTimeout = null;
@@ -6052,46 +5560,23 @@ async function submitOnlineScore({ mode, levelIndex, score, timeMs }) {
 
       if (animationFrameId !== null) {
         cancelAnimationFrame(animationFrameId);
-        animationFrameId = null;
       }
 
+      animationFrameId = null;
       stopTimer();
       clearPowerUpEffects();
-
       gameStarted = false;
       paused = false;
       gameOver = false;
       goldenFish = null;
-
-      players.forEach(p => {
-        p.keys = {};
-        p.sizeMultiplier = 1;
-      });
-
-      if (typeof canvasTouchId !== "undefined") canvasTouchId = null;
-      if (typeof joystickState === "object" && joystickState) {
-        joystickState.active = false;
-        joystickState.dx = 0;
-        joystickState.dy = 0;
-      }
-
-      const touchControls = document.getElementById("touchControls");
-      if (touchControls) {
-        touchControls.style.visibility = "hidden";
-        touchControls.style.display = "none";
-      }
-
-      if (music) music.pause();
+      music.pause();
     }
-
-
 
     function hidePanels() {
       ["skin-screen", "level-screen", "shop-screen", "achievement-screen", "collection-screen","leaderboard-screen", "settings-screen"]        .forEach(id => {
           const el = document.getElementById(id);
           if (el) el.hidden = true;
         });
-      stopCollectionBookAnimations();
     }
 
     function showMenu() {
@@ -6343,7 +5828,10 @@ async function submitOnlineScore({ mode, levelIndex, score, timeMs }) {
     let bookPageIndex = 0;
 
     function getHighestSeenLevelIndex() {
-      const seen = [...unlockedLevels, ...completedLevels];
+      const seen = [
+        ...unlockedLevels,
+        ...completedLevels
+      ];
       return seen.length ? Math.max(...seen) : 0;
     }
 
@@ -6351,197 +5839,52 @@ async function submitOnlineScore({ mode, levelIndex, score, timeMs }) {
       const maxLevel = getHighestSeenLevelIndex();
 
       const orderedHazards = [
-        {
-          minLevel: 0,
-          art: "crab",
-          badge: "1. pályától",
-          title: "Rák",
-          quote: "Oldalazva jön, de nem szórakozik – egy rossz ütemű csípés könnyen megtöri a lendületed.",
-          meta: "Oldalazó csípés és lassítás."
-        },
-        {
-          minLevel: 0,
-          art: "puffer",
-          badge: "1. pályától",
-          title: "Gömbhal",
-          quote: "Ártatlannak tűnik, aztán egy lépésen belül felfújja magát, és már nincs hová bújni.",
-          meta: "Közelre felfújódik és szúr."
-        },
-        {
-          minLevel: 2,
-          art: "pelican",
-          badge: "3. pályától",
-          title: "Pelikán",
-          quote: "Égből jövő meglepetés: akkor csap le, amikor épp a pontszámodat számolgatod.",
-          meta: "Fentről lecsap a vízre."
-        },
-        {
-          minLevel: 4,
-          art: "alligator",
-          badge: "5. pályától",
-          title: "Aligátor",
-          quote: "A mocsár türelmes ura – nem rohan, csak kivárja a hibádat.",
-          meta: "Mocsári ragadozó, harap."
-        },
-        {
-          minLevel: 5,
-          art: "piranha",
-          badge: "6. pályától",
-          title: "Piranha",
-          quote: "Nem kérdez, csak jön – ha egyszer rákattan a nyomodra, muszáj résen lenned.",
-          meta: "Gyorsan üldöz és harap."
-        },
-        {
-          minLevel: 8,
-          art: "angler",
-          badge: "9. pályától",
-          title: "Horgászhal",
-          quote: "A sötétben mindig van egy túl szép fény – pont az, amiért nem szabadna nyúlni.",
-          meta: "Fénycsalival húz maga felé."
-        },
-        {
-          minLevel: 8,
-          art: "octopus",
-          badge: "9. pályától",
-          title: "Tintás polip",
-          quote: "Egy füst alatt eltűnik a látótér, és marad a káosz a nyomában.",
-          meta: "Tintafelhőt hagy maga után."
-        },
-        {
-          minLevel: 8,
-          art: "eel",
-          badge: "9. pályától",
-          title: "Elektromos angolna",
-          quote: "Egyetlen rossz érintés, és lefagy a terved – szó szerint.",
-          meta: "Sokkol és bénít."
-        },
-        {
-          minLevel: 9,
-          art: "shark",
-          badge: "10. pályától",
-          title: "Cápa",
-          quote: "Amikor beindul, vége a nézelődésnek: tiszta, kíméletlen üldözés.",
-          meta: "Dühroham alatt üldöz."
-        }
+        { minLevel: 1, icon: "💣", title: "Bomba", desc: "2. pályától: érintéskor -1 élet és 2 mp lassítás." },
+        { minLevel: 2, icon: "🪼", title: "Medúza", desc: "3. pályától: hullámzó csapda, 2 mp lassítással." },
+        { minLevel: 4, icon: "🐊", title: "Aligátor", desc: "5. pályától: mocsári ragadozó, harapással sebez." },
+        { minLevel: 4, icon: "🦀", title: "Rák", desc: "5. pályától: oldalazó csípés és lassítás." },
+        { minLevel: 4, icon: "🦤", title: "Pelikán", desc: "5. pályától: fentről lecsap a mocsaras/felszíni vizeken." },
+        { minLevel: 5, icon: "🧊", title: "Jégcsap", desc: "6. pályától: fentről lezuhanó fagyos veszély." },
+        { minLevel: 6, icon: "⚡", title: "Elektromos angolna", desc: "7. pályától: sokkoláskor nagyobb hatótáv és bénulás." },
+        { minLevel: 7, icon: "🐙", title: "Tintás polip", desc: "8. pályától: -1 élet és tintafelhőt hagy maga után." },
+        { minLevel: 8, icon: "🦈", title: "Cápa", desc: "9. pályától: gyors üldözés és harapás." },
+        { minLevel: 8, icon: "🐡", title: "Gömbhal & Horgászhal", desc: "9. pályától: felfújódó tüskék és mélytengeri harapás." },
+        { minLevel: 10, icon: "💀", title: "Ősmocsári csapdák", desc: "11. bónusz pályán: örvények és extra veszélyek." }
       ];
 
       return orderedHazards.map(h => {
         const unlocked = maxLevel >= h.minLevel;
         return {
           locked: !unlocked,
-          art: unlocked ? h.art : null,
-          badge: unlocked ? h.badge : `🔒 ${h.minLevel + 1}. pályán nyílik`,
-          icon: "🔒",
+          badge: unlocked ? `${h.minLevel + 1}. pályától` : `🔒 ${h.minLevel + 1}. pályán nyílik`,
+          icon: unlocked ? h.icon : "🔒",
           title: unlocked ? h.title : "Zárolt veszély",
-          quote: unlocked ? `„${h.quote}”` : "",
-          desc: unlocked ? h.meta : `Még nem jutottál el a(z) ${h.minLevel + 1}. pályáig.`
-        };
-      });
-    }
-
-    function buildObstacleBookEntries() {
-      const maxLevel = getHighestSeenLevelIndex();
-
-      const orderedObstacles = [
-        {
-          minLevel: 0,
-          art: "bubbles",
-          badge: "1. pályától",
-          title: "Buborékoszlop",
-          quote: "Felfelé sodró áramlat: ha jól időzítasz, gyorsabban váltasz sávot.",
-          meta: "Függőleges sodrás."
-        },
-        {
-          minLevel: 1,
-          art: "bomb",
-          badge: "2. pályától",
-          title: "Bomba",
-          quote: "Egyetlen rossz kanyar, és a biztos kör is bűzleni kezd a lőportól.",
-          meta: "Érintéskor -1 élet és 2 mp lassítás."
-        },
-        {
-          minLevel: 2,
-          art: "jellyfish",
-          badge: "3. pályától",
-          title: "Medúza",
-          quote: "Lágyan sodródik, mégis kellemetlenül tud beleakadni az ember útjába.",
-          meta: "Hullámzó csapda, 2 mp lassítással."
-        },
-        {
-          minLevel: 4,
-          art: "seaweed",
-          badge: "5. pályától",
-          title: "Hínár",
-          quote: "Zöld csapda, ami észrevétlenül lassít le, amikor a legjobban kéne a tempó.",
-          meta: "Lassít és balra sodor a mocsárban."
-        },
-        {
-          minLevel: 5,
-          art: "icicle",
-          badge: "6. pályától",
-          title: "Jégcsap eső",
-          quote: "Előbb csak remeg a fejed felett, aztán úgy érkezik, mint egy kéretlen számla.",
-          meta: "Fentről lezuhanó fagyos csapda."
-        },
-        {
-          minLevel: 10,
-          art: "invertBubble",
-          badge: "11. bónusz pályán",
-          title: "Gázbuborékok",
-          quote: "A mocsár utolsó poénja: felszáll, kipukkad, és hirtelen fordítva látod a világot.",
-          meta: "Megfordítja az irányítást."
-        },
-        {
-          minLevel: 10,
-          art: "whirlpool",
-          badge: "11. bónusz pályán",
-          title: "Örvény",
-          quote: "A pálya saját lefolyója – ha túl közel mész, elkezdi húzni a talajt a lábad alól.",
-          meta: "Lehúz az iszap felé."
-        }
-      ];
-
-      return orderedObstacles.map(o => {
-        const unlocked = maxLevel >= o.minLevel;
-        return {
-          locked: !unlocked,
-          art: unlocked ? o.art : null,
-          badge: unlocked ? o.badge : `🔒 ${o.minLevel + 1}. pályán nyílik`,
-          icon: "🔒",
-          title: unlocked ? o.title : "Zárolt nehezítés",
-          quote: unlocked ? `„${o.quote}”` : "",
-          desc: unlocked ? o.meta : `Még nem jutottál el a(z) ${o.minLevel + 1}. pályáig.`
+          desc: unlocked ? h.desc : `Még nem jutottál el a(z) ${h.minLevel + 1}. pályáig.`
         };
       });
     }
 
     function buildPowerUpBookEntries() {
-      const catchyMeta = {
-        "Gem stone":      { hu: "Gyémánt-turbó",   quote: "Csillog, csörög, és azonnal +5-tel gazdagabb a kassza.", desc: "Azonnali +5 pont." },
-        "Snowflake":      { hu: "Jégkorszak-pakk", quote: "Három másodperc szünet a káoszból – mindenki fagy.",     desc: "3 mp-re fagyaszt (1v1-ben ellenfelet is)." },
-        "Snail":          { hu: "Csigafék",        quote: "Nem gyorsít, csak elveszi a többiek pofátlan tempóját.", desc: "5 mp-re lassít." },
-        "Lightning mood": { hu: "Villámláb",       quote: "Ha sietni kell, ez adja a legélesebb kanyarokat.",        desc: "4 mp-re gyorsít." },
-        "Magnet":         { hu: "Hal-porszívó",    quote: "Minek kergetni, ha házhoz is jön?",                       desc: "6 mp-re magához húzza a halakat." },
-        "Elephant":       { hu: "Mammut-forma",    quote: "Egy pillanatra te vagy a legnehezebb érv a vízben.",     desc: "1v1: 4 mp-re megnövel." },
-        "Mouse":          { hu: "Zseb-egér",       quote: "Apró trükk, nagy bosszúság a másik oldalon.",             desc: "1v1: 4 mp-re összenyomja az ellenfelet." },
-        "Beer mugs":      { hu: "Korsó-kavarodás", quote: "A bal már nem bal, a jobb meg hirtelen kaland.",          desc: "1v1: 3,5 mp-re fordított irányítás." },
-        "Shield":         { hu: "Buborék-páncél",  quote: "Kényelmes védőburok a legforróbb pillanatokra.",          desc: "1v1: 5 mp-re pajzs." },
-        "No pickup":      { hu: "Zsákmány-lakat",  quote: "Csak nézni szabad, fogni most nem.",                       desc: "1v1: 5 mp-re blokkolja a felvételt." }
+      const descriptions = {
+        "Gem stone": "Azonnali +5 pontot ad.",
+        "Snowflake": "3 másodpercre megfagyasztja a halakat (1v1-ben az ellenfelet is).",
+        "Snail": "5 másodpercre lelassítja a halakat vagy az ellenfelet.",
+        "Lightning mood": "4 másodpercre megnöveli a sebességedet.",
+        "Magnet": "6 másodpercre magához húzza a közeli halakat.",
+        "Elephant": "1v1: 4 mp-re megnöveli a méretedet.",
+        "Mouse": "1v1: 4 mp-re összenyomja az ellenfelet.",
+        "Beer mugs": "1v1: 3,5 mp-re megfordítja az ellenfél irányítását.",
+        "Shield": "1v1: 5 mp-re védőpajzsot aktivál.",
+        "No pickup": "1v1: 5 mp-re blokkolja az ellenfél felvételét."
       };
 
-      const list = Array.isArray(powerUpTypes) ? powerUpTypes : [];
-      return list.map(p => {
-        const meta = catchyMeta[p.name] || { hu: p.name, quote: "", desc: "Különleges segítség." };
-        return {
-          locked: false,
-          art: null,
-          badge: p.versusOnly ? "Csak 1v1" : "Minden mód",
-          icon: p.emoji,
-          title: meta.hu,
-          quote: meta.quote ? `„${meta.quote}”` : "",
-          desc: meta.desc
-        };
-      });
+      return powerUpTypes.map(p => ({
+        locked: false,
+        badge: p.versusOnly ? "Csak 1v1" : "Minden mód",
+        icon: p.emoji,
+        title: p.name,
+        desc: descriptions[p.name] || "Különleges segítség a pályán."
+      }));
     }
 
     function getBookSpreads() {
@@ -6550,42 +5893,35 @@ async function submitOnlineScore({ mode, levelIndex, score, timeMs }) {
           [
             {
               locked: false,
-              art: "blueFish",
-              badge: "Alap hal · +1 pont",
+              badge: "Alap hal • +1 pont",
               icon: "🐟",
               title: "Kék sima hal",
-              quote: "„A tengeri étlap legstabilabb fogása: lassú, kiszámítható, de ha nem szeded össze, más lenyúlja előled.”",
-              desc: "Folyamatosan újratermelődő alap zsákmány."
+              desc: "A leggyakoribb hal a vizekben. Folyamatosan újratermelődik."
             },
             {
               locked: false,
-              art: "yellowFish",
-              badge: "Ritka hal · +2 pont",
+              badge: "Ritka hal • +2 pont",
               icon: "🐠",
               title: "Sárga hal",
-              quote: "„Fürgébb, mint amilyennek látszik – pont elég, hogy egy pillanatra kizökkentsen a ritmusból.”",
-              desc: "Gyorsabb, befogás után rövid szünetet tart."
+              desc: "Gyorsabb és több pontot ér. Befogás után rövid időre eltűnik."
             }
           ],
           [
             {
               locked: false,
-              art: "goldFish",
-              badge: "Bónusz · +10 pont",
+              badge: "Bónusz • +10 pont",
               icon: "🌟",
               title: "Aranyhal",
-              quote: "„Ha felbukkan, minden más háttérbe szorul: a kör legédesebb, legváratlanabb jackpótja.”",
-              desc: "Ritka vendég, hatalmas pontlöket."
+              desc: "Időszakonként felbukkanó ritka zsákmány hatalmas pontért."
             },
             null
           ]
         ];
       }
 
-      const entries =
-        bookSection === "hazards"   ? buildHazardBookEntries() :
-        bookSection === "obstacles" ? buildObstacleBookEntries() :
-        buildPowerUpBookEntries();
+      const entries = bookSection === "hazards"
+        ? buildHazardBookEntries()
+        : buildPowerUpBookEntries();
 
       const spreads = [];
       for (let i = 0; i < entries.length; i += 2) {
@@ -6594,1854 +5930,45 @@ async function submitOnlineScore({ mode, levelIndex, score, timeMs }) {
       return spreads;
     }
 
-     function drawBookEntryCanvas(canvasEl, artKey) {
-      if (!canvasEl || !artKey) return;
-      const c = canvasEl.getContext("2d");
-      c.clearRect(0, 0, canvasEl.width, canvasEl.height);
-      c.save();
-      c.translate(canvasEl.width / 2, canvasEl.height / 2);
-
-      const drawFish = (bodyColor, finColor, glow = null) => {
-        if (glow) { c.shadowColor = glow; c.shadowBlur = 16; }
-        c.fillStyle = finColor;
-        c.beginPath(); c.moveTo(-22, 0); c.lineTo(-44, -15); c.lineTo(-44, 15); c.closePath(); c.fill();
-        c.fillStyle = bodyColor;
-        c.beginPath(); c.ellipse(0, 0, 29, 16, 0, 0, Math.PI * 2); c.fill();
-        c.fillStyle = "#fff"; c.beginPath(); c.arc(15, -4, 4.5, 0, Math.PI * 2); c.fill();
-        c.fillStyle = "#111"; c.beginPath(); c.arc(16.5, -4, 2.2, 0, Math.PI * 2); c.fill();
-        c.shadowBlur = 0;
-      };
-
-      switch (artKey) {
-        case "blueFish":   drawFish("#0099ff", "#0066cc"); break;
-        case "yellowFish": drawFish("#ffd700", "#f0a500"); break;
-        case "goldFish":   drawFish("#ffe600", "#ffb703", "#ffd700"); break;
-
-        // 1. Rák (játékbeli alak, kicsinyítve)
-        case "crab": {
-          c.scale(1.05, 1.05);
-          c.translate(0, 6);
-          c.strokeStyle = "#c1121f";
-          c.lineWidth = 3;
-          for (const side of [-1, 1]) {
-            for (let i = -1; i <= 1; i++) {
-              c.beginPath();
-              c.moveTo(side * 12, i * 4);
-              c.lineTo(side * 24, i * 6 + 6);
-              c.stroke();
-            }
-          }
-          c.fillStyle = "#e63946";
-          c.beginPath();
-          c.arc(-20, -12, 7, 0, Math.PI * 2);
-          c.arc(20, -12, 7, 0, Math.PI * 2);
-          c.fill();
-          c.fillStyle = "#d62828";
-          c.beginPath();
-          c.ellipse(0, 0, 18, 12, 0, 0, Math.PI * 2);
-          c.fill();
-          c.fillStyle = "#fff";
-          c.beginPath();
-          c.arc(-6, -10, 3.5, 0, Math.PI * 2);
-          c.arc(6, -10, 3.5, 0, Math.PI * 2);
-          c.fill();
-          c.fillStyle = "#111";
-          c.beginPath();
-          c.arc(-6, -10, 1.5, 0, Math.PI * 2);
-          c.arc(6, -10, 1.5, 0, Math.PI * 2);
-          c.fill();
-          break;
-        }
-
-        // 2. Gömbhal (felfújt, tüskés játékbeli alak)
-        case "puffer": {
-          const r = 20;
-          c.scale(0.95, 0.95);
-          c.strokeStyle = "#7f4f24";
-          c.lineWidth = 2.5;
-          for (let i = 0; i < 12; i++) {
-            const ang = (Math.PI * 2 / 12) * i;
-            c.beginPath();
-            c.moveTo(Math.cos(ang) * (r - 2), Math.sin(ang) * (r - 2));
-            c.lineTo(Math.cos(ang) * (r + 8), Math.sin(ang) * (r + 8));
-            c.stroke();
-          }
-          c.fillStyle = "#d4a373";
-          c.beginPath();
-          c.moveTo(-r * 0.85, 0);
-          c.lineTo(-r - 10, -7);
-          c.lineTo(-r - 10, 7);
-          c.closePath();
-          c.fill();
-          c.fillStyle = "#f4a261";
-          c.beginPath();
-          c.arc(0, 0, r, 0, Math.PI * 2);
-          c.fill();
-          c.fillStyle = "#fefae0";
-          c.beginPath();
-          c.arc(0, r * 0.25, r * 0.72, 0, Math.PI);
-          c.fill();
-          c.fillStyle = "#fff";
-          c.beginPath();
-          c.arc(r * 0.42, -r * 0.22, 4, 0, Math.PI * 2);
-          c.fill();
-          c.fillStyle = "#111";
-          c.beginPath();
-          c.arc(r * 0.46, -r * 0.22, 2, 0, Math.PI * 2);
-          c.fill();
-          break;
-        }
-
-        // 3. Pelikán (játékbeli alak)
-        case "pelican": {
-          c.scale(1.05, 1.05);
-          c.translate(-12, 6);
-          c.fillStyle = "#d9d9d9";
-          c.beginPath();
-          c.moveTo(-8, -4);
-          c.lineTo(-22, -16);
-          c.lineTo(6, -6);
-          c.closePath();
-          c.fill();
-
-          c.fillStyle = "#ffffff";
-          c.beginPath();
-          c.ellipse(0, 0, 22, 13, 0, 0, Math.PI * 2);
-          c.arc(18, -10, 8, 0, Math.PI * 2);
-          c.fill();
-
-          c.fillStyle = "#fb8500";
-          c.beginPath();
-          c.moveTo(24, -12);
-          c.lineTo(48, -7);
-          c.lineTo(24, -4);
-          c.closePath();
-          c.fill();
-
-          c.fillStyle = "#ffb703";
-          c.beginPath();
-          c.moveTo(24, -5);
-          c.quadraticCurveTo(36, 6, 46, -7);
-          c.closePath();
-          c.fill();
-
-          c.fillStyle = "#111";
-          c.beginPath();
-          c.arc(20, -11, 2, 0, Math.PI * 2);
-          c.fill();
-          break;
-        }
-
-        // 4. Aligátor (játékbeli alak, kicsinyítve)
-        case "alligator": {
-          c.scale(1.1, 1.1);
-          c.translate(-2, 0);
-          c.fillStyle = "#2d4a22";
-          c.beginPath();
-          c.moveTo(-22, 0);
-          c.lineTo(-46, -7);
-          c.lineTo(-46, 7);
-          c.closePath();
-          c.fill();
-
-          c.fillStyle = "#385e2a";
-          c.beginPath();
-          c.ellipse(-4, 0, 22, 11, 0, 0, Math.PI * 2);
-          c.fill();
-
-          c.fillStyle = "#1f3617";
-          for (let sx = -18; sx <= 6; sx += 8) {
-            c.beginPath();
-            c.arc(sx, -9, 3, Math.PI, 0);
-            c.fill();
-          }
-
-          c.save();
-          c.translate(14, 2);
-          c.rotate(0.08);
-          c.fillStyle = "#487536";
-          c.fillRect(0, -2, 22, 5);
-          c.restore();
-
-          c.save();
-          c.translate(14, -2);
-          c.rotate(-0.08);
-          c.fillStyle = "#385e2a";
-          c.fillRect(0, -4, 24, 6);
-          c.fillStyle = "#fff";
-          c.fillRect(6, 2, 2, 3);
-          c.fillRect(14, 2, 2, 3);
-          c.fillRect(20, 2, 2, 3);
-          c.restore();
-
-          c.fillStyle = "#ffd166";
-          c.beginPath();
-          c.arc(14, -7, 3.5, 0, Math.PI * 2);
-          c.fill();
-          c.fillStyle = "#111";
-          c.fillRect(13.5, -9, 1.5, 4);
-          break;
-        }
-
-        // 5. Piranha / Ragadozó hal (játékbeli alak)
-        case "piranha": {
-          c.scale(1.25, 1.25);
-          c.translate(4, 2);
-          c.fillStyle = "#1d3557";
-          c.beginPath();
-          c.moveTo(-22, 0);
-          c.lineTo(-38, -12);
-          c.lineTo(-32, 0);
-          c.lineTo(-38, 12);
-          c.closePath();
-          c.fill();
-          c.beginPath();
-          c.moveTo(-6, -12);
-          c.lineTo(-14, -23);
-          c.lineTo(4, -12);
-          c.closePath();
-          c.fill();
-
-          c.fillStyle = "#457b9d";
-          c.beginPath();
-          c.ellipse(0, 0, 24, 12, 0, 0, Math.PI * 2);
-          c.fill();
-
-          c.fillStyle = "#a8dadc";
-          c.beginPath();
-          c.ellipse(2, 5, 19, 6, 0, 0, Math.PI);
-          c.fill();
-
-          c.fillStyle = "#ffffff";
-          c.beginPath();
-          c.moveTo(12, 3);
-          c.lineTo(15, 8);
-          c.lineTo(18, 3);
-          c.lineTo(21, 8);
-          c.lineTo(23, 3);
-          c.closePath();
-          c.fill();
-
-          c.fillStyle = "#ff4d4d";
-          c.beginPath();
-          c.arc(13, -4, 3.5, 0, Math.PI * 2);
-          c.fill();
-          c.fillStyle = "#111";
-          c.beginPath();
-          c.arc(14, -4, 1.5, 0, Math.PI * 2);
-          c.fill();
-          break;
-        }
-
-        // 6. Horgászhal (játékbeli alak, kicsinyítve)
-        case "angler": {
-          c.scale(0.95, 0.95);
-          c.translate(-8, 6);
-          const glow = c.createRadialGradient(32, -14, 2, 32, -14, 26);
-          glow.addColorStop(0, "rgba(255, 243, 176, 0.55)");
-          glow.addColorStop(1, "rgba(255, 243, 176, 0)");
-          c.fillStyle = glow;
-          c.beginPath();
-          c.arc(32, -14, 26, 0, Math.PI * 2);
-          c.fill();
-
-          c.fillStyle = "#2b2d42";
-          c.beginPath();
-          c.moveTo(-22, 0);
-          c.lineTo(-36, -11);
-          c.lineTo(-36, 11);
-          c.closePath();
-          c.fill();
-
-          c.fillStyle = "#3d405b";
-          c.beginPath();
-          c.ellipse(0, 0, 24, 17, 0, 0, Math.PI * 2);
-          c.fill();
-
-          c.strokeStyle = "#8d99ae";
-          c.lineWidth = 2.5;
-          c.beginPath();
-          c.moveTo(10, -14);
-          c.quadraticCurveTo(24, -28, 32, -14);
-          c.stroke();
-
-          c.fillStyle = "#fff3b0";
-          c.beginPath();
-          c.arc(32, -14, 5, 0, Math.PI * 2);
-          c.fill();
-
-          c.fillStyle = "#fff";
-          for (let tx = 10; tx <= 20; tx += 5) {
-            c.beginPath();
-            c.moveTo(tx, 3);
-            c.lineTo(tx + 2, 9);
-            c.lineTo(tx + 4, 3);
-            c.fill();
-          }
-
-          c.fillStyle = "#ffd166";
-          c.beginPath();
-          c.arc(11, -5, 3.5, 0, Math.PI * 2);
-          c.fill();
-          c.fillStyle = "#111";
-          c.beginPath();
-          c.arc(12, -5, 1.5, 0, Math.PI * 2);
-          c.fill();
-          break;
-        }
-
-        // 7. Tintás polip (játékbeli alak)
-        case "octopus": {
-          c.scale(1.15, 1.15);
-          c.translate(0, -3);
-          c.strokeStyle = "#7209b7";
-          c.lineWidth = 4;
-          c.lineCap = "round";
-          for (let i = -2; i <= 2; i++) {
-            c.beginPath();
-            c.moveTo(i * 6, 8);
-            c.quadraticCurveTo(i * 9, 18, i * 11, 26);
-            c.stroke();
-          }
-          c.fillStyle = "#9d4edd";
-          c.beginPath();
-          c.arc(0, -2, 16, Math.PI, 0);
-          c.lineTo(16, 8);
-          c.lineTo(-16, 8);
-          c.closePath();
-          c.fill();
-          c.fillStyle = "#fff";
-          c.beginPath();
-          c.arc(-6, 1, 3.5, 0, Math.PI * 2);
-          c.arc(6, 1, 3.5, 0, Math.PI * 2);
-          c.fill();
-          c.fillStyle = "#111";
-          c.beginPath();
-          c.arc(-6, 1, 1.5, 0, Math.PI * 2);
-          c.arc(6, 1, 1.5, 0, Math.PI * 2);
-          c.fill();
-          break;
-        }
-
-        // 8. Elektromos angolna (játékbeli alak)
-        case "eel": {
-          c.scale(1.15, 1.15);
-          c.strokeStyle = "#2a9d8f";
-          c.lineWidth = 11;
-          c.lineCap = "round";
-          c.beginPath();
-          for (let sx = -32; sx <= 26; sx += 6) {
-            const sy = Math.sin(sx * 0.15) * 5;
-            if (sx === -32) c.moveTo(sx, sy);
-            else c.lineTo(sx, sy);
-          }
-          c.stroke();
-
-          c.strokeStyle = "#e9c46a";
-          c.lineWidth = 3;
-          c.beginPath();
-          for (let sx = -26; sx <= 22; sx += 6) {
-            const sy = Math.sin(sx * 0.15) * 5;
-            if (sx === -26) c.moveTo(sx, sy);
-            else c.lineTo(sx, sy);
-          }
-          c.stroke();
-
-          c.fillStyle = "#111";
-          c.beginPath();
-          c.arc(22, -2, 2.5, 0, Math.PI * 2);
-          c.fill();
-          break;
-        }
-
-        // 9. Cápa (játékbeli alak, kicsinyítve)
-        case "shark": {
-          c.scale(0.95, 0.95);
-          c.translate(4, 5);
-          c.fillStyle = "#344e68";
-          c.beginPath();
-          c.moveTo(-34, 0);
-          c.lineTo(-56, -18);
-          c.lineTo(-46, 0);
-          c.lineTo(-56, 18);
-          c.closePath();
-          c.fill();
-          c.beginPath();
-          c.moveTo(-6, -16);
-          c.lineTo(-16, -36);
-          c.lineTo(8, -16);
-          c.closePath();
-          c.fill();
-          c.beginPath();
-          c.moveTo(2, 12);
-          c.lineTo(-10, 26);
-          c.lineTo(12, 12);
-          c.closePath();
-          c.fill();
-
-          c.fillStyle = "#5c7a99";
-          c.beginPath();
-          c.ellipse(0, 0, 38, 17, 0, 0, Math.PI * 2);
-          c.fill();
-
-          c.fillStyle = "#e8f1f5";
-          c.beginPath();
-          c.ellipse(4, 7, 30, 8, 0, 0, Math.PI);
-          c.fill();
-
-          c.strokeStyle = "#1d3557";
-          c.lineWidth = 2;
-          for (let gx = 6; gx <= 12; gx += 3) {
-            c.beginPath();
-            c.moveTo(gx, -4);
-            c.lineTo(gx, 4);
-            c.stroke();
-          }
-
-          c.fillStyle = "#ffffff";
-          c.beginPath();
-          c.moveTo(20, 5);
-          c.lineTo(24, 11);
-          c.lineTo(28, 5);
-          c.lineTo(32, 11);
-          c.lineTo(35, 5);
-          c.closePath();
-          c.fill();
-
-          c.fillStyle = "#ff2a2a";
-          c.beginPath();
-          c.arc(24, -5, 3.5, 0, Math.PI * 2);
-          c.fill();
-          break;
-        }
-
-        // Nehezítések: Bomba, Medúza, Örvény, Hínár, Buborékoszlop, Jégcsap, Metánbuborék
-        case "bomb": {
-          c.translate(-4, 6);
-          c.shadowColor = "#ff5b36"; c.shadowBlur = 12;
-          c.fillStyle = "#202020"; c.strokeStyle = "#ff5b36"; c.lineWidth = 3;
-          c.beginPath(); c.arc(0, 0, 19, 0, Math.PI * 2); c.fill(); c.stroke();
-          c.shadowBlur = 0; c.strokeStyle = "#f6bd60"; c.lineWidth = 4;
-          c.beginPath(); c.moveTo(7, -14); c.quadraticCurveTo(13, -25, 20, -23); c.stroke();
-          c.fillStyle = "#ffea00"; c.beginPath(); c.arc(20, -23, 3.5, 0, Math.PI * 2); c.fill();
-          break;
-        }
-        case "jelly": {
-          c.translate(0, -8);
-          c.shadowColor = "#e88bff"; c.shadowBlur = 14;
-          c.fillStyle = "rgba(218,112,255,.88)";
-          c.beginPath(); c.arc(0, 0, 22, Math.PI, 0); c.lineTo(22, 9); c.lineTo(-22, 9); c.closePath(); c.fill();
-          c.shadowBlur = 0; c.strokeStyle = "#efb6ff"; c.lineWidth = 4;
-          for (let i = -2; i <= 2; i++) {
-            const lx = i * 8;
-            c.beginPath(); c.moveTo(lx, 8); c.quadraticCurveTo(lx, 20, lx, 30); c.stroke();
-          }
-          break;
-        }
-        case "vortex": {
-          for (let ring = 3; ring >= 1; ring--) {
-            c.strokeStyle = ring === 1 ? "#1b140e" : "#4a3b2c";
-            c.lineWidth = 4;
-            c.beginPath();
-            c.ellipse(0, 2, 34 * (ring / 3), 14 * (ring / 3), 0, 0, Math.PI * 1.65);
-            c.stroke();
-          }
-          break;
-        }
-        case "seaweed": {
-          c.strokeStyle = "#3a5a20"; c.lineWidth = 4; c.lineCap = "round";
-          for (let i = -3; i <= 3; i++) {
-            const ox = i * 11;
-            const sway = Math.sin(i) * 6 - 6;
-            c.beginPath();
-            c.moveTo(ox, 28);
-            c.quadraticCurveTo(ox + sway, 0, ox + sway * 1.2, -28);
-            c.stroke();
-          }
-          break;
-        }
-        case "bubbles": {
-          const grad = c.createLinearGradient(0, 44, 0, -44);
-          grad.addColorStop(0, "rgba(173, 232, 244, 0.35)");
-          grad.addColorStop(1, "rgba(173, 232, 244, 0.08)");
-          c.fillStyle = grad;
-          c.fillRect(-26, -44, 52, 88);
-          c.fillStyle = "rgba(255, 255, 255, 0.75)";
-          [[-12, 22, 4], [10, 10, 5], [-6, -6, 3.5], [12, -20, 4.5], [0, -32, 3]].forEach(([bx, by, br]) => {
-            c.beginPath(); c.arc(bx, by, br, 0, Math.PI * 2); c.fill();
-          });
-          break;
-        }
-        case "icicle": {
-          c.shadowColor = "#90e0ef"; c.shadowBlur = 10;
-          const grad = c.createLinearGradient(0, -34, 0, 34);
-          grad.addColorStop(0, "#ffffff");
-          grad.addColorStop(0.5, "#ade8f4");
-          grad.addColorStop(1, "#48cae4");
-          c.fillStyle = grad;
-          c.beginPath();
-          c.moveTo(-12, -34); c.lineTo(12, -34); c.lineTo(0, 34); c.closePath();
-          c.fill();
-          c.strokeStyle = "#caf0f8"; c.lineWidth = 1.5; c.stroke();
-          break;
-        }
-        case "methane": {
-          c.fillStyle = "rgba(18, 18, 22, 0.88)";
-          c.strokeStyle = "#5c6b52";
-          c.lineWidth = 2.5;
-          c.beginPath(); c.arc(0, 0, 20, 0, Math.PI * 2); c.fill(); c.stroke();
-          c.fillStyle = "rgba(180, 210, 170, 0.45)";
-          c.beginPath(); c.arc(-6.5, -6.5, 5, 0, Math.PI * 2); c.fill();
-          break;
-        }
-      }
-      c.restore();
-    }
-
-    function renderBookPageHtml(entry, sideClass, idx) {
-  if (!entry) {
-    return `<section class="book-page ${sideClass} empty-page"></section>`;
-  }
-
-  let visualHtml = `<div class="book-entry-emoji">${entry.icon}</div>`;
-
-  if (!entry.locked) {
-    if (entry.art === "bubbles") {
-      visualHtml = `<div class="book-canvas-wrap"><canvas class="book-entry-canvas book-anim-canvas" data-book-anim="bubbleStickman" id="bookAnim_${sideClass}_${idx}" width="160" height="128"></canvas></div>`;
-    } else if (entry.art === "seaweed") {
-      visualHtml = `<div class="book-canvas-wrap"><canvas class="book-entry-canvas book-anim-canvas" data-book-anim="seaweedSlow" id="bookAnim_${sideClass}_${idx}" width="160" height="128"></canvas></div>`;
-    } else if (entry.art === "bomb") {
-      visualHtml = `<div class="book-canvas-wrap"><canvas class="book-entry-canvas book-anim-canvas" data-book-anim="bombBlast" id="bookAnim_${sideClass}_${idx}" width="160" height="128"></canvas></div>`;
-    } else if (entry.art === "jellyfish") {
-      visualHtml = `<div class="book-canvas-wrap"><canvas class="book-entry-canvas book-anim-canvas" data-book-anim="jellyfishShock" id="bookAnim_${sideClass}_${idx}" width="160" height="128"></canvas></div>`;
-    } else if (entry.art === "icicle") {
-      visualHtml = `<div class="book-canvas-wrap"><canvas class="book-entry-canvas book-anim-canvas" data-book-anim="icicleHit" id="bookAnim_${sideClass}_${idx}" width="160" height="128"></canvas></div>`;
-    } else if (entry.art === "whirlpool") {
-      visualHtml = `<div class="book-canvas-wrap"><canvas class="book-entry-canvas book-anim-canvas" data-book-anim="whirlpoolPull" id="bookAnim_${sideClass}_${idx}" width="160" height="128"></canvas></div>`;
-    } else if (entry.art === "invertBubble") {
-      visualHtml = `<div class="book-canvas-wrap"><canvas class="book-entry-canvas book-anim-canvas" data-book-anim="invertBubble" id="bookAnim_${sideClass}_${idx}" width="160" height="128"></canvas></div>`;
-    } else if (entry.art) {
-      visualHtml = `<div class="book-canvas-wrap"><canvas class="book-entry-canvas" data-book-art="${entry.art}" id="bookArt_${sideClass}_${idx}" width="140" height="96"></canvas></div>`;
-    }
-  }
-
-  const quoteHtml = entry.quote
-    ? `<blockquote class="book-entry-quote">${entry.quote}</blockquote>`
-    : "";
-
-  return `
-    <section class="book-page ${sideClass} ${entry.locked ? "is-locked" : ""}">
-      <div class="book-entry-meta">${entry.badge}</div>
-      ${visualHtml}
-      <h3 class="book-entry-title">${entry.title}</h3>
-      ${quoteHtml}
-      <p class="book-entry-desc">${entry.desc}</p>
-    </section>
-  `;
-}
-
-          const SEEN_BRIEFING_KEY = "gyakorlo3_seen_briefing_v1";
-    const seenBriefingIds = new Set(
-      JSON.parse(localStorage.getItem(SEEN_BRIEFING_KEY) || "[]")
-    );
-
-    let briefingSlides = [];
-    let briefingIndex = 0;
-    let briefingOnComplete = null;
-
-       function getHazardCatalog() {
-      return [
-        { minLevel: 0, art: "crab", icon: "🦀", title: "Rák" },
-        { minLevel: 0, art: "puffer", icon: "🐡", title: "Gömbhal" },
-        { minLevel: 2, art: "pelican", icon: "🦤", title: "Pelikán" },
-        { minLevel: 4, art: "alligator", icon: "🐊", title: "Aligátor" },
-        { minLevel: 5, art: "piranha", icon: "🦈", title: "Ragadozó hal" },
-        { minLevel: 8, art: "angler", icon: "🎣", title: "Horgászhal" },
-        { minLevel: 8, art: "octopus", icon: "🐙", title: "Tintás polip" },
-        { minLevel: 8, art: "eel", icon: "⚡", title: "Elektromos angolna" },
-        { minLevel: 9, art: "shark", icon: "🦈", title: "Cápa" }
-      ];
-    }
-
-    function getObstacleCatalog() {
-      return [
-        { minLevel: 0, art: "bubbles", icon: "🫧", title: "Buborékoszlop" },
-        { minLevel: 1, art: "bomb", icon: "💣", title: "Bomba" },
-        { minLevel: 2, art: "jellyfish", icon: "🪼", title: "Medúza" },
-        { minLevel: 4, art: "seaweed", icon: "🌿", title: "Hínár" },
-        { minLevel: 5, art: "icicle", icon: "🧊", title: "Jégcsap eső" },
-        { minLevel: 10, art: "invertBubble", icon: "⚫", title: "Gázbuborékok" },
-        { minLevel: 10, art: "whirlpool", icon: "🌀", title: "Örvény" }
-      ];
-    }
-
-        const BOOK_ANIM_BY_ART = {
-      bubbles: "bubbleStickman",
-      seaweed: "seaweedSlow",
-      bomb: "bombBlast",
-      jellyfish: "jellyfishShock",
-      icicle: "icicleHit",
-      whirlpool: "whirlpoolPull",
-      invertBubble: "invertBubble"
-    };
-
-    function getAllBookEntriesFlat() {
-      const prevSection = bookSection;
-      bookSection = "fish";
-      const fishEntries = getBookSpreads().flat().filter(Boolean);
-      bookSection = prevSection;
-
-      return {
-        fish: fishEntries,
-        hazards: buildHazardBookEntries(),
-        obstacles: buildObstacleBookEntries(),
-        powerUps: buildPowerUpBookEntries()
-      };
-    }
-
-    function entryToBriefingItem(entry) {
-      return {
-        art: entry.art || null,
-        icon: entry.icon || "✨",
-        title: entry.title,
-        quote: entry.quote || "",
-        desc: entry.desc || ""
-      };
-    }
-
-    function buildLevel1BriefingSlides() {
-      const { fish, hazards, obstacles, powerUps } = getAllBookEntriesFlat();
-
-      const lvl1Hazards = hazards.filter(e => e.badge?.includes("1. pályától"));
-      const lvl1Obstacles = obstacles.filter(e => e.badge?.includes("1. pályától"));
-
-      return [
-        {
-          tag: "1. pálya · 1/4",
-          title: "Halak, amiket fel kell szedned",
-          items: fish.map(entryToBriefingItem)
-        },
-        {
-          tag: "1. pálya · 2/4",
-          title: "Veszélyek",
-          items: (lvl1Hazards.length ? lvl1Hazards : hazards.slice(0, 2)).map(entryToBriefingItem)
-        },
-        {
-          tag: "1. pálya · 3/4",
-          title: "Segítségek",
-          items: powerUps.slice(0, 4).map(entryToBriefingItem)
-        },
-        {
-          tag: "1. pálya · 4/4",
-          title: "Akadályok",
-          items: (lvl1Obstacles.length ? lvl1Obstacles : obstacles.slice(0, 2)).map(entryToBriefingItem)
-        }
-      ];
-    }
-
-    function buildNewForLevelSlides(levelIdx) {
-      const levelNum = levelIdx + 1;
-      const { hazards, obstacles } = getAllBookEntriesFlat();
-
-      const newHazards = hazards.filter(
-        e => e.badge?.startsWith(`${levelNum}. pályától`) && !seenBriefingIds.has(`h:${e.title}`)
-      );
-      const newObstacles = obstacles.filter(
-        e => e.badge?.startsWith(`${levelNum}. pályától`) && !seenBriefingIds.has(`o:${e.title}`)
-      );
-
-      const slides = [];
-      if (newHazards.length) {
-        slides.push({
-          tag: `${levelNum}. pálya · Új veszély`,
-          title: "Új veszélyek ezen a pályán",
-          items: newHazards.map(entryToBriefingItem)
-        });
-      }
-      if (newObstacles.length) {
-        slides.push({
-          tag: `${levelNum}. pálya · Új akadály`,
-          title: "Új akadályok ezen a pályán",
-          items: newObstacles.map(entryToBriefingItem)
-        });
+    function renderBookPageHtml(entry, sideClass, idx = 0) {
+      if (!entry) {
+        return `<section class="book-page ${sideClass} empty-page"></section>`;
       }
 
-      newHazards.forEach(h => seenBriefingIds.add(`h:${h.title}`));
-      newObstacles.forEach(o => seenBriefingIds.add(`o:${o.title}`));
-      if (newHazards.length || newObstacles.length) {
-        localStorage.setItem(SEEN_BRIEFING_KEY, JSON.stringify([...seenBriefingIds]));
-      }
+      const animKey =
+        !entry.locked && entry.art === "bubbles" ? "bubbleStickman" :
+        !entry.locked && entry.art === "seaweed" ? "seaweedSlow" :
+        !entry.locked && entry.art === "bomb"    ? "bombBlast" :
+        null;
 
-      return slides;
-    }
-
-    function renderBriefingItemHtml(it, idx) {
-      const animType = it.art ? BOOK_ANIM_BY_ART[it.art] : null;
-      let visualHtml = `<div class="emoji">${it.icon}</div>`;
-
-      if (animType) {
-        visualHtml = `<canvas class="book-entry-canvas book-anim-canvas" data-book-anim="${animType}" id="briefingAnim_${idx}" width="160" height="118"></canvas>`;
-      } else if (it.art) {
-        visualHtml = `<canvas class="book-entry-canvas" data-book-art="${it.art}" id="briefingArt_${idx}" width="140" height="92"></canvas>`;
-      }
+      const visualHtml = animKey
+        ? `<div class="book-canvas-wrap"><canvas class="book-entry-canvas book-anim-canvas" data-book-anim="${animKey}" id="bookAnim_${sideClass}_${idx}" width="160" height="128"></canvas></div>`
+        : `<div class="book-entry-emoji">${entry.icon}</div>`;
 
       return `
-        <div class="briefing-item">
+        <section class="book-page ${sideClass} ${entry.locked ? "is-locked" : ""}">
+          <div class="book-entry-meta">${entry.badge}</div>
           ${visualHtml}
-          <div class="briefing-item-title">${it.title}</div>
-          ${it.quote ? `<div class="briefing-item-quote">${it.quote}</div>` : ""}
-          <div class="briefing-item-desc">${it.desc}</div>
-        </div>
+          <h3 class="book-entry-title">${entry.title}</h3>
+          <p class="book-entry-desc">${entry.desc}</p>
+        </section>
       `;
     }
-        let briefingAnimRafId = null;
 
-    function stopBriefingAnimations() {
-      if (briefingAnimRafId !== null) {
-        cancelAnimationFrame(briefingAnimRafId);
-        briefingAnimRafId = null;
-      }
-    }
-
-    function startBriefingAnimations(containerEl) {
-      stopBriefingAnimations();
-      if (!containerEl) return;
-
-      const animCanvases = [...containerEl.querySelectorAll("canvas[data-book-anim]")];
-      if (!animCanvases.length) return;
-
-      const tick = (t) => {
-        const modal = document.getElementById("levelBriefingModal");
-        if (!modal || modal.hidden || !containerEl.isConnected) {
-          stopBriefingAnimations();
-          return;
-        }
-        for (const c of animCanvases) {
-          const animType = c.dataset.bookAnim;
-          if (animType === "bubbleStickman") drawBubbleStickmanFrame(c, t);
-          else if (animType === "seaweedSlow") drawSeaweedSlowFrame(c, t);
-          else if (animType === "bombBlast") drawBombBlastFrame(c, t);
-          else if (animType === "jellyfishShock") drawJellyfishSlowFrame(c, t);
-          else if (animType === "icicleHit") drawIcicleHitFrame(c, t);
-          else if (animType === "whirlpoolPull") drawWhirlpoolPullFrame(c, t);
-          else if (animType === "invertBubble") drawInvertBubbleFrame(c, t);
-        }
-        briefingAnimRafId = requestAnimationFrame(tick);
-      };
-
-      briefingAnimRafId = requestAnimationFrame(tick);
-    }
-
-    function renderBriefingSlide() {
-      const slide = briefingSlides[briefingIndex];
-      if (!slide) return;
-
-      document.getElementById("briefingTag").textContent = slide.tag;
-      document.getElementById("briefingTitle").textContent = slide.title;
-
-      const bodyEl = document.getElementById("briefingBody");
-      bodyEl.innerHTML = slide.items.map((it, idx) => renderBriefingItemHtml(it, idx)).join("");
-
-      bodyEl.querySelectorAll("canvas[data-book-art]").forEach(c => {
-        drawBookEntryCanvas(c, c.dataset.bookArt);
-      });
-        if (typeof startBriefingAnimations === "function") {
-          startBriefingAnimations(bodyEl);
-          }
-      const dotIdx = Math.min(2, briefingIndex % 3);
-      const radio = document.getElementById(`briefing-dot-${dotIdx}`);
-      if (radio) radio.checked = true;
-
-      const btn = document.getElementById("briefingContinueBtn");
-      btn.textContent = briefingIndex < briefingSlides.length - 1 ? "Következő" : "Indítás";
-    }
-
-    function openLevelBriefing(levelIdx, onComplete) {
-      briefingSlides = levelIdx === 0
-        ? buildLevel1BriefingSlides()
-        : buildNewForLevelSlides(levelIdx);
-
-      if (!briefingSlides.length) {
-        onComplete?.();
-        return;
-      }
-
-      briefingIndex = 0;
-      briefingOnComplete = onComplete;
-      renderBriefingSlide();
-      document.getElementById("levelBriefingModal").hidden = false;
-    }
-
-    function closeLevelBriefingAndStart() {
-      stopBriefingAnimations();
-      document.getElementById("levelBriefingModal").hidden = true;
-      const cb = briefingOnComplete;
-      briefingOnComplete = null;
-      cb?.();
-    }
-
-
-    document.querySelectorAll('input[name="briefing-radio"]').forEach(input => {
-      input.addEventListener("change", () => {
-        const target = Number(input.value);
-        if (target < briefingSlides.length) {
-          briefingIndex = target;
-          renderBriefingSlide();
-        }
-      });
-    });
-
-    document.getElementById("briefingContinueBtn")?.addEventListener("click", () => {
-      if (briefingIndex < briefingSlides.length - 1) {
-        briefingIndex++;
-        renderBriefingSlide();
-      } else {
-        closeLevelBriefingAndStart();
-      }
-    });
-
-
-
-      const bookWhirlpoolState = new WeakMap();
-      function getWhirlpoolState(canvasEl) {
-      let state = bookWhirlpoolState.get(canvasEl);
-      if (!state) {
-        state = {
-          stickX: 22,
-          stickY: 64,
-          lastT: null,
-          pulling: false
-        };
-        bookWhirlpoolState.set(canvasEl, state);
-      }
-      return state;
-    }
-
-    function drawWhirlpoolPullFrame(canvasEl, t) {
-      const c = canvasEl.getContext("2d");
-      const w = canvasEl.width;
-      const h = canvasEl.height;
-      const state = getWhirlpoolState(canvasEl);
-
-      if (state.lastT === null) state.lastT = t;
-      const dt = Math.min(40, Math.max(0, t - state.lastT));
-      state.lastT = t;
-
-      const vortexX = w * 0.54;
-      const vortexY = h * 0.88; // a földön / alján ül
-
-      // Aljzat sáv
-      c.clearRect(0, 0, w, h);
-      c.fillStyle = "rgba(28, 25, 23, 0.55)";
-      c.fillRect(0, h - 14, w, 14);
-
-      // Spirális örvény (befelé húzó ívek)
-      c.save();
-      c.translate(vortexX, vortexY);
-      const spin = t * 0.0045;
-      for (let arm = 0; arm < 3; arm++) {
-        const baseAngle = spin + (arm * Math.PI * 2) / 3;
-        c.strokeStyle = arm === 0 ? "rgba(168, 162, 158, 0.72)" : "rgba(120, 113, 108, 0.52)";
-        c.lineWidth = 2.2;
-        c.lineCap = "round";
-        c.beginPath();
-        for (let step = 0; step <= 18; step++) {
-          const frac = step / 18;
-          const r = 42 * (1 - frac * 0.82);
-          const ang = baseAngle + frac * 3.8;
-          const px = Math.cos(ang) * r * 1.25;
-          const py = -Math.sin(ang) * r * 0.34;
-          if (step === 0) c.moveTo(px, py);
-          else c.lineTo(px, py);
-        }
-        c.stroke();
-      }
-      c.restore();
-
-      // Behúzó fizika a talajon lévő örvény felé
-      const dx = vortexX - state.stickX;
-      const dy = (vortexY - 12) - state.stickY;
-      const dist = Math.hypot(dx, dy);
-      state.pulling = dist < 56;
-
-      if (state.pulling) {
-        const pullSpeed = 46;
-        state.stickX += (dx / Math.max(1, dist)) * (pullSpeed * dt) / 1000;
-        state.stickY += (dy / Math.max(1, dist)) * (pullSpeed * dt) / 1000;
-        if (dist < 10) {
-          state.stickX = 14;
-          state.stickY = h * 0.42;
-        }
-      } else {
-        state.stickX += (30 * dt) / 1000;
-        state.stickY += Math.sin(t * 0.005) * 0.25;
-        if (state.stickX > w + 18) {
-          state.stickX = -16;
-          state.stickY = h * 0.42;
-        }
-      }
-
-      // Stickman
-      const tilt = state.pulling ? Math.atan2(dy, dx) * 0.35 : 0;
-      c.save();
-      c.translate(state.stickX, state.stickY);
-      c.rotate(tilt);
-      c.scale(0.68, 0.68);
-      c.lineCap = "round";
-      c.lineJoin = "round";
-
-      const drawBody = () => {
-        c.beginPath();
-        c.arc(0, -16, 8, 0, Math.PI * 2);
-        c.moveTo(0, -8);
-        c.lineTo(0, 11);
-        c.moveTo(0, -2);
-        c.lineTo(-10, -9);
-        c.moveTo(0, -2);
-        c.lineTo(10, -9);
-        c.moveTo(0, 11);
-        c.lineTo(-8, 25);
-        c.moveTo(0, 11);
-        c.lineTo(8, 25);
-      };
-
-      c.strokeStyle = "rgba(15, 23, 42, 0.75)";
-      c.lineWidth = 5;
-      drawBody();
-      c.stroke();
-
-      c.strokeStyle = state.pulling ? "#fde047" : "#f59e0b";
-      c.lineWidth = 2.8;
-      drawBody();
-      c.stroke();
-      c.restore();
-    }
-        const bookInvertState = new WeakMap();
-
-function getInvertState(canvasEl) {
-  let state = bookInvertState.get(canvasEl);
-  if (!state) {
-    state = {
-      stage: "fromLeftExitLeft", // "fromLeftExitLeft" | "fromBottom"
-      phase: "approach",         // "approach" | "exit"
-      stickX: -16,
-      stickY: 74,
-      lastT: null,
-      invertUntil: 0
-    };
-    bookInvertState.set(canvasEl, state);
-  }
-  return state;
-}
-
-function drawInvertBubbleFrame(canvasEl, t) {
-  const c = canvasEl.getContext("2d");
-  const w = canvasEl.width;
-  const h = canvasEl.height;
-  const state = getInvertState(canvasEl);
-
-  if (state.lastT === null) state.lastT = t;
-  const dt = Math.min(40, Math.max(0, t - state.lastT));
-  state.lastT = t;
-
-  const bubbleX = w * 0.62;
-  const bubbleY = h * 0.56 + Math.sin(t * 0.004) * 4;
-  const bubbleR = 16;
-
-  const remainingMs = Math.max(0, state.invertUntil - t);
-  const isInverted = remainingMs > 0;
-  const triggerAge = state.lastTriggerT ? t - state.lastTriggerT : 9999;
-
-  if (state.stage === "fromLeftExitLeft") {
-    if (state.phase === "approach") {
-      state.stickX += (52 * dt) / 1000;
-      state.stickY += ((bubbleY + 10 - state.stickY) * 2.2 * dt) / 1000;
-
-      if (Math.hypot(state.stickX - bubbleX, state.stickY - bubbleY) <= bubbleR + 12) {
-        state.invertUntil = t + 2400;
-        state.lastTriggerT = t;
-        state.phase = "exit";
-      }
-    } else {
-      state.stickX -= (54 * dt) / 1000;
-      state.stickY += Math.sin(t * 0.012) * 0.45;
-
-      if (state.stickX < -20) {
-        state.stage = "fromBottom";
-        state.phase = "approach";
-        state.stickX = bubbleX - 8;
-        state.stickY = h + 20;
-      }
-    }
-  } else {
-    if (state.phase === "approach") {
-      state.stickY -= (46 * dt) / 1000;
-      state.stickX += ((bubbleX - state.stickX) * 1.6 * dt) / 1000;
-
-      if (Math.hypot(state.stickX - bubbleX, state.stickY - bubbleY) <= bubbleR + 12) {
-        state.invertUntil = t + 2000;
-        state.lastTriggerT = t;
-        state.phase = "exit";
-      }
-    } else {
-      state.stickX -= (48 * dt) / 1000;
-      state.stickY -= (18 * dt) / 1000;
-
-      if (state.stickX < -22 || state.stickY < -20) {
-        state.stage = "fromLeftExitLeft";
-        state.phase = "approach";
-        state.stickX = -16;
-        state.stickY = 74;
-      }
-    }
-  }
-
-  c.clearRect(0, 0, w, h);
-
-  // Kiváltáskor táguló lökéshullám a buborékból
-  if (triggerAge < 550) {
-    const p = triggerAge / 550;
-    c.save();
-    c.strokeStyle = `rgba(56, 189, 248, ${(1 - p) * 0.9})`;
-    c.lineWidth = 2.5;
-    c.beginPath();
-    c.arc(bubbleX, bubbleY, bubbleR + p * 26, 0, Math.PI * 2);
-    c.stroke();
-    c.restore();
-  }
-
-  // Sötét fordító buborék + pulzálás aktiváláskor
-  const pulse = triggerAge < 260 ? 1 + (1 - triggerAge / 260) * 0.25 : 1;
-  c.save();
-  c.translate(bubbleX, bubbleY);
-  c.scale(pulse, pulse);
-  c.fillStyle = "rgba(15, 23, 42, 0.9)";
-  c.strokeStyle = isInverted ? "#38bdf8" : "#94a3b8";
-  c.lineWidth = 2.4;
-  c.beginPath();
-  c.arc(0, 0, bubbleR, 0, Math.PI * 2);
-  c.fill();
-  c.stroke();
-
-  c.fillStyle = isInverted ? "#7dd3fc" : "#e2e8f0";
-  c.font = "bold 10px Arial, sans-serif";
-  c.textAlign = "center";
-  c.textBaseline = "middle";
-  c.fillText("⇄", 0, 0.5);
-
-  c.fillStyle = "rgba(255, 255, 255, 0.22)";
-  c.beginPath();
-  c.arc(-5, -5, 4.2, 0, Math.PI * 2);
-  c.fill();
-  c.restore();
-
-  // Fordított állapotban halvány "szellemvonal" a mozgásirány mögött
-  if (isInverted) {
-    c.save();
-    c.strokeStyle = "rgba(56, 189, 248, 0.45)";
-    c.setLineDash([3, 3]);
-    c.lineWidth = 1.6;
-    c.beginPath();
-    c.moveTo(state.stickX, state.stickY - 6);
-    c.lineTo(Math.min(w - 8, state.stickX + 26), state.stickY - 6);
-    c.stroke();
-    c.restore();
-  }
-
-  // Stickman (mindig normál állásban, nyilakkal jelzett fordítással)
-  c.save();
-  c.translate(state.stickX, state.stickY);
-
-  if (isInverted) {
-    const ratio = remainingMs / 2400;
-    c.strokeStyle = "rgba(56, 189, 248, 0.9)";
-    c.lineWidth = 2.2;
-    c.beginPath();
-    c.arc(0, -6, 21, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, ratio));
-    c.stroke();
-
-    // Kiemelt felirat + nyilak
-    c.fillStyle = "rgba(15, 23, 42, 0.85)";
-    c.fillRect(-31, -41, 62, 13);
-    c.fillStyle = "#7dd3fc";
-    c.font = "bold 8.5px Arial, sans-serif";
-    c.textAlign = "center";
-    c.textBaseline = "middle";
-    c.fillText("FORDÍT ⇄ ⇅", 0, -34.5);
-  }
-
-  c.scale(0.66, 0.66);
-  c.lineCap = "round";
-  c.lineJoin = "round";
-
-  const drawBody = () => {
-    c.beginPath();
-    c.arc(0, -16, 8, 0, Math.PI * 2);
-    c.moveTo(0, -8);
-    c.lineTo(0, 11);
-    c.moveTo(0, -2);
-    c.lineTo(-10, -9);
-    c.moveTo(0, -2);
-    c.lineTo(10, -9);
-    c.moveTo(0, 11);
-    c.lineTo(-8, 25);
-    c.moveTo(0, 11);
-    c.lineTo(8, 25);
-  };
-
-  c.strokeStyle = "rgba(15, 23, 42, 0.75)";
-  c.lineWidth = 5;
-  drawBody();
-  c.stroke();
-
-  c.strokeStyle = isInverted ? "#38bdf8" : "#f59e0b";
-  c.lineWidth = 2.8;
-  drawBody();
-  c.stroke();
-  c.restore();
-}
-
-
-    const bookIcicleState = new WeakMap();
-
-    function getIcicleState(el) {
-      let state = bookIcicleState.get(el);
-      if (!state) {
-        state = {
-          stickX: 14,
-          lastT: null,
-          cycle: 0,           // 0 = 1. mellé esik, 1 = 2. ráesik (-1 HP)
-          phase: "warn",      // "warn" | "aim" | "fall" | "hit"
-          phaseStart: 0,
-          icicleX: el.width * 0.64,
-          icicleY: 16,
-          hitPlayer: false,
-          shards: []
-        };
-        bookIcicleState.set(el, state);
-      }
-      return state;
-    }
-
-    function drawIcicleHitFrame(el, t) {
-      const c = el.getContext("2d");
-      const w = el.width;
-      const h = el.height;
-      const state = getIcicleState(el);
-
-      if (state.lastT === null) {
-        state.lastT = t;
-        state.phaseStart = t;
-      }
-      const dt = Math.min(40, Math.max(0, t - state.lastT));
-      state.lastT = t;
-
-      const targetY = h * 0.72;
-      const stickY = h * 0.76;
-      const elapsed = t - state.phaseStart;
-
-      const speedPxPerSec = state.phase === "hit" && state.hitPlayer ? 10 : 40;
-      state.stickX += (speedPxPerSec * dt) / 1000;
-      if (state.stickX > w + 24) state.stickX = -20;
-
-      if (state.phase === "warn") {
-        state.icicleY = 15 + Math.sin(t * 0.025) * 1.8;
-        if (elapsed > 650) {
-          const offset = state.cycle === 0 ? 46 : 24;
-          state.icicleX = Math.min(w - 22, Math.max(24, state.stickX + offset));
-          state.phase = "aim";
-          state.phaseStart = t;
-        }
-      } else if (state.phase === "aim") {
-        state.icicleY = 15 + Math.sin(t * 0.045) * 2.2;
-        if (elapsed > 450) {
-          state.phase = "fall";
-          state.phaseStart = t;
-        }
-      } else if (state.phase === "fall") {
-        state.icicleY += (420 * dt) / 1000;
-        if (state.icicleY >= targetY - 14) {
-          state.icicleY = targetY - 14;
-          state.hitPlayer = state.cycle === 1 && Math.abs(state.stickX - state.icicleX) <= 20;
-          state.phase = "hit";
-          state.phaseStart = t;
-
-          const shardCount = state.hitPlayer ? 14 : 7;
-          for (let i = 0; i < shardCount; i++) {
-            const ang = -Math.PI * Math.random();
-            const spd = 1.2 + Math.random() * 2.2;
-            state.shards.push({
-              x: state.icicleX,
-              y: targetY - 6,
-              vx: Math.cos(ang) * spd * 1.3,
-              vy: Math.sin(ang) * spd - 0.8,
-              life: 1
-            });
-          }
-        }
-      } else if (state.phase === "hit") {
-        if (elapsed > 850) {
-          state.cycle = (state.cycle + 1) % 2;
-          state.phase = "warn";
-          state.phaseStart = t;
-          state.icicleY = 15;
-          state.hitPlayer = false;
-        }
-      }
-
-      c.clearRect(0, 0, w, h);
-
-      if (state.phase === "aim" || state.phase === "fall") {
-        c.save();
-        c.setLineDash([4, 4]);
-        c.strokeStyle = "rgba(186, 230, 253, 0.72)";
-        c.lineWidth = 1.6;
-        c.beginPath();
-        c.moveTo(state.icicleX, state.icicleY + 12);
-        c.lineTo(state.icicleX, targetY + 10);
-        c.stroke();
-        c.restore();
-      }
-
-      if (state.phase !== "hit" || !state.hitPlayer) {
-        c.save();
-        c.translate(state.icicleX, state.icicleY);
-        c.shadowColor = "#7dd3fc";
-        c.shadowBlur = state.phase === "aim" ? 18 : 12;
-        const grad = c.createLinearGradient(0, -14, 0, 18);
-        grad.addColorStop(0, "#e0f2fe");
-        grad.addColorStop(1, "#38bdf8");
-        c.fillStyle = grad;
-        c.beginPath();
-        c.moveTo(-9, -12);
-        c.lineTo(9, -12);
-        c.lineTo(0, 18);
-        c.closePath();
-        c.fill();
-        c.restore();
-      }
-
-      const isDamageHit = state.phase === "hit" && state.hitPlayer;
-      const bob = Math.sin(t * 0.008) * 2.2;
-      const shake = isDamageHit ? Math.sin(t * 0.11) * 3.5 : 0;
-
-      c.save();
-      c.translate(state.stickX + shake, stickY + bob);
-      c.scale(0.7, 0.7);
-      c.lineCap = "round";
-      c.lineJoin = "round";
-
-      const drawBody = () => {
-        c.beginPath();
-        c.arc(0, -16, 8, 0, Math.PI * 2);
-        c.moveTo(0, -8);
-        c.lineTo(0, 11);
-        c.moveTo(0, -2);
-        c.lineTo(-10, -9);
-        c.moveTo(0, -2);
-        c.lineTo(10, -9);
-        c.moveTo(0, 11);
-        c.lineTo(-8, 25);
-        c.moveTo(0, 11);
-        c.lineTo(8, 25);
-      };
-
-      c.strokeStyle = "rgba(15, 23, 42, 0.75)";
-      c.lineWidth = 5.2;
-      drawBody();
-      c.stroke();
-
-      c.strokeStyle = isDamageHit ? "#ff6b6b" : "#f59e0b";
-      c.lineWidth = 3;
-      drawBody();
-      c.stroke();
-      c.restore();
-
-      for (let i = state.shards.length - 1; i >= 0; i--) {
-        const s = state.shards[i];
-        s.x += s.vx;
-        s.y += s.vy;
-        s.vy += 0.12;
-        s.life -= 0.045;
-        if (s.life <= 0) {
-          state.shards.splice(i, 1);
-          continue;
-        }
-        c.globalAlpha = Math.max(0, s.life);
-        c.fillStyle = "#bae6fd";
-        c.beginPath();
-        c.moveTo(s.x, s.y - 4);
-        c.lineTo(s.x + 3, s.y + 3);
-        c.lineTo(s.x - 3, s.y + 2);
-        c.closePath();
-        c.fill();
-      }
-      c.globalAlpha = 1;
-
-      if (isDamageHit) {
-        c.save();
-        c.fillStyle = "#ff4d6d";
-        c.font = "bold 13px Arial, sans-serif";
-        c.textAlign = "center";
-        c.fillText("-1 ❤️", state.icicleX, targetY - 30);
-        c.restore();
-      }
-    }
-    const bookSeaweedState = new WeakMap();
-
-    function getSeaweedSlowState(canvasEl) {
-      let state = bookSeaweedState.get(canvasEl);
-      if (!state) {
-        state = {
-          stickX: -24,
-          lastT: null
-        };
-        bookSeaweedState.set(canvasEl, state);
-      }
-      return state;
-    }
-    const bookBombState = new WeakMap();
-
-    function getBombBlastState(canvasEl) {
-      let state = bookBombState.get(canvasEl);
-      if (!state) {
-        state = {
-          stickX: -18,
-          lastT: null,
-          blastUntil: 0,
-          cooldownUntil: 0,
-          particles: []
-        };
-        bookBombState.set(canvasEl, state);
-      }
-      return state;
-    }
-
-    function drawBombBlastFrame(canvasEl, t) {
-      const c = canvasEl.getContext("2d");
-      const w = canvasEl.width;
-      const h = canvasEl.height;
-      const state = getBombBlastState(canvasEl);
-
-      if (state.lastT === null) state.lastT = t;
-      const dt = Math.min(40, Math.max(0, t - state.lastT));
-      state.lastT = t;
-
-      const bombX = w * 0.62;
-      const bombY = h * 0.62;
-      const bombR = 16;
-
-      state.stickX += (52 * dt) / 1000;
-      if (state.stickX > w + 22) state.stickX = -22;
-
-      if (Math.abs(state.stickX - bombX) < bombR + 12 && t > state.cooldownUntil) {
-        state.blastUntil = t + 650;
-        state.cooldownUntil = t + 1900;
-        const colors = ["#ff5b36", "#ff9f1c", "#ffe600", "#ff2a2a"];
-        for (let i = 0; i < 16; i++) {
-          const ang = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.3;
-          const spd = 1.1 + Math.random() * 2.2;
-          state.particles.push({
-            x: bombX,
-            y: bombY,
-            vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd,
-            life: 1,
-            color: colors[i % colors.length]
-          });
-        }
-      }
-
-      const isBlasting = t < state.blastUntil;
-
-      c.clearRect(0, 0, w, h);
-
-      c.save();
-      const shake = isBlasting ? Math.sin(t * 0.08) * 2.5 : 0;
-      c.translate(bombX + shake, bombY);
-      c.shadowColor = "#ff5b36";
-      c.shadowBlur = isBlasting ? 18 : 10;
-      c.fillStyle = "#202020";
-      c.strokeStyle = "#ff5b36";
-      c.lineWidth = 2.5;
-      c.beginPath();
-      c.arc(0, 0, bombR, 0, Math.PI * 2);
-      c.fill();
-      c.stroke();
-
-      c.shadowBlur = 0;
-      c.strokeStyle = "#f6bd60";
-      c.lineWidth = 3;
-      c.beginPath();
-      c.moveTo(5, -10);
-      c.quadraticCurveTo(10, -19, 15, -17);
-      c.stroke();
-
-      c.fillStyle = Math.floor(t / 200) % 2 === 0 ? "#ffea00" : "#ff4500";
-      c.beginPath();
-      c.arc(15, -17, 3, 0, Math.PI * 2);
-      c.fill();
-      c.restore();
-
-      const bob = Math.sin(t * 0.008) * 2.5;
-      c.save();
-      c.translate(state.stickX, bombY + bob);
-      c.scale(0.62, 0.62);
-      c.lineCap = "round";
-      c.lineJoin = "round";
-      c.strokeStyle = isBlasting ? "#ff6b6b" : "#f59e0b";
-      c.lineWidth = 3;
-      c.beginPath();
-      c.arc(0, -16, 8, 0, Math.PI * 2);
-      c.moveTo(0, -8);
-      c.lineTo(0, 11);
-      c.moveTo(0, -2);
-      c.lineTo(-10, -9);
-      c.moveTo(0, -2);
-      c.lineTo(10, -9);
-      c.moveTo(0, 11);
-      c.lineTo(-8, 25);
-      c.moveTo(0, 11);
-      c.lineTo(8, 25);
-      c.stroke();
-      c.restore();
-
-      for (let i = state.particles.length - 1; i >= 0; i--) {
-        const p = state.particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.life -= 0.04;
-        if (p.life <= 0) {
-          state.particles.splice(i, 1);
-          continue;
-        }
-        c.globalAlpha = Math.max(0, p.life);
-        c.fillStyle = p.color;
-        c.beginPath();
-        c.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
-        c.fill();
-      }
-      c.globalAlpha = 1;
-
-      if (isBlasting) {
-        c.save();
-        c.fillStyle = "#ff4d4d";
-        c.font = "bold 13px Arial, sans-serif";
-        c.textAlign = "center";
-        c.fillText("-1 ❤️", bombX, bombY - 30);
-        c.restore();
-      }
-    }
-     const bookJellyState = new WeakMap();
-
-    function getJellyState(canvasEl) {
-      let state = bookJellyState.get(canvasEl);
-      if (!state) {
-        state = {
-          stickX: -18,
-          lastT: null,
-          slowUntil: 0,
-          cooldownUntil: 0
-        };
-        bookJellyState.set(canvasEl, state);
-      }
-      return state;
-    }
-
-    function drawJellyfishSlowFrame(canvasEl, t) {
-      const c = canvasEl.getContext("2d");
-      const w = canvasEl.width;
-      const h = canvasEl.height;
-      const state = getJellyState(canvasEl);
-
-      if (state.lastT === null) state.lastT = t;
-      const dt = Math.min(40, Math.max(0, t - state.lastT));
-      state.lastT = t;
-
-      const jellyX = w * 0.64;
-      const jellyY = h * 0.42;
-      const jellyR = 16;
-
-      const remainingMs = Math.max(0, state.slowUntil - t);
-      const isSlowed = remainingMs > 0;
-      const speedPxPerSec = isSlowed ? 18 : 54;
-
-      state.stickX += (speedPxPerSec * dt) / 1000;
-      if (state.stickX > w + 20) state.stickX = -16;
-
-      if (Math.abs(state.stickX - jellyX) < jellyR + 14 && t > state.cooldownUntil) {
-        state.slowUntil = t + 3000;     // 3 mp lassítás
-        state.cooldownUntil = t + 4800;
-      }
-
-      c.clearRect(0, 0, w, h);
-
-      // Medúza (lila neon aura + hullámzó csápok)
-      const pulse = Math.sin(t * (isSlowed ? 0.011 : 0.006)) * 2.2;
-      const bob = Math.sin(t * 0.0035) * 3.5;
-
-      c.save();
-      c.translate(jellyX, jellyY + bob);
-
-      c.strokeStyle = "#e879f9";
-      c.lineWidth = 2.2;
-      c.lineCap = "round";
-      for (let i = -2; i <= 2; i++) {
-        const bx = i * 5.5;
-        const wave = Math.sin(t * 0.008 + i) * 3.2;
-        c.beginPath();
-        c.moveTo(bx, 2);
-        c.quadraticCurveTo(bx + wave, 14, bx - wave * 0.7, 26);
-        c.stroke();
-      }
-
-      c.shadowColor = isSlowed ? "#f0abfc" : "#e056fd";
-      c.shadowBlur = isSlowed ? 20 : 12;
-      c.fillStyle = isSlowed ? "#d8b4fe" : "#c084fc";
-      c.beginPath();
-      c.arc(0, 0, jellyR + pulse * 0.35, Math.PI, 0);
-      c.quadraticCurveTo(jellyR + pulse * 0.35, 6, 0, 4);
-      c.quadraticCurveTo(-(jellyR + pulse * 0.35), 6, -(jellyR + pulse * 0.35), 0);
-      c.closePath();
-      c.fill();
-      c.restore();
-
-      // Stickman (lassított tempó + 3 mp-es visszaszámláló ív)
-      const stickBob = Math.sin(t * (isSlowed ? 0.004 : 0.009)) * (isSlowed ? 1.5 : 3);
-      const legPhase = t * (isSlowed ? 0.005 : 0.016);
-      const legSwing = Math.sin(legPhase) * (isSlowed ? 2.5 : 8);
-
-      c.save();
-      c.translate(state.stickX, h * 0.68 + stickBob);
-      c.scale(0.72, 0.72);
-      c.lineCap = "round";
-      c.lineJoin = "round";
-
-      if (isSlowed) {
-        const ratio = remainingMs / 3000;
-        c.strokeStyle = "rgba(216, 180, 254, 0.9)";
-        c.lineWidth = 3.2;
-        c.beginPath();
-        c.arc(0, 0, 24, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
-        c.stroke();
-      }
-
-      const drawBodyPath = () => {
-        c.beginPath();
-        c.arc(0, -16, 8, 0, Math.PI * 2);
-        c.moveTo(0, -8);
-        c.lineTo(0, 11);
-        c.moveTo(0, -2);
-        c.lineTo(-10, -9);
-        c.moveTo(0, -2);
-        c.lineTo(10, -9);
-        c.moveTo(0, 11);
-        c.lineTo(-8 - legSwing * 0.4, 25);
-        c.moveTo(0, 11);
-        c.lineTo(8 + legSwing * 0.4, 25);
-      };
-
-      // Sötét kontúr, hogy bármilyen háttéren látszódjon
-      c.strokeStyle = "rgba(15, 23, 42, 0.75)";
-      c.lineWidth = 5.5;
-      drawBodyPath();
-      c.stroke();
-
-      c.strokeStyle = isSlowed ? "#e9d5ff" : "#22c55e";
-      c.lineWidth = 3;
-      drawBodyPath();
-      c.stroke();
-      c.restore();
-    }
-
-    
-    function drawSeaweedSlowFrame(canvasEl, t) {
-      const c = canvasEl.getContext("2d");
-      const w = canvasEl.width;
-      const h = canvasEl.height;
-      const state = getSeaweedSlowState(canvasEl);
-
-      if (state.lastT === null) state.lastT = t;
-      const dt = Math.min(40, Math.max(0, t - state.lastT));
-      state.lastT = t;
-
-      const field = {
-        x: w * 0.54,
-        y: h * 0.62,
-        radius: Math.min(w, h) * 0.36
-      };
-
-      const dist = Math.hypot(state.stickX - field.x, field.y - field.y);
-      const inField = Math.abs(state.stickX - field.x) < field.radius * 0.92;
-      const speedPxPerSec = inField ? 20 : 88;
-
-      state.stickX += (speedPxPerSec * dt) / 1000;
-      if (state.stickX > w + 24) state.stickX = -24;
-
-      c.clearRect(0, 0, w, h);
-
-      // Játékbeli hínármező (aura + 7 hullámzó szál)
-      c.save();
-      c.translate(field.x, field.y);
-
-      const aura = c.createRadialGradient(0, 0, 5, 0, 0, field.radius);
-      aura.addColorStop(0, inField ? "rgba(62, 118, 38, 0.58)" : "rgba(45, 85, 30, 0.45)");
-      aura.addColorStop(1, "rgba(45, 85, 30, 0.05)");
-      c.fillStyle = aura;
-      c.beginPath();
-      c.arc(0, 0, field.radius, 0, Math.PI * 2);
-      c.fill();
-
-      const timeSec = t / 400;
-      c.strokeStyle = "#3a5a20";
-      c.lineWidth = 3.2;
-      c.lineCap = "round";
-      const strandH = field.radius * 0.75;
-      for (let i = -3; i <= 3; i++) {
-        const offsetX = i * (field.radius * 0.22);
-        const sway = Math.sin(timeSec + i) * 6 - 6;
-        c.beginPath();
-        c.moveTo(offsetX, strandH * 0.6);
-        c.quadraticCurveTo(offsetX + sway, 0, offsetX + sway * 1.2, -strandH * 0.6);
-        c.stroke();
-      }
-      c.restore();
-
-      // Stickman (szöveg nélkül, lassulási ívekkel a hínárban)
-      const legPhase = t * (inField ? 0.005 : 0.017);
-      const legSwing = Math.sin(legPhase) * (inField ? 2.5 : 7.5);
-      const bob = Math.sin(t * (inField ? 0.004 : 0.01)) * (inField ? 1.5 : 3);
-      const stickY = field.y + bob;
-
-      c.save();
-      c.translate(state.stickX, stickY);
-      c.scale(0.62, 0.62);
-      c.lineCap = "round";
-      c.lineJoin = "round";
-
-      if (inField) {
-        c.strokeStyle = "rgba(180, 225, 110, 0.65)";
-        c.lineWidth = 2.4;
-        for (const r of [18, 26]) {
-          c.beginPath();
-          c.arc(-3, 2, r, Math.PI * 0.72, Math.PI * 1.28);
-          c.stroke();
-        }
-      }
-
-      c.strokeStyle = inField ? "#b7e4c7" : "#f5f5f5";
-      c.lineWidth = 3.2;
-
-      c.beginPath();
-      c.arc(0, -18, 8.5, 0, Math.PI * 2);
-      c.moveTo(0, -9.5);
-      c.lineTo(0, 11);
-      c.moveTo(0, -3);
-      c.lineTo(-10, -10);
-      c.moveTo(0, -3);
-      c.lineTo(10, -10);
-      c.moveTo(0, 11);
-      c.lineTo(-9 - legSwing * 0.5, 25);
-      c.moveTo(0, 11);
-      c.lineTo(9 + legSwing * 0.5, 25);
-      c.stroke();
-
-      c.restore();
-    }
-
-    let bookAnimRafId = null;
-    const bookBubbleColumnState = new WeakMap();
-
-    function stopCollectionBookAnimations() {
-      if (bookAnimRafId !== null) {
-        cancelAnimationFrame(bookAnimRafId);
-        bookAnimRafId = null;
-      }
-    }
-
-    function getBubbleColumnState(canvasEl) {
-      let state = bookBubbleColumnState.get(canvasEl);
-      if (!state) {
-        const colW = 72;
-        state = {
-          colW,
-          bubbles: Array.from({ length: 16 }, (_, i) => ({
-            xOffset: (Math.random() - 0.5) * (colW - 14),
-            y: Math.random() * canvasEl.height,
-            r: 2 + Math.random() * 4,
-            speed: 0.8 + Math.random() * 1.2,
-            phase: i * 0.7
-          }))
-        };
-        bookBubbleColumnState.set(canvasEl, state);
-      }
-      return state;
-    }
-
-
-    function drawBubbleStickmanFrame(canvasEl, t) {
-      const c = canvasEl.getContext("2d");
-      const w = canvasEl.width;
-      const h = canvasEl.height;
-      const state = getBubbleColumnState(canvasEl);
-      const colX = w / 2;
-      const colW = state.colW;
-
-      c.clearRect(0, 0, w, h);
-
-      const grad = c.createLinearGradient(0, h, 0, 0);
-      grad.addColorStop(0, "rgba(144, 224, 239, 0.30)");
-      grad.addColorStop(0.5, "rgba(173, 232, 244, 0.14)");
-      grad.addColorStop(1, "rgba(202, 240, 248, 0.04)");
-      c.fillStyle = grad;
-      c.fillRect(colX - colW / 2, 0, colW, h);
-
-      c.strokeStyle = "rgba(202, 240, 248, 0.28)";
-      c.lineWidth = 1.2;
-      c.beginPath();
-      c.moveTo(colX - colW / 2, 0);
-      c.lineTo(colX - colW / 2, h);
-      c.moveTo(colX + colW / 2, 0);
-      c.lineTo(colX + colW / 2, h);
-      c.stroke();
-
-      for (const b of state.bubbles) {
-        b.y -= b.speed;
-        if (b.y < -10) {
-          b.y = h + 10;
-          b.xOffset = (Math.random() - 0.5) * (colW - 14);
-        }
-        const bx = colX + b.xOffset + Math.sin(t * 0.004 + b.phase) * 3.5;
-        c.fillStyle = "rgba(255, 255, 255, 0.68)";
-        c.beginPath();
-        c.arc(bx, b.y, b.r, 0, Math.PI * 2);
-        c.fill();
-      }
-
-      const sway = Math.sin(t * 0.005) * 3.5;
-      const kick = Math.sin(t * 0.01) * 4;
-      const cycle = ((t * 0.032) % (h + 64)) - 32;
-      const stickY = h - cycle;
-
-      c.save();
-      c.translate(colX + sway, stickY);
-      c.scale(0.72, 0.72);
-      c.lineCap = "round";
-      c.lineJoin = "round";
-
-      c.strokeStyle = "#22c55e";
-      c.lineWidth = 3;
-      c.beginPath();
-      c.arc(0, -18, 9, 0, Math.PI * 2);
-      c.stroke();
-
-      c.strokeStyle = "#fde047";
-      c.lineWidth = 2;
-      c.beginPath();
-      c.ellipse(0, -32, 9, 2.8, 0, 0, Math.PI * 2);
-      c.stroke();
-
-      c.strokeStyle = "#22c55e";
-      c.lineWidth = 3;
-      c.beginPath();
-      c.moveTo(0, -9);
-      c.lineTo(0, 12);
-      c.moveTo(0, -3);
-      c.lineTo(-11, -11);
-      c.moveTo(0, -3);
-      c.lineTo(12, -9);
-      c.stroke();
-
-      c.strokeStyle = "#d4a373";
-      c.lineWidth = 3;
-      c.beginPath();
-      c.moveTo(15, -21);
-      c.lineTo(15, -1);
-      c.moveTo(9, -15);
-      c.lineTo(21, -15);
-      c.stroke();
-
-      const leftFootY = 26 + kick * 0.4;
-      const rightFootY = 26 - kick * 0.4;
-
-      c.strokeStyle = "#22c55e";
-      c.lineWidth = 3;
-      c.beginPath();
-      c.moveTo(0, 12);
-      c.lineTo(-8, leftFootY);
-      c.moveTo(0, 12);
-      c.lineTo(8, rightFootY);
-      c.stroke();
-
-      c.fillStyle = "#e5e7eb";
-      c.strokeStyle = "#334155";
-      c.lineWidth = 1.2;
-      for (const [fx, fy] of [[-12, leftFootY], [5, rightFootY]]) {
-        c.beginPath();
-        c.roundRect(fx, fy - 3, 10, 6, 2);
-        c.fill();
-        c.stroke();
-      }
-
-      c.restore();
-    }
-
-   function startCollectionBookAnimations(spreadEl) {
-      stopCollectionBookAnimations();
-      if (!spreadEl) return;
-
-      const animCanvases = [...spreadEl.querySelectorAll("canvas[data-book-anim]")];
-      if (!animCanvases.length) return;
-
-      const tick = (t) => {
-        const screen = document.getElementById("collection-screen");
-        if (!screen || screen.hidden || !spreadEl.isConnected) {
-          stopCollectionBookAnimations();
-          return;
-        }
-        for (const c of animCanvases) {
-          const animType = c.dataset.bookAnim;
-          if (animType === "bubbleStickman") drawBubbleStickmanFrame(c, t);
-          else if (animType === "seaweedSlow") drawSeaweedSlowFrame(c, t);
-          else if (animType === "bombBlast") drawBombBlastFrame(c, t);
-          else if (animType === "jellyfishShock") drawJellyfishSlowFrame(c, t);
-          else if (animType === "icicleHit") drawIcicleHitFrame(c, t);
-          else if (animType === "whirlpoolPull") drawWhirlpoolPullFrame(c, t);
-          else if (animType === "invertBubble") drawInvertBubbleFrame(c, t);
-        }
-        bookAnimRafId = requestAnimationFrame(tick);
-      };
-
-      bookAnimRafId = requestAnimationFrame(tick);
-    }
-
-    function renderCollectionBook(flipDir = "") {
+    function renderCollectionBook() {
       const spreads = getBookSpreads();
-      if (!spreads.length) return;
-
-      if (bookPageIndex >= spreads.length) {
-        bookPageIndex = Math.max(0, spreads.length - 1);
-      }
+      if (bookPageIndex >= spreads.length) bookPageIndex = Math.max(0, spreads.length - 1);
 
       const [leftEntry, rightEntry] = spreads[bookPageIndex] || [null, null];
       const spreadEl = document.getElementById("bookSpread");
       if (spreadEl) {
+        const baseIdx = bookPageIndex * 2;
         spreadEl.innerHTML =
-          renderBookPageHtml(leftEntry, "left-page", bookPageIndex) +
-          renderBookPageHtml(rightEntry, "right-page", bookPageIndex);
+          renderBookPageHtml(leftEntry, "left-page", baseIdx) +
+          renderBookPageHtml(rightEntry, "right-page", baseIdx + 1);
 
-        spreadEl.classList.remove("flip-next", "flip-prev");
-        if (flipDir === "next" || flipDir === "prev") {
-          void spreadEl.offsetWidth;
-          spreadEl.classList.add(flipDir === "next" ? "flip-next" : "flip-prev");
-        }
-
-        spreadEl.querySelectorAll("canvas[data-book-art]").forEach(c => {
-          drawBookEntryCanvas(c, c.dataset.bookArt);
-        });
-
+        startCollectionBookAnimations(spreadEl);
       }
-      startCollectionBookAnimations(spreadEl);
 
       const counterEl = document.getElementById("bookPageCounter");
       if (counterEl) {
@@ -8461,6 +5988,8 @@ function drawInvertBubbleFrame(canvasEl, t) {
     function renderCollection() {
       renderCollectionBook();
     }
+
+
 
     function buildAccessorySelectors() {
       document.querySelectorAll(".accessory-selectors").forEach(container => {
@@ -8596,7 +6125,6 @@ function drawInvertBubbleFrame(canvasEl, t) {
       applySelectedAppearance();
       sizeEffectTimeouts.forEach(timeout => clearTimeout(timeout));
       sizeEffectTimeouts[0] = sizeEffectTimeouts[1] = null;
-      sizeEffectExpiresAt[0] = sizeEffectExpiresAt[1] = 0;
     }
 
     document.getElementById("onePlayerChoice")
@@ -8682,40 +6210,7 @@ function drawInvertBubbleFrame(canvasEl, t) {
       }
     });
 
-         const PROMO_CODES = {
-      freEruhA1: {
-        apply() {
-          accessoryShop.forEach(item => {
-            ownedAccessories.add(item.id);
-          });
-          return unlockedLevels.has(10)
-            ? "🎉 Siker! Az összes ruha és a 11. Bónusz pálya is feloldva!"
-            : "🎉 Siker! Az összes ruha és kiegészítő feloldva!";
-        },
-        clearInput: false
-      },
-      maSniS: {
-        apply() {
-          const bowId = "bow";
-          ownedAccessories.add(bowId);
-
-          const bowIndex = accessoryOptions.head.findIndex(opt => opt.id === bowId);
-          if (bowIndex !== -1) {
-            const activePlayers = gameMode === "single" ? [0] : [0, 1];
-            activePlayers.forEach(pIdx => {
-              if (playerAccessoryIndexes[pIdx]) {
-                playerAccessoryIndexes[pIdx].head = bowIndex;
-              }
-            });
-          }
-          if (typeof applySelectedAppearance === "function") applySelectedAppearance();
-          return "🎀 Siker! A Masni feloldva és kiválasztva!";
-        },
-        clearInput: true
-      }
-    };
-
-    submitCodeBtn.addEventListener("click", () => {
+     submitCodeBtn.addEventListener("click", () => {
       const code = promoCodeInput.value.trim();
 
       if (!code) {
@@ -8724,27 +6219,60 @@ function drawInvertBubbleFrame(canvasEl, t) {
         return;
       }
 
-      const promo = PROMO_CODES[code];
-      if (!promo) {
-        codeFeedback.style.color = "#ff6b6b";
-        codeFeedback.textContent = "❌ Érvénytelen kód!";
+      if (code === "freEruhA1") {
+        accessoryShop.forEach(item => {
+          ownedAccessories.add(item.id);
+        });
+
+        checkBonusUnlock();
+        saveProgress();
+        renderShop();
+        renderLevels();
+        if (typeof buildAccessorySelectors === "function") buildAccessorySelectors();
+        updateAllPreviews();
+
+        codeFeedback.style.color = "#1BFD9C";
+        codeFeedback.textContent = unlockedLevels.has(10)
+          ? "🎉 Siker! Az összes ruha és a 11. Bónusz pálya is feloldva!"
+          : "🎉 Siker! Az összes ruha és kiegészítő feloldva!";
+        if (typeof playSound === "function") playSound("win");
         return;
       }
 
-      const message = promo.apply();
-      checkBonusUnlock();
-      saveProgress();
-      renderShop();
-      renderLevels();
-      if (typeof buildAccessorySelectors === "function") buildAccessorySelectors();
-      updateAllPreviews();
+      if (code === "maSniS") {
+        const bowId = "bow";
 
-      codeFeedback.style.color = "#1BFD9C";
-      codeFeedback.textContent = message;
-      if (typeof playSound === "function") playSound("win");
-      if (promo.clearInput) promoCodeInput.value = "";
+        // 1. Feloldás a meglévő bolt-rendszerben (ez mentődik az underwaterFishyProgress kulcsba)
+        ownedAccessories.add(bowId);
+
+        // 2. Kiválasztás a fejkiegészítők (head) között, ha létezik a tömbben
+        const bowIndex = accessoryOptions.head.findIndex(opt => opt.id === bowId);
+        if (bowIndex !== -1) {
+          const activePlayers = gameMode === "single" ? [0] : [0, 1];
+          activePlayers.forEach(pIdx => {
+            playerAccessoryIndexes[pIdx].head = bowIndex;
+          });
+        }
+
+        // 3. Mentés és UI/játékos-megjelenés frissítése
+        checkBonusUnlock();
+        saveProgress();
+        applySelectedAppearance();
+        renderShop();
+        renderLevels();
+        if (typeof buildAccessorySelectors === "function") buildAccessorySelectors();
+        updateAllPreviews();
+
+        codeFeedback.style.color = "#1BFD9C";
+        codeFeedback.textContent = "🎀 Siker! A Masni feloldva és kiválasztva!";
+        if (typeof playSound === "function") playSound("win");
+        promoCodeInput.value = "";
+        return;
+      }
+
+      codeFeedback.style.color = "#ff6b6b";
+      codeFeedback.textContent = "❌ Érvénytelen kód!";
     });
-
 
     // Automatikusan elrejti a gombot, ha elhagyod a főmenüt, és visszahozza a menüben
     const startAreaObserver = new MutationObserver(() => {
@@ -8800,23 +6328,23 @@ document.addEventListener("click", (e) => {
   }
 
   if (e.target.closest("#bookPrevBtn")) {
-      e.preventDefault();
-      if (bookPageIndex > 0) {
-        bookPageIndex--;
-        renderCollectionBook("prev");
-      }
-      return;
+    e.preventDefault();
+    if (bookPageIndex > 0) {
+      bookPageIndex--;
+      renderCollectionBook();
     }
+    return;
+  }
 
-    if (e.target.closest("#bookNextBtn")) {
-      e.preventDefault();
-      const spreads = getBookSpreads();
-      if (bookPageIndex < spreads.length - 1) {
-        bookPageIndex++;
-        renderCollectionBook("next");
-      }
-      return;
+  if (e.target.closest("#bookNextBtn")) {
+    e.preventDefault();
+    const spreads = getBookSpreads();
+    if (bookPageIndex < spreads.length - 1) {
+      bookPageIndex++;
+      renderCollectionBook();
     }
+    return;
+  }
 
   if (e.target.closest("#collectionBackButton")) {
     e.preventDefault();
@@ -9071,38 +6599,8 @@ document.addEventListener("click", (e) => {
           magnetUntil[i] += pauseDuration;
           pickupBlockedUntil[i] += pauseDuration;
         }
-                powerUps.forEach(p => p.expiresAt += pauseDuration);
+        powerUps.forEach(p => p.expiresAt += pauseDuration);
         if (goldenFish) goldenFish.expiresAt += pauseDuration;
-
-        for (let i = 0; i < 2; i++) {
-          if (sizeEffectExpiresAt[i] > 0) {
-            sizeEffectExpiresAt[i] += pauseDuration;
-            scheduleSizeEffectReset(i, sizeEffectExpiresAt[i] - performance.now());
-          }
-        }
-
-        rareFishes.forEach(fish => {
-          if (!fish.visible) {
-            const remaining = fish.respawnRemainingMs
-              ? fish.respawnRemainingMs
-              : Math.max(0, (fish.respawnAt || 0) - pauseStartedAt);
-            if (remaining > 0) {
-              fish.respawnAt = performance.now() + remaining;
-              fish.respawnRemainingMs = 0;
-              const timer = setTimeout(() => {
-                rareFishRespawnTimers.delete(timer);
-                if (!gameStarted || gameOver) return;
-                fish.x = Math.random() * Math.max(1, width - fish.size);
-                fish.y = Math.random() * Math.max(1, height - fish.size);
-                fish.directionX = Math.random() < .5 ? -1 : 1;
-                fish.directionY = Math.random() < .5 ? -1 : 1;
-                fish.visible = true;
-                fish.respawnAt = 0;
-              }, remaining);
-              rareFishRespawnTimers.add(timer);
-            }
-          }
-        });
 
         document.getElementById("pauseResume").textContent = "⏸️";
         startTimer();
@@ -9212,7 +6710,7 @@ document.addEventListener("click", (e) => {
         shownCount = 0;
         const chapter = STORY_CHAPTERS[chapterIdx];
 
-                storyGridEl.replaceChildren();
+        storyGridEl.innerHTML = "";
         storyGridEl.className = chapter.layout || "layout-2x2";
 
         if (storyCaptionEl) storyCaptionEl.textContent = chapter.caption || "";
@@ -9224,15 +6722,10 @@ document.addEventListener("click", (e) => {
           const img = document.createElement("img");
           img.src = src;
           img.alt = `${chapter.caption} — ${i + 1}. kocka`;
-          img.addEventListener("error", () => {
-            img.hidden = true;
-            cell.classList.add("is-missing");
-          }, { once: true });
 
           cell.appendChild(img);
           storyGridEl.appendChild(cell);
         });
-
 
         revealNext();
       }
@@ -9286,48 +6779,6 @@ document.addEventListener("click", (e) => {
         }
       });
     })();
-    document.getElementById("touchControls").style.visibility = "hidden";
-    // ... többi gomb addEventListener-je ...
-
-        document.getElementById("saveNameButton")?.addEventListener("click", () => {
-      const input = document.getElementById("playerNameInput");
-      const clean = (input?.value || "").trim().slice(0, 16) || "Névtelen";
-      try { localStorage.setItem("underwaterFishyPlayerName", clean); } catch (_) {}
-      const info = document.getElementById("currentPlayerInfo");
-      if (info) info.textContent = `Jelenlegi név: ${clean}`;
-    });
-
-    const leaderboardScreen = document.getElementById("leaderboard-screen");
-
-    function setLeaderboardOpen(open) {
-      if (!leaderboardScreen) return;
-
-      if (open) {
-        if (typeof hidePanels === "function") hidePanels();
-        leaderboardScreen.hidden = false;
-        leaderboardScreen.style.display = "flex";
-        if (typeof renderLeaderboard === "function") renderLeaderboard();
-      } else {
-        leaderboardScreen.hidden = true;
-        leaderboardScreen.style.display = "none";
-        if (typeof showMenu === "function") showMenu();
-      }
-    }
-
-    document.getElementById("leaderboardButton")?.addEventListener("click", () => {
-      setLeaderboardOpen(true);
-    });
-
-    document.getElementById("leaderboardBackButton")?.addEventListener("click", () => {
-      setLeaderboardOpen(false);
-    });
-
-      document.getElementById("leaderboardButton")?.addEventListener("click", () => {
-      hidePanels();
-      document.getElementById("leaderboard-screen").hidden = false;
-      renderLeaderboard();
-    });
-
 
     buildAccessorySelectors();
     loadProgress();
@@ -9340,7 +6791,8 @@ document.addEventListener("click", (e) => {
     checkBonusUnlock();
     renderShop();
     selectMode("single");
-    
+    document.getElementById("touchControls").style.visibility = "hidden";
+
   </script>
 </body>
 </html>
